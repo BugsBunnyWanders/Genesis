@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reserve versus recipient threshold and their effects on living descendants at fixed and mutable permeability" viewBox="0 0 1000 770" width="1000" height="770">
+<rect width="1000" height="770" fill="#0f202d" rx="16"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="34" y="44" fill="#edf6f8" font-size="27" font-weight="700" text-anchor="start">Which sharing rule helps?</text>
+<text x="965" y="43" fill="#a8bece" font-size="16" font-weight="500" text-anchor="end">128 matched seeds  /  Tick 20,000</text>
+<text x="34" y="80" fill="#a8bece" font-size="17" font-weight="400" text-anchor="start">Mean difference in living descendants per world, including extinct populations at zero.</text>
+<text x="34" y="125" fill="#edf6f8" font-size="16" font-weight="600" text-anchor="start">First rule minus second</text>
+<text x="965" y="125" fill="#edf6f8" font-size="16" font-weight="600" text-anchor="end">Mean and 95% interval</text>
+<path d="M34 140 L965 140" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="344" y="125" fill="#a8bece" font-size="16" font-weight="500" text-anchor="middle">−18</text>
+<path d="M344 141 L344 704" stroke="#2b4050" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="515" y="125" fill="#edf6f8" font-size="16" font-weight="500" text-anchor="middle">0</text>
+<path d="M515 141 L515 704" stroke="#9bb4c2" stroke-width="1.6" stroke-dasharray="5 3" stroke-linecap="round" fill="none"/>
+<text x="686" y="125" fill="#a8bece" font-size="16" font-weight="500" text-anchor="middle">+18</text>
+<path d="M686 141 L686 704" stroke="#2b4050" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="34" y="177" fill="#ffcc8b" font-size="19" font-weight="600" text-anchor="start">Fixed 10% permeability</text>
+<text x="34" y="215" fill="#edf6f8" font-size="17" font-weight="700" text-anchor="start">Reserve − threshold</text>
+<path d="M500.08 209 L615.94 209" stroke="#edf6f8" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M500.08 203 L500.08 215" stroke="#edf6f8" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M615.94 203 L615.94 215" stroke="#edf6f8" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="557.97" cy="209" r="8" fill="#edf6f8" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="214" fill="#edf6f8" font-size="16" font-weight="600" text-anchor="end">+4.52  [−1.57, +10.63]</text>
+<text x="34" y="251" fill="#edf6f8" font-size="17" font-weight="400" text-anchor="start">Reserve − passive</text>
+<path d="M532.66 245 L654.38 245" stroke="#8dd0ff" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M532.66 239 L532.66 251" stroke="#8dd0ff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M654.38 239 L654.38 251" stroke="#8dd0ff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="592.86" cy="245" r="6" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="250" fill="#8dd0ff" font-size="16" font-weight="600" text-anchor="end">+8.20  [+1.86, +14.67]</text>
+<text x="34" y="287" fill="#edf6f8" font-size="17" font-weight="400" text-anchor="start">Threshold − passive</text>
+<path d="M498.15 281 L604.66 281" stroke="#76e6c5" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M498.15 275 L498.15 287" stroke="#76e6c5" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M604.66 275 L604.66 287" stroke="#76e6c5" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="549.88" cy="281" r="6" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="286" fill="#76e6c5" font-size="16" font-weight="600" text-anchor="end">+3.67  [−1.77, +9.44]</text>
+<text x="34" y="323" fill="#edf6f8" font-size="17" font-weight="400" text-anchor="start">Both − passive</text>
+<path d="M528.8 317 L648.89 317" stroke="#bfafe7" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M528.8 311 L528.8 323" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M648.89 311 L648.89 323" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="587.14" cy="317" r="6" fill="#bfafe7" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="322" fill="#bfafe7" font-size="16" font-weight="600" text-anchor="end">+7.59  [+1.45, +14.09]</text>
+<text x="34" y="359" fill="#edf6f8" font-size="17" font-weight="400" text-anchor="start">Both − reserve</text>
+<path d="M461.79 353 L559.9 353" stroke="#bfafe7" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M461.79 347 L461.79 359" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M559.9 347 L559.9 359" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="509.29" cy="353" r="6" fill="#bfafe7" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="358" fill="#bfafe7" font-size="16" font-weight="600" text-anchor="end">−0.60  [−5.60, +4.73]</text>
+<text x="34" y="395" fill="#edf6f8" font-size="17" font-weight="400" text-anchor="start">Both − threshold</text>
+<path d="M488.06 389 L619.06 389" stroke="#bfafe7" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M488.06 383 L488.06 395" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M619.06 383 L619.06 395" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="552.26" cy="389" r="6" fill="#bfafe7" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="394" fill="#bfafe7" font-size="16" font-weight="600" text-anchor="end">+3.92  [−2.84, +10.95]</text>
+<text x="34" y="463" fill="#ffcc8b" font-size="19" font-weight="600" text-anchor="start">Mutable permeability</text>
+<path d="M34 431 L965 431" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="34" y="501" fill="#edf6f8" font-size="17" font-weight="700" text-anchor="start">Reserve − threshold</text>
+<path d="M425.79 495 L571.78 495" stroke="#edf6f8" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M425.79 489 L425.79 501" stroke="#edf6f8" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M571.78 489 L571.78 501" stroke="#edf6f8" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="499.27" cy="495" r="8" fill="#edf6f8" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="500" fill="#edf6f8" font-size="16" font-weight="600" text-anchor="end">−1.66  [−9.39, +5.98]</text>
+<text x="34" y="537" fill="#edf6f8" font-size="17" font-weight="400" text-anchor="start">Reserve − passive</text>
+<path d="M429.05 531 L572 531" stroke="#8dd0ff" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M429.05 525 L429.05 537" stroke="#8dd0ff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M572 525 L572 537" stroke="#8dd0ff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="501.94" cy="531" r="6" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="536" fill="#8dd0ff" font-size="16" font-weight="600" text-anchor="end">−1.38  [−9.05, +6.00]</text>
+<text x="34" y="573" fill="#edf6f8" font-size="17" font-weight="400" text-anchor="start">Threshold − passive</text>
+<path d="M468.09 567 L567.4 567" stroke="#76e6c5" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M468.09 561 L468.09 573" stroke="#76e6c5" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M567.4 561 L567.4 573" stroke="#76e6c5" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="517.67" cy="567" r="6" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="572" fill="#76e6c5" font-size="16" font-weight="600" text-anchor="end">+0.28  [−4.94, +5.52]</text>
+<text x="34" y="609" fill="#edf6f8" font-size="17" font-weight="400" text-anchor="start">Both − passive</text>
+<path d="M422.52 603 L561.39 603" stroke="#bfafe7" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M422.52 597 L422.52 609" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M561.39 597 L561.39 609" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="492.88" cy="603" r="6" fill="#bfafe7" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="608" fill="#bfafe7" font-size="16" font-weight="600" text-anchor="end">−2.33  [−9.73, +4.88]</text>
+<text x="34" y="645" fill="#edf6f8" font-size="17" font-weight="400" text-anchor="start">Both − reserve</text>
+<path d="M450.88 639 L557.83 639" stroke="#bfafe7" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M450.88 633 L450.88 645" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M557.83 633 L557.83 645" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="505.95" cy="639" r="6" fill="#bfafe7" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="644" fill="#bfafe7" font-size="16" font-weight="600" text-anchor="end">−0.95  [−6.75, +4.51]</text>
+<text x="34" y="681" fill="#edf6f8" font-size="17" font-weight="400" text-anchor="start">Both − threshold</text>
+<path d="M433.43 675 L543.8 675" stroke="#bfafe7" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M433.43 669 L433.43 681" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M543.8 669 L543.8 681" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="490.21" cy="675" r="6" fill="#bfafe7" stroke="#0f202d" stroke-width="1.6"/>
+<text x="965" y="680" fill="#bfafe7" font-size="16" font-weight="600" text-anchor="end">−2.61  [−8.59, +3.03]</text>
+<path d="M34 711 L965 711" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="34" y="745" fill="#a8bece" font-size="16" font-weight="400" text-anchor="start">Positive values favour the first rule. An interval crossing zero leaves the direction uncertain.</text>
+</g>
+</svg>

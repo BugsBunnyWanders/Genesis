@@ -39,7 +39,12 @@ CONDITIONAL = {
     "conditional_fixed": replace(_fixed, conditional_sharing=True),
     "conditional_mutable": replace(SHARING_CONDITIONS["evolving"], conditional_sharing=True),
 }
-_RULES = {**CONDITIONS, **SHARING_CONDITIONS, **CONDITIONAL}
+PASSIVE_BY_RATE = {"fixed": "fixed", "mutable": "evolving"}
+SINGLE_LIMITS = {
+    f"{trait}_{rate}": replace(CONDITIONAL[f"conditional_{rate}"], evolving_limit=trait)
+    for rate in PASSIVE_BY_RATE for trait in ("reserve", "threshold")
+}
+_RULES = {**CONDITIONS, **SHARING_CONDITIONS, **CONDITIONAL, **SINGLE_LIMITS}
 
 
 class Trial:
@@ -109,6 +114,17 @@ CONDITIONAL_CONTRASTS = (
     ("conditional_fixed", "adhesion"), ("conditional_mutable", "adhesion"),
     ("conditional_mutable", "conditional_fixed"),
 )
+LIMIT_CONTRASTS = tuple(
+    pair
+    for rate, passive in PASSIVE_BY_RATE.items()
+    for pair in (
+        (f"reserve_{rate}", f"threshold_{rate}"),
+        (f"reserve_{rate}", passive), (f"threshold_{rate}", passive),
+        (f"conditional_{rate}", f"reserve_{rate}"), (f"conditional_{rate}", f"threshold_{rate}"),
+        (f"reserve_{rate}", "adhesion"), (f"threshold_{rate}", "adhesion"),
+        (f"conditional_{rate}", passive),
+    )
+)
 
 
 def load_trials(path, conditions=CONDITIONS):
@@ -165,21 +181,30 @@ def paired(a, b):
                 both_alive=len(both), survivor_difference=float(np.mean(both)) if both else None)
 
 
-def report(path, *, strong_bonds=False, controls=None):
+def _design(strong_bonds=False, controls=None, both_limits=None):
+    """Return the worlds to run, pairwise comparisons and required control CSVs."""
+    if both_limits is not None and controls is None:
+        raise ValueError("Separate limits require both sets of controls")
+    if both_limits is not None:
+        return SINGLE_LIMITS, LIMIT_CONTRASTS, ((controls, SHARING_CONDITIONS), (both_limits, CONDITIONAL))
     if controls is not None:
-        conditions = {**SHARING_CONDITIONS, **CONDITIONAL}
-        contrasts = CONDITIONAL_CONTRASTS
-        by_tick = load_trials(path, CONDITIONAL)
-        baseline = load_trials(controls, SHARING_CONDITIONS)
+        return CONDITIONAL, CONDITIONAL_CONTRASTS, ((controls, SHARING_CONDITIONS),)
+    if strong_bonds:
+        return SHARING_CONDITIONS, SHARING_CONTRASTS, ()
+    return CONDITIONS, CONTRASTS, ()
+
+
+def report(path, *, strong_bonds=False, controls=None, both_limits=None):
+    conditions, contrasts, sources = _design(strong_bonds, controls, both_limits)
+    by_tick = load_trials(path, conditions)
+    for source, arms in sources:
+        baseline = load_trials(source, arms)
         for tick, worlds in by_tick.items():
             for seed, group in worlds.items():
                 if tick not in baseline or seed not in baseline[tick]:
                     raise ValueError(f"Missing controls for seed {seed} at tick {tick}")
                 group.update(baseline[tick][seed])
-    else:
-        conditions = SHARING_CONDITIONS if strong_bonds else CONDITIONS
-        contrasts = SHARING_CONTRASTS if strong_bonds else CONTRASTS
-        by_tick = load_trials(path, conditions)
+        conditions = {**arms, **conditions}
     result = {}
     for tick, worlds in sorted(by_tick.items()):
         seeds = sorted(worlds)
@@ -205,6 +230,17 @@ def report(path, *, strong_bonds=False, controls=None):
                 effect["last_4000"] = distribution((total(s, a) - total(s, b)) / 4000 for s in seeds)
             comparisons[f"{a}_minus_{b}"] = effect
         result[tick] = dict(conditions=summary, comparisons=comparisons)
+        if both_limits is not None:
+            # Does adding a reserve have a different effect with the cutoff active?
+            interaction = {}
+            for rate, passive in PASSIVE_BY_RATE.items():
+                groups = zip(arms[f"conditional_{rate}"], arms[f"threshold_{rate}"],
+                             arms[f"reserve_{rate}"], arms[passive])
+                interaction[rate] = distribution(
+                    (both["descendants"] - threshold["descendants"])
+                    - (reserve["descendants"] - neither["descendants"])
+                    for both, threshold, reserve, neither in groups)
+            result[tick]["interaction"] = interaction
     return result
 
 
@@ -219,23 +255,27 @@ def main():
                            "16 patches with 2.5x bond extension, including when summarizing")
     mode.add_argument("--conditional", type=Path, metavar="CONTROLS",
                       help="compare inherited sharing limits against a matched --strong-bonds CSV")
+    mode.add_argument("--separate-limits", type=Path, nargs=2, metavar=("PASSIVE", "BOTH"),
+                      help="evolve reserve or threshold alone, matching --strong-bonds and "
+                           "--conditional CSVs by seed and tick")
     cli.add_argument("--csv", type=Path)
     cli.add_argument("--summarize", type=Path, help="analyse a saved comparison without simulating")
     args = cli.parse_args()
+    controls, both = args.separate_limits or (args.conditional, None)
+    options = dict(strong_bonds=args.strong_bonds, controls=controls, both_limits=both)
     if args.summarize:
-        print(json.dumps(report(args.summarize, strong_bonds=args.strong_bonds,
-                                controls=args.conditional), indent=2))
+        print(json.dumps(report(args.summarize, **options), indent=2))
         return
     if min(args.seeds, args.workers, *args.ticks) < 1:
         cli.error("seeds, workers and ticks must be positive")
     ticks = sorted(set(args.ticks))
-    conditions = SHARING_CONDITIONS if args.strong_bonds else CONDITIONS
-    if args.conditional:
-        conditions = CONDITIONAL
-        args.csv = args.csv or Path("runs/conditional.csv")
-        if args.csv.resolve() == args.conditional.resolve():
+    conditions, _, sources = _design(**options)
+    if controls:
+        args.csv = args.csv or Path("runs/limits.csv" if both else "runs/conditional.csv")
+    for source, arms in sources:
+        if args.csv.resolve() == source.resolve():
             cli.error("choose a different output file from the controls")
-        baseline = load_trials(args.conditional, SHARING_CONDITIONS)
+        baseline = load_trials(source, arms)
         if any(t not in baseline or not set(range(args.seeds)) <= baseline[t].keys() for t in ticks):
             cli.error("controls must include every requested seed and tick")
     if args.csv is None:
@@ -250,8 +290,7 @@ def main():
                 writer.writeheader()
             writer.writerows(rows)
             out.flush()
-    print(json.dumps(report(args.csv, strong_bonds=args.strong_bonds,
-                            controls=args.conditional), indent=2))
+    print(json.dumps(report(args.csv, **options), indent=2))
 
 
 if __name__ == "__main__":

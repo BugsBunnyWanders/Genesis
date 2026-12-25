@@ -62,6 +62,7 @@ b{color:#97edae}.link{color:#68defc}
   <button id="meal" hidden>Next uneven meal</button>
   <button id="jump">Next bond</button>
   <button id="rescue" hidden>Next rescue</button>
+  <button id="cutoff" hidden>Next threshold block</button>
   <button id="limit" hidden>Next limited transfer</button>
   <input id="seek" type="range" step="1" min="0" value="0" aria-label="Replay tick">
   <select id="speed" aria-label="Playback speed">
@@ -151,11 +152,14 @@ function addPanel(frames, title) {
   panels.push({frames,stats,ctx:canvas.getContext("2d"),info:section.querySelector("span")});
 }
 const rateTitle = run.evolving ? "Mutable rate" : percent(run.sharing_rate);
-if (run.control) addPanel(run.control, run.conditional ? "Passive · " + rateTitle :
+const ruleTitle = run.evolving_limit === "reserve" ? "Reserve only" :
+                  run.evolving_limit === "threshold" ? "Threshold only" : "Conditional";
+if (run.control) addPanel(run.control, run.compare_limits ? "Threshold only · " + rateTitle :
+                          run.conditional ? "Passive · " + rateTitle :
                           run.evolving ? "Fixed · 10% sharing" :
                           sharing ? "2B · Adhesion alone" : "2A · Collisions only");
 else get("panels").className = "single";
-addPanel(run.frames, run.conditional ? "Conditional · " + rateTitle :
+addPanel(run.frames, run.conditional ? ruleTitle + " · " + rateTitle :
          run.evolving ? "Inherited · Mutable rate" :
          sharing ? "2C · Adhesion and sharing" : run.adhesion ? "2B · Collisions and adhesion" :
          run.radius ? "2A · Collisions only" : "1 · Point cells");
@@ -184,6 +188,7 @@ if (run.evolving) {
   get("curve").setAttribute("d",live.map((f,n) =>
       (n ? "L" : "M") + x(f.tick) + " " + y(f.mean_permeability)).join(" "));
   get("trend").hidden = false;
+  if (run.compare_limits) get("trend").querySelector("strong").textContent += " · Reserve only";
   get("axisnote").textContent = "Ticks 0–" + end + " · Scale 0–" + Math.round(100*top) +
     "% · Dashed line at 10% · Gold line marks the current tick. This replay shows one seed.";
 }
@@ -204,11 +209,21 @@ if (run.colonies) {
   get("meal").hidden = get("feeding").hidden = false;
 }
 const limited = run.conditional ? run.frames.filter(f => f.limit) : [];
+const cutoffs = run.compare_limits ? run.control.filter(f => f.limit) : [];
 if (run.conditional) {
   document.title = "Project Genesis · Conditional sharing";
   get("title").textContent = "When does a cell hold back energy?";
   get("limit").hidden = get("decision").hidden = false;
   get("note").textContent = "Limits are inherited. Orange marks the donor in the largest reduction on this tick. Event values are recorded before exchange, death and division.";
+  if (run.compare_limits) {
+    document.title = "Project Genesis · Reserve vs threshold";
+    get("title").textContent = "Protect yourself or help only hungry neighbours?";
+    get("cutoff").hidden = false;
+    get("limit").textContent = "Next reserve limit";
+    get("jump").textContent = "Next transfer (right)";
+    get("rescue").textContent = "Next rescue (right)";
+    get("meal").textContent = "Next uneven meal (right)";
+  }
 }
 slider.max = end;
 let index = 0, timer = null;
@@ -290,9 +305,9 @@ function draw(panel, i) {
     const rescued = flows.filter(edge => f.rescued_ids.includes(edge[1]));
     const focus = (rescued.length ? rescued : flows).reduce(
       (best,edge) => !best || edge[2] > best[2] ? edge : best, null);
-    get("transfer").textContent = focus ?
+    get("transfer").textContent = (run.compare_limits ? "Reserve only · " : "") + (focus ?
       (rescued.length ? "Rescue" : "Largest transfer") + " · Cell " + focus[0] + " → Cell " + focus[1] +
-      " · " + (focus[2] < .001 ? "<0.001" : focus[2].toFixed(3)) + " energy" : "No transfer this tick";
+      " · " + (focus[2] < .001 ? "<0.001" : focus[2].toFixed(3)) + " energy" : "No transfer this tick");
     get("events").textContent = flows.length ?
       flows.length + (flows.length === 1 ? " transfer" : " transfers") +
       " this tick. Gold marks the donor and green marks the recipient." :
@@ -306,15 +321,32 @@ function draw(panel, i) {
         ctx.beginPath(); ctx.arc(cell[0]*scale,cell[1]*scale,16,0,2*Math.PI); ctx.stroke();
       }
     }
-    if (run.conditional && f.tick === i && f.limit) {
-      const donor = byId.get(f.limit.donor);
-      if (donor) {
-        ctx.strokeStyle = "#ffa978";
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.arc(donor[0]*scale,donor[1]*scale,22,0,2*Math.PI); ctx.stroke();
-      }
+  }
+  if (f.tick === i && f.limit) {
+    const donor = byId.get(f.limit.donor);
+    if (donor) {
+      ctx.strokeStyle = "#ffa978";
+      ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(donor[0]*scale,donor[1]*scale,22,0,2*Math.PI); ctx.stroke();
     }
   }
+}
+function explain(event) {
+  const amount = n => n > 0 && n < .001 ? "<0.001" : n.toFixed(3);
+  return "Cell " + event.donor + " sent " + amount(event.sent) + " of " + amount(event.proposed) +
+    " energy to cell " + event.recipient + ". " + (event.reason === "reserve" ?
+    "The donor had " + amount(event.own) + " energy and a reserve target of " + amount(event.reserve) + "." :
+    "The neighbour had " + amount(event.other) + ", at or above the donor’s cutoff of " + amount(event.ceiling) + ".");
+}
+function limitStats(frames, i, title) {
+  const last = frames[Math.min(i, frames.length-1)];
+  if (last.mean_reserve == null) return title + " · Extinct at tick " + last.tick;
+  const energy = value => (value * run.threshold).toFixed(2);
+  const mean = title === "Reserve only" ? "Mean reserve " + energy(last.mean_reserve) :
+               title === "Threshold only" ? "Mean cutoff " + energy(last.mean_ceiling) :
+               "Mean reserve " + energy(last.mean_reserve) + " · Mean cutoff " + energy(last.mean_ceiling);
+  return title + " · " + last.blocked + " blocked, " + last.reduced + " reduced out of " +
+    last.offers + " offers. " + mean + " energy.";
 }
 function render(i) {
   index = i;
@@ -339,20 +371,15 @@ function render(i) {
   get("jump").disabled = !jumps.length || jumps[jumps.length-1].tick <= i;
   get("rescue").disabled = !rescues.length || rescues[rescues.length-1].tick <= i;
   if (run.conditional) {
-    const f = run.frames[i], event = f?.limit;
-    const amount = n => n > 0 && n < .001 ? "<0.001" : n.toFixed(3);
+    const event = run.frames[i]?.limit, other = run.compare_limits && run.control[i]?.limit;
     get("limit").disabled = !limited.length || limited[limited.length-1].tick <= i;
-    get("reason").textContent = !f ? "Conditional population extinct" : !event ?
-      "No transfer limited this tick" :
-      "Cell " + event.donor + " sent " + amount(event.sent) + " of " + amount(event.proposed) +
-      " energy to cell " + event.recipient + ". " + (event.reason === "reserve" ?
-      "The donor had " + amount(event.own) + " energy and a reserve target of " + amount(event.reserve) + "." :
-      "The neighbour had " + amount(event.other) + ", at or above the donor’s cutoff of " + amount(event.ceiling) + ".");
-    const last = f || run.frames[run.frames.length-1];
-    get("limits").textContent = "Conditional world · " + last.blocked + " blocked and " +
-      last.reduced + " reduced out of " + last.offers + " possible transfers so far." +
-      (last.mean_reserve == null ? "" : " Mean reserve " + (last.mean_reserve*run.threshold).toFixed(2) +
-      " · Mean neighbour cutoff " + (last.mean_ceiling*run.threshold).toFixed(2) + " energy.");
+    get("cutoff").disabled = !cutoffs.length || cutoffs[cutoffs.length-1].tick <= i;
+    const decisions = [];
+    if (other) decisions.push("Threshold · " + explain(other));
+    if (event) decisions.push((run.compare_limits ? "Reserve · " : "") + explain(event));
+    get("reason").textContent = decisions.join("  ") || "No transfer limited this tick";
+    get("limits").textContent = (run.compare_limits ? limitStats(run.control,i,"Threshold only") + "  " : "") +
+      limitStats(run.frames,i,ruleTitle);
   }
   if (run.colonies) {
     get("meal").disabled = !meals.length || meals[meals.length-1].tick <= i;
@@ -382,6 +409,7 @@ get("jump").onclick = () => jumpTo(jumps);
 get("season").onclick = () => jumpTo(changes);
 get("meal").onclick = () => jumpTo(meals);
 get("limit").onclick = () => jumpTo(limited);
+get("cutoff").onclick = () => jumpTo(cutoffs);
 get("rescue").onclick = () => jumpTo(rescues);
 play.disabled = end===0;
 render(0);
