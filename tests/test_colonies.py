@@ -10,7 +10,7 @@ import unittest
 import numpy as np
 
 from genesis import physics
-from genesis.colonies import CONDITIONS, Trial, paired, report, simulate
+from genesis.colonies import CONDITIONS, SHARING_CONDITIONS, Trial, paired, report, simulate
 from genesis.world import Rules, World, spaced_sites
 
 
@@ -123,6 +123,58 @@ class ColonyTests(unittest.TestCase):
         self.assertEqual(replace(baseline, evolve_permeability=True), CONDITIONS["mutable"])
         self.assertEqual(replace(baseline, bond_tolerance=1), CONDITIONS["rich"])
         self.assertEqual(replace(baseline, rich_patches=False), CONDITIONS["tolerant"])
+
+
+class StrongBondSharingTests(unittest.TestCase):
+    def test_only_energy_exchange_changes(self):
+        fixed = SHARING_CONDITIONS["fixed"]
+        self.assertEqual(fixed, CONDITIONS["tolerant"])
+        self.assertEqual(fixed, Rules(cycling_food=True, bond_tolerance=2.5, sharing_rate=0.10))
+        self.assertEqual(replace(fixed, sharing_rate=0), SHARING_CONDITIONS["adhesion"])
+        self.assertEqual(replace(fixed, evolve_permeability=True), SHARING_CONDITIONS["evolving"])
+        for name in SHARING_CONDITIONS:
+            w = Trial(42, name).world
+            self.assertEqual(w.rules.patch_count, 16)
+            np.testing.assert_array_equal(w.sources, World(42, fixed).sources)
+
+    def test_fixed_trajectory_matches_previous_control(self):
+        old = simulate((42, "tolerant", [200, 500]))
+        new = simulate((42, "fixed", [200, 500]))
+        self.assertEqual(new, [dict(row, condition="fixed") for row in old])
+
+    def test_mixed_survival_and_founders_do_not_bias_comparisons(self):
+        rows = [simulate((0, name, [10]))[0] for name in SHARING_CONDITIONS]
+        # Seed 0 has a surviving founder in the control and no descendants.
+        populations = [
+            {"adhesion": (1, 0), "fixed": (0, 0), "evolving": (3, 3)},
+            {"adhesion": (2, 2), "fixed": (6, 6), "evolving": (0, 0)},
+        ]
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "runs.csv"
+            with path.open("w", newline="") as out:
+                writer = csv.DictWriter(out, fieldnames=rows[0])
+                writer.writeheader()
+                for seed, sizes in enumerate(populations):
+                    for row in rows if seed else reversed(rows):
+                        n, desc = sizes[row["condition"]]
+                        writer.writerow(dict(row, seed=seed, population=n, descendants=desc))
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                report(path)
+            result = report(path, strong_bonds=True)[10]
+            self.assertEqual(result["conditions"]["adhesion"]["surviving"], 2)
+            effects = result["comparisons"]
+            self.assertEqual(effects["fixed_minus_adhesion"]["mean"], 2)
+            self.assertEqual(effects["fixed_minus_adhesion"]["survival_difference"]["mean"], -0.5)
+            self.assertEqual(effects["evolving_minus_adhesion"]["mean"], 0.5)
+            self.assertEqual(effects["evolving_minus_fixed"]["mean"], -1.5)
+
+    def test_rerun_and_summarize_the_three_conditions(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "runs.csv"
+            cmd = [sys.executable, "-m", "genesis.colonies", "--strong-bonds"]
+            result = subprocess.check_output(cmd + ["--seeds", "2", "--ticks", "10", "--csv", str(path)])
+            self.assertEqual(result, subprocess.check_output(cmd + ["--summarize", str(path)]))
+            self.assertEqual(set(json.loads(result)["10"]["conditions"]), set(SHARING_CONDITIONS))
 
 
 class ColonyReportTests(unittest.TestCase):

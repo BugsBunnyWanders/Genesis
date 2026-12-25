@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 676" width="1000" height="676" role="img" aria-label="Mean living descendants over time and paired differences at tick 20000 for adhesion, fixed sharing and mutable sharing.">
+<rect width="1000" height="374" fill="#0f202d" rx="16"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="28" y="40" fill="#edf6f8" font-size="23" font-weight="700" text-anchor="start">Living descendants over time</text>
+<text x="968" y="39" fill="#a8bece" font-size="16" font-weight="400" text-anchor="end">Mean across all 128 seeds</text>
+<path d="M33 70 L57 70" stroke="#ffcc8b" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="70" y="76" fill="#ffcc8b" font-size="17" font-weight="500" text-anchor="start">Adhesion alone</text>
+<path d="M260 70 L284 70" stroke="#8dd0ff" stroke-width="3" stroke-dasharray="7 4" stroke-linecap="round" fill="none"/>
+<text x="297" y="76" fill="#8dd0ff" font-size="17" font-weight="500" text-anchor="start">Fixed 10%</text>
+<path d="M450 70 L474 70" stroke="#76e6c5" stroke-width="3" stroke-dasharray="2 4" stroke-linecap="round" fill="none"/>
+<text x="487" y="76" fill="#76e6c5" font-size="17" font-weight="500" text-anchor="start">Mutable sharing</text>
+<text x="968" y="76" fill="#edf6f8" font-size="16" font-weight="600" text-anchor="end">Tick 20,000</text>
+<path d="M66 311 L942 311" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="54" y="317" fill="#a8bece" font-size="15" font-weight="400" text-anchor="end">0</text>
+<path d="M66 258 L942 258" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="54" y="264" fill="#a8bece" font-size="15" font-weight="400" text-anchor="end">25</text>
+<path d="M66 205 L942 205" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="54" y="211" fill="#a8bece" font-size="15" font-weight="400" text-anchor="end">50</text>
+<path d="M66 152 L942 152" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="54" y="158" fill="#a8bece" font-size="15" font-weight="400" text-anchor="end">75</text>
+<path d="M66 99 L942 99" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="54" y="105" fill="#a8bece" font-size="15" font-weight="400" text-anchor="end">100</text>
+<text x="66" y="339" fill="#a8bece" font-size="15" font-weight="400" text-anchor="middle">0</text>
+<text x="241.2" y="339" fill="#a8bece" font-size="15" font-weight="400" text-anchor="middle">4,000</text>
+<text x="416.4" y="339" fill="#a8bece" font-size="15" font-weight="400" text-anchor="middle">8,000</text>
+<text x="591.6" y="339" fill="#a8bece" font-size="15" font-weight="400" text-anchor="middle">12,000</text>
+<text x="766.8" y="339" fill="#a8bece" font-size="15" font-weight="400" text-anchor="middle">16,000</text>
+<text x="942" y="339" fill="#a8bece" font-size="15" font-weight="400" text-anchor="middle">20,000</text>
+<text x="504" y="362" fill="#a8bece" font-size="14" font-weight="400" text-anchor="middle">Simulation tick</text>
+<path d="M942 94 L942 311" stroke="#8ca4b4" stroke-width="1.5" stroke-dasharray="4 4" stroke-linecap="round" fill="none"/>
+<path d="M66 311 L74.76 266.13 L87.9 251.89 L109.8 219.91 L153.6 168.51 L241.2 132.94 L328.8 116.06 L416.4 109.68 L504 106.78 L591.6 104.58 L679.2 104.25 L766.8 101.47 L854.4 101.25 L942 100.99 " fill="none" stroke="#ffcc8b" stroke-width="3" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="74.76" cy="266.13" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="87.9" cy="251.89" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="109.8" cy="219.91" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="153.6" cy="168.51" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="241.2" cy="132.94" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="328.8" cy="116.06" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="416.4" cy="109.68" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="504" cy="106.78" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="591.6" cy="104.58" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="679.2" cy="104.25" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="766.8" cy="101.47" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="854.4" cy="101.25" r="3.4" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="942" cy="100.99" r="6.5" fill="#ffcc8b" stroke="#0f202d" stroke-width="1.6"/>
+<path d="M66 311 L74.76 267.89 L87.9 250.7 L109.8 217.99 L153.6 178.65 L241.2 142.16 L328.8 133.3 L416.4 124.34 L504 119.69 L591.6 121.72 L679.2 119.07 L766.8 122.01 L854.4 119.01 L942 119.45 " fill="none" stroke="#8dd0ff" stroke-width="3" stroke-dasharray="9 4" stroke-linejoin="round"/>
+<circle cx="74.76" cy="267.89" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="87.9" cy="250.7" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="109.8" cy="217.99" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="153.6" cy="178.65" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="241.2" cy="142.16" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="328.8" cy="133.3" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="416.4" cy="124.34" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="504" cy="119.69" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="591.6" cy="121.72" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="679.2" cy="119.07" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="766.8" cy="122.01" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="854.4" cy="119.01" r="3.4" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="942" cy="119.45" r="6.5" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<path d="M66 311 L74.76 267.92 L87.9 251.28 L109.8 222.21 L153.6 178.48 L241.2 135.04 L328.8 118.91 L416.4 111.77 L504 110.11 L591.6 108.11 L679.2 109.83 L766.8 106.39 L854.4 106.69 L942 109.58 " fill="none" stroke="#76e6c5" stroke-width="3" stroke-dasharray="3 4" stroke-linejoin="round"/>
+<circle cx="74.76" cy="267.92" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="87.9" cy="251.28" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="109.8" cy="222.21" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="153.6" cy="178.48" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="241.2" cy="135.04" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="328.8" cy="118.91" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="416.4" cy="111.77" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="504" cy="110.11" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="591.6" cy="108.11" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="679.2" cy="109.83" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="766.8" cy="106.39" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="854.4" cy="106.69" r="3.4" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<circle cx="942" cy="109.58" r="6.5" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+</g>
+<g transform="translate(0 386)">
+<rect width="1000" height="290" fill="#0f202d" rx="16"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="28" y="38" fill="#edf6f8" font-size="22" font-weight="700" text-anchor="start">Difference in living descendants</text>
+<text x="967" y="38" fill="#a8bece" font-size="16" font-weight="500" text-anchor="end">128 matched seeds  /  Tick 20,000</text>
+<text x="28" y="76" fill="#a8bece" font-size="16" font-weight="600" text-anchor="start">First rule minus second</text>
+<text x="968" y="76" fill="#a8bece" font-size="16" font-weight="600" text-anchor="end">Mean and 95% interval</text>
+<text x="298" y="76" fill="#a8bece" font-size="15" font-weight="500" text-anchor="middle">−21</text>
+<path d="M298 90 L298 234" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="509" y="76" fill="#edf6f8" font-size="15" font-weight="500" text-anchor="middle">0</text>
+<path d="M509 90 L509 234" stroke="#9bb4c2" stroke-width="1.6" stroke-dasharray="5 3" stroke-linecap="round" fill="none"/>
+<text x="720" y="76" fill="#a8bece" font-size="15" font-weight="500" text-anchor="middle">+21</text>
+<path d="M720 90 L720 234" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="28" y="121" fill="#edf6f8" font-size="17" font-weight="500" text-anchor="start">Fixed − adhesion</text>
+<path d="M303.57 115 L537.03 115" stroke="#8dd0ff" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M303.57 109 L303.57 121" stroke="#8dd0ff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M537.03 109 L537.03 121" stroke="#8dd0ff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="421.48" cy="115" r="7" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<text x="968" y="120" fill="#8dd0ff" font-size="16" font-weight="600" text-anchor="end">−8.71  [−20.45, +2.79]</text>
+<text x="28" y="169" fill="#edf6f8" font-size="17" font-weight="500" text-anchor="start">Mutable − adhesion</text>
+<path d="M357.97 163 L579.34 163" stroke="#76e6c5" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M357.97 157 L357.97 169" stroke="#76e6c5" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M579.34 157 L579.34 169" stroke="#76e6c5" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="468.26" cy="163" r="7" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<text x="968" y="168" fill="#76e6c5" font-size="16" font-weight="600" text-anchor="end">−4.05  [−15.03, +7.00]</text>
+<text x="28" y="217" fill="#edf6f8" font-size="17" font-weight="500" text-anchor="start">Mutable − fixed</text>
+<path d="M469.12 211 L642.76 211" stroke="#c7bbef" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M469.12 205 L469.12 217" stroke="#c7bbef" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M642.76 205 L642.76 217" stroke="#c7bbef" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="555.78" cy="211" r="7" fill="#c7bbef" stroke="#0f202d" stroke-width="1.6"/>
+<text x="968" y="216" fill="#c7bbef" font-size="16" font-weight="600" text-anchor="end">+4.66  [−3.97, +13.31]</text>
+<text x="28" y="268" fill="#a8bece" font-size="15" font-weight="400" text-anchor="start">Positive values favour the first rule. Where the interval crosses zero, the direction remains uncertain.</text>
+</g>
+</g>
+</svg>
