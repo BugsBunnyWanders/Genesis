@@ -3,7 +3,7 @@
 When a cell divides, does its family do better if the two cells stay together? Genesis is a 2D artificial-life simulation built with Python and NumPy. Each cell steers using two chemical readings, an energy level and a small recurrent controller.
 
 [Project plan](PLAN.md) · [Adhesion](experiments/README.md) · [Fixed sharing](experiments/SHARING.md) · [Evolving permeability](experiments/PERMEABILITY.md)
-· [Cycling food](experiments/CYCLING-FOOD.md)
+· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Genesis Prime](PLAN.md#genesis-prime)
 
 ## Run the first experiment
 
@@ -47,6 +47,16 @@ Open `runs/food.html` and choose **Next shortage**. At tick 201 four of the sixt
 
 The schedule and total planned refill match across the two panels. The left uses fixed 10% sharing. On the right, permeability starts at 10% and can mutate. The [128-seed food experiment](experiments/CYCLING-FOOD.md) measures how the two populations fare through shortages and recovery.
 
+## Watch a colony feed
+
+```sh
+python -m genesis --seed 34 --ticks 1000 --cycling-food --rich-patches --colony-bonds --sharing --compare --replay runs/colonies.html
+```
+
+Both populations get eight separated food patches and bonds that can stretch farther. Only the right panel allows sharing. Choose **Next uneven meal** to find a bonded group of at least four cells where only some ate. At tick 590 on the right, five of twenty connected cells ate directly. This seed illustrates the mechanism. The [six-way experiment](experiments/COLONIES.md) includes every seed, including worlds that died out.
+
+Replace `--sharing` with `--evolve-permeability` to compare fixed 10% sharing on the left with evolving rates on the right.
+
 ## Options
 
 | Option | Behaviour |
@@ -56,6 +66,8 @@ The schedule and total planned refill match across the two panels. The left uses
 | `--sharing [RATE]` | Enable Phase 2C. A single bond transfers 10% of the difference in available reserves per tick by default. Use a rate above 0 and at most 0.5. |
 | `--evolve-permeability [START]` | Allow permeability to mutate. All founders start at 0.10 unless specified. The allowed range is 0 to 0.5. |
 | `--cycling-food` | Rotate local shortages after 200 ticks. The default remains steady food. |
+| `--rich-patches` | Place the same scheduled food supply in eight separated patches, doubling the refill per patch. |
+| `--colony-bonds` | Multiply the extension a bond can withstand by 2.5. Requires adhesion. |
 | `--compare` | Use the same seed for both worlds. The control is collisions alone by default, adhesion alone for `--sharing`, and fixed 10% for `--evolve-permeability`. |
 | `--point-cells` | Original Phase 1 movement, with no collisions or bonds |
 | `--no-learning` | Disable lifetime weight updates while retaining memory, inheritance and mutation |
@@ -64,7 +76,7 @@ Choose one movement mode. The learning switch works with any mode. Omit `--repla
 
 ## What happens on a tick
 
-1. Sixteen renewable food patches refill on a 48 × 48 grid. A chemical signal spreads and decays. Both axes wrap.
+1. Sixteen renewable food patches (eight with `--rich-patches`) refill on a 48 × 48 grid. A chemical signal spreads and decays. Both axes wrap.
 2. Each cell samples the signal to its left and right and reads its own energy. Its four recurrent units choose a turn. In Phase 2, heading determines thrust. Contact forces and any bonds affect actual motion.
 3. Cells that land on the same tile divide the available food equally, up to one unit each. Each cell pays a fixed cost of 0.065 energy.
 4. Food intake minus that cost supplies each cell's reward. A policy gradient adjusts the controller's output weights using a decaying trace of recent decisions. Inherited weights remain separate.
@@ -94,7 +106,14 @@ python -m genesis.permeability --summarize experiments/cycling-food.csv --steady
 python -m genesis.permeability --cycling-food --seeds 128 --workers 4 --steady experiments/permeability-20000.csv
 ```
 
-The experiment prints paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches initial conditions. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.
+For connected colonies, analyse the saved data or rerun all 768 worlds through tick 20,000 or extinction.
+
+```sh
+python -m genesis.colonies --summarize experiments/colonies.csv
+python -m genesis.colonies --seeds 128 --workers 4 --csv runs/colonies.csv
+```
+
+The experiments print paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches founders. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.
 
 To reproduce the [Phase 1 comparison](PLAN.md#first-experiment), run these commands.
 
@@ -110,5 +129,6 @@ python -m genesis --point-cells --seed 42 --ticks 500 --no-learning
 - [Brain](genesis/brain.py) implements batched recurrent controllers.
 - [Experiment](genesis/experiment.py) runs matched seed pairs and computes contrasts.
 - [Permeability](genesis/permeability.py) compares fixed and evolving rates, tracks neutral mutations and checks sensitivity to the starting value.
+- [Colonies](genesis/colonies.py) measures connected groups, uneven feeding and living descendants across six conditions.
 - [CLI](genesis/__main__.py) records frames for the [offline replay](genesis/replay.html).
 - [Tests](tests/) cover simulation invariants, contacts, inheritance, paired controls and recording.

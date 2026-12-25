@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 496" width="1000" height="496" role="img" aria-labelledby="title desc">
+<title id="title">Connected colonies · 128 matched seeds   /   Tick 20,000</title>
+<desc id="desc">Six conditions. Each row lists the peak size of a connected group, survival and living descendants. The first four use fixed 10% sharing.</desc>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<rect x="0" y="0" width="1000" height="496" fill="#0c1c28" rx="14"/>
+<text x="26" y="38" fill="#ecf5f8" font-size="22" font-weight="700" text-anchor="start">Do larger groups leave more descendants?</text>
+<text x="974" y="37" fill="#aec5d3" font-size="16" font-weight="400" text-anchor="end">128 matched seeds   /   Tick 20,000</text>
+<text x="26" y="85" fill="#aec5d3" font-size="16" font-weight="600" text-anchor="start">Conditions</text>
+<text x="245" y="85" fill="#66e1b0" font-size="16" font-weight="600" text-anchor="start">Mean peak group</text>
+<text x="494" y="85" fill="#8fcaff" font-size="16" font-weight="600" text-anchor="start">Surviving worlds</text>
+<text x="743" y="85" fill="#ffcd91" font-size="16" font-weight="600" text-anchor="start">Mean descendants</text>
+<rect x="26" y="100" width="946" height="1" fill="#365360" rx="0"/>
+<text x="26" y="135" fill="#ecf5f8" font-size="16" font-weight="500" text-anchor="start">Original setup</text>
+<rect x="245" y="122" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="245" y="122" width="61.87" height="14" fill="#66e1b0" rx="4"/>
+<text x="456" y="135" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">6.3</text>
+<rect x="494" y="122" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="494" y="122" width="127.48" height="14" fill="#8fcaff" rx="4"/>
+<text x="705" y="135" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">111</text>
+<rect x="743" y="122" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="743" y="122" width="147.00" height="14" fill="#ffcd91" rx="4"/>
+<text x="954" y="135" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">107.9</text>
+<text x="26" y="182" fill="#ecf5f8" font-size="16" font-weight="500" text-anchor="start">Rich patches</text>
+<rect x="245" y="169" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="245" y="169" width="35.08" height="14" fill="#66e1b0" rx="4"/>
+<text x="456" y="182" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">3.6</text>
+<rect x="494" y="169" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="494" y="169" width="40.20" height="14" fill="#8fcaff" rx="4"/>
+<text x="705" y="182" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">35</text>
+<rect x="743" y="169" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="743" y="169" width="32.59" height="14" fill="#ffcd91" rx="4"/>
+<text x="954" y="182" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">23.9</text>
+<text x="26" y="229" fill="#ecf5f8" font-size="16" font-weight="500" text-anchor="start">More stretch</text>
+<rect x="245" y="216" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="245" y="216" width="147.00" height="14" fill="#66e1b0" rx="4"/>
+<text x="456" y="229" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">15.0</text>
+<rect x="494" y="216" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="494" y="216" width="109.10" height="14" fill="#8fcaff" rx="4"/>
+<text x="705" y="229" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">95</text>
+<rect x="743" y="216" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="743" y="216" width="123.10" height="14" fill="#ffcd91" rx="4"/>
+<text x="954" y="229" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">90.4</text>
+<rect x="12" y="250" width="976" height="42" fill="#153744" rx="7"/>
+<text x="26" y="276" fill="#ecf5f8" font-size="16" font-weight="700" text-anchor="start">Both changes</text>
+<rect x="245" y="263" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="245" y="263" width="82.44" height="14" fill="#66e1b0" rx="4"/>
+<text x="456" y="276" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">8.4</text>
+<rect x="494" y="263" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="494" y="263" width="31.01" height="14" fill="#8fcaff" rx="4"/>
+<text x="705" y="276" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">27</text>
+<rect x="743" y="263" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="743" y="263" width="23.77" height="14" fill="#ffcd91" rx="4"/>
+<text x="954" y="276" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">17.4</text>
+<rect x="26" y="307" width="946" height="1" fill="#365360" rx="0"/>
+<text x="26" y="336" fill="#aec5d3" font-size="15" font-weight="500" text-anchor="start">Same rich patches and longer stretch limit, with the sharing rule changed</text>
+<text x="26" y="379" fill="#ecf5f8" font-size="16" font-weight="500" text-anchor="start">Both · no sharing</text>
+<rect x="245" y="366" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="245" y="366" width="97.41" height="14" fill="#66e1b0" rx="4"/>
+<text x="456" y="379" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">9.9</text>
+<rect x="494" y="366" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="494" y="366" width="39.05" height="14" fill="#8fcaff" rx="4"/>
+<text x="705" y="379" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">34</text>
+<rect x="743" y="366" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="743" y="366" width="25.70" height="14" fill="#ffcd91" rx="4"/>
+<text x="954" y="379" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">18.9</text>
+<text x="26" y="426" fill="#ecf5f8" font-size="16" font-weight="500" text-anchor="start">Both · evolving</text>
+<rect x="245" y="413" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="245" y="413" width="86.36" height="14" fill="#66e1b0" rx="4"/>
+<text x="456" y="426" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">8.8</text>
+<rect x="494" y="413" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="494" y="413" width="33.30" height="14" fill="#8fcaff" rx="4"/>
+<text x="705" y="426" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">29</text>
+<rect x="743" y="413" width="147" height="14" fill="#213947" rx="4"/>
+<rect x="743" y="413" width="21.89" height="14" fill="#ffcd91" rx="4"/>
+<text x="954" y="426" fill="#ecf5f8" font-size="16" font-weight="600" text-anchor="end">16.1</text>
+<text x="26" y="472" fill="#aec5d3" font-size="14" font-weight="400" text-anchor="start">First four rows use fixed 10% sharing. Each column has its own scale. Extinct worlds contribute zero descendants.</text>
+</g>
+</svg>
