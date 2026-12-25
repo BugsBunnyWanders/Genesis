@@ -80,7 +80,8 @@ In this baseline cells can overlap, so a dense cluster of one colour may simply 
 
 - **2A · Contact physics.** Cells have a fixed radius, velocity, thrust and drag. Collisions push them apart. This is the experimental control.
 - **2B · Heritable adhesion.** A cell and its newborn may form a spring-like bond. Stretch can break it. A cell can have multiple links. Each cell has a permanent ID, and the replay distinguishes connected groups from neighbouring cells. Bonds carry no direct reward or energy cost.
-- **2C · Passive energy sharing.** [Compare bonded populations with and without energy exchange](experiments/SHARING.md). A fixed transfer rate makes sharing a property of the world. Adhesion remains heritable. The sharing rate itself does not mutate.
+- **2C · Passive energy sharing.** [Compare bonded populations with and without energy exchange](experiments/SHARING.md). The original experiment uses a fixed 10% rate.
+- **2C follow-up · Heritable permeability.** [Compare mutable and fixed membranes](experiments/PERMEABILITY.md). Each child inherits its parent's permeability with a small, independent mutation. The lower of two linked cells' values limits energy exchange. A second starting value and a neutral trait help separate selection from other causes of change.
 - **Deferred.** New food types, signalling and group-level reproduction are outside these comparisons. Keep each treatment available as a control for future experiments.
 
 ### Evidence for the milestone

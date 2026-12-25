@@ -34,6 +34,13 @@ b{color:#97edae}.link{color:#68defc}
 #flow strong{color:#ffd087}
 #flow span{display:block;font-size:13px;margin-top:2px}
 #rescue{color:#a9f6c5}
+#trend{border:1px solid #314348;border-radius:10px;padding:12px 16px;margin-top:16px}
+#trend svg{width:100%;height:76px;display:block;margin-block:10px;background:#091418}
+#trend path{fill:none;stroke:#9de2bb;stroke-width:2;vector-effect:non-scaling-stroke}
+#trend .axis{stroke:#78909a;stroke-width:1;stroke-dasharray:5 5}
+#trend line{stroke:#ffd087;stroke-width:2;vector-effect:non-scaling-stroke}
+#mean{color:#9de2bb}
+#trend p{font-size:13px;color:#b7cbd1}
 @media(max-width:760px){#panels{gap:18px}input{order:3;flex-basis:100%}#tick{min-width:0}dt{font-size:11px}dd{font-size:18px}.controls{gap:8px}button,select{padding:8px}}
 </style>
 <main>
@@ -56,6 +63,16 @@ b{color:#97edae}.link{color:#68defc}
   <span id="events"></span>
 </div>
 <div id="panels"></div>
+<div id="trend" hidden>
+  <div class="heading"><strong>Mean permeability over time</strong><span id="mean"></span></div>
+  <svg viewBox="0 0 1000 100" preserveAspectRatio="none" role="img"
+       aria-label="Mutable population mean over time, with a dashed line at ten percent">
+    <path id="reference" class="axis"></path>
+    <path id="curve"></path>
+    <line id="cursor" x1="0" x2="0" y1="0" y2="100"></line>
+  </svg>
+  <p id="axisnote"></p>
+</div>
 <template id="panel">
   <section>
     <div class="heading"><h2></h2><span></span></div>
@@ -76,14 +93,21 @@ const get = id => document.getElementById(id);
 const panels = [], slider = get("seek"), play = get("play"), speed = get("speed");
 const end = Math.max(run.frames.length, run.control?.length || 0) - 1;
 const size = run.size, scale = 1152 / size;
-const sharing = run.sharing_rate > 0;
+const sharing = run.sharing_rate > 0 || run.evolving;
+const percent = n => n == null ? "—" : (100*n).toFixed(2) + "%";
 const metrics = {population:"Living cells", births:"Births", deaths:"Deaths", lineages:"Families",
                  max_depth:"Max depth", active_bonds:"Bonds", largest_group:"Largest group", oldest_bond:"Oldest bond"};
 if (sharing) {
   delete metrics.max_depth;
   delete metrics.largest_group;
   delete metrics.oldest_bond;
-  Object.assign(metrics, {transferred:"Energy moved", rescues:"Rescues", deferred_divisions:"Division delays"});
+  if (run.evolving) {
+    delete metrics.deaths;
+    Object.assign(metrics, {descendants:"Descendants",mean_permeability:"Permeability",
+                            mean_bond_rate:"Bond rate",effective_rate:"Realised rate"});
+  } else {
+    Object.assign(metrics, {transferred:"Energy moved", rescues:"Rescues", deferred_divisions:"Division delays"});
+  }
 }
 function addPanel(frames, title) {
   const section = get("panel").content.firstElementChild.cloneNode(true);
@@ -101,9 +125,11 @@ function addPanel(frames, title) {
   get("panels").append(section);
   panels.push({frames,stats,ctx:canvas.getContext("2d"),info:section.querySelector("span")});
 }
-if (run.control) addPanel(run.control,sharing ? "2B · Adhesion alone" : "2A · Collisions only");
+if (run.control) addPanel(run.control, run.evolving ? "Fixed · 10% sharing" :
+                          sharing ? "2B · Adhesion alone" : "2A · Collisions only");
 else get("panels").className = "single";
-addPanel(run.frames, sharing ? "2C · Adhesion and sharing" : run.adhesion ? "2B · Collisions and adhesion" :
+addPanel(run.frames, run.evolving ? "Inherited · Mutable rate" :
+         sharing ? "2C · Adhesion and sharing" : run.adhesion ? "2B · Collisions and adhesion" :
          run.radius ? "2A · Collisions only" : "1 · Point cells");
 get("title").textContent = sharing ? "Does sharing energy help?" : run.control ? "Does staying together help?" : "Cell motion";
 get("info").textContent = "Seed " + run.seed + " · Lifetime learning " + (run.learning ? "on" : "off");
@@ -116,7 +142,22 @@ if (sharing) {
   get("flow").hidden = false;
   get("jump").textContent = "Next transfer";
   get("rescue").hidden = !rescues.length;
-  get("info").textContent += " · Rate " + (100 * run.sharing_rate).toFixed(1) + "%";
+  get("info").textContent += (run.evolving ? " · Starting rate " : " · Rate ") + percent(run.sharing_rate);
+}
+if (run.evolving) {
+  document.title = "Project Genesis · Permeability";
+  get("title").textContent = "What sharing rate evolves?";
+  get("note").textContent = "Permeability averages living cells. Bond rate averages the lower value in each linked pair. Realised rate is total energy moved divided by total available energy differences across bonds.";
+  const live = run.frames.filter(f => f.mean_permeability != null);
+  let top = .15;
+  for (const f of live) top = Math.max(top, Math.ceil(f.mean_permeability * 20) / 20);
+  const x = t => 1000*t/Math.max(1,end), y = p => 100-100*p/top;
+  get("reference").setAttribute("d","M0 " + y(.1) + " H1000");
+  get("curve").setAttribute("d",live.map((f,n) =>
+      (n ? "L" : "M") + x(f.tick) + " " + y(f.mean_permeability)).join(" "));
+  get("trend").hidden = false;
+  get("axisnote").textContent = "Ticks 0–" + end + " · Scale 0–" + Math.round(100*top) +
+    "% · Dashed line at 10% · Gold line marks the current tick. This replay shows one seed.";
 }
 slider.max = end;
 let index = 0, timer = null;
@@ -125,7 +166,8 @@ function draw(panel, i) {
   const {frames,stats,ctx,info} = panel;
   const f = frames[Math.min(i,frames.length - 1)];
   for (const [key,el] of Object.entries(stats)) {
-    el.textContent = key === "transferred" ? f[key].toFixed(1) :
+    el.textContent = ["mean_permeability","mean_bond_rate","effective_rate"].includes(key) ? percent(f[key]) :
+                     key === "transferred" ? f[key].toFixed(1) :
                      key === "oldest_bond" ? (f.active_bonds ? f[key] + " ticks" : "—") : f[key];
   }
   info.textContent = f.population ? f.bonded_cells + " attached · " + f.groups + " groups" : "Extinct at " + f.tick;
@@ -198,6 +240,10 @@ function render(i) {
   slider.value = i;
   get("tick").textContent = "Tick " + i + " / " + end;
   for (const panel of panels) draw(panel,i);
+  if (run.evolving) {
+    get("mean").textContent = percent(run.frames[i]?.mean_permeability);
+    for (const x of ["x1","x2"]) get("cursor").setAttribute(x,1000*i/Math.max(1,end));
+  }
   get("jump").disabled = !jumps.length || jumps[jumps.length-1].tick <= i;
   get("rescue").disabled = !rescues.length || rescues[rescues.length-1].tick <= i;
 }
