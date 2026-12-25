@@ -41,6 +41,7 @@ class Rules:
     bond_tolerance: float = 1.0
     conditional_sharing: bool = False
     sharing_limit_sd: float = 0.05
+    evolving_limit: str = "both"
 
     @property
     def patch_count(self):
@@ -71,6 +72,10 @@ class Rules:
             raise ValueError("Permeability mutation must be finite and nonnegative")
         if self.conditional_sharing and not (self.sharing_rate or self.evolve_permeability):
             raise ValueError("Conditional sharing requires an active sharing rule")
+        if self.evolving_limit not in ("both", "reserve", "threshold"):
+            raise ValueError("Choose both, reserve or threshold for the evolving limit")
+        if not self.conditional_sharing and self.evolving_limit != "both":
+            raise ValueError("A single evolving limit requires conditional sharing")
         if not np.isfinite(self.sharing_limit_sd) or self.sharing_limit_sd < 0:
             raise ValueError("Sharing limit mutation must be finite and nonnegative")
 
@@ -400,7 +405,13 @@ class World:
             self.permeability[child] = inherit_permeability(
                 self.permeability[child], self.membrane_rng, r.permeability_sd)
         if r.conditional_sharing:
+            # Keep the same two draws per child as in the joint experiment.
+            # The inactive trait inherits its unrestricted founder value.
             changes = self.limit_rng.normal(0, r.sharing_limit_sd, (count, 2))
+            if r.evolving_limit == "reserve":
+                changes[:, 1] = 0.0
+            elif r.evolving_limit == "threshold":
+                changes[:, 0] = 0.0
             self.sharing_limits[child] = np.clip(self.sharing_limits[child] + changes, 0, 1)
         strength = np.minimum(inherited, self.strength[child])
         attach = self.trait_rng.random(count) < strength

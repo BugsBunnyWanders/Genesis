@@ -3,7 +3,7 @@
 When a cell divides, does its family do better if the two cells stay together? Genesis is a 2D artificial-life simulation built with Python and NumPy. Each cell steers using two chemical readings, an energy level and a small recurrent controller.
 
 [Project plan](PLAN.md) · [Adhesion](experiments/README.md) · [Fixed sharing](experiments/SHARING.md) · [Evolving permeability](experiments/PERMEABILITY.md)
-· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Sharing with stronger bonds](experiments/STRONG-BONDS.md) · [Conditional sharing](experiments/CONDITIONAL.md) · [Genesis Prime](PLAN.md#genesis-prime)
+· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Sharing with stronger bonds](experiments/STRONG-BONDS.md) · [Conditional sharing](experiments/CONDITIONAL.md) · [Reserve vs threshold](experiments/LIMITS.md) · [Genesis Prime](PLAN.md#genesis-prime)
 
 ## Run the first experiment
 
@@ -67,6 +67,16 @@ Both panels start with 10% permeability and allow it to mutate. The right panel 
 
 Omit `--evolve-permeability` to hold the rate at 10% in both panels. The [matched comparison](experiments/CONDITIONAL.md) includes both versions and the adhesion-only control.
 
+## Compare the two sharing limits
+
+```sh
+python -m genesis --seed 34 --ticks 1000 --cycling-food --colony-bonds --compare-limits --replay runs/limits.html
+```
+
+On the left, only the threshold for helping a neighbour evolves. **Next threshold block** jumps to tick 294, when the neighbour has 11.168 energy units and the donor's cutoff is 10.702. On the right, only the donor's reserve evolves. At tick 413, cell 83 can spare 0.004 of a proposed 0.015 units before hitting its reserve. **Next reserve limit** finds both partial and fully blocked gifts.
+
+Use `--conditional-sharing reserve --compare` or `--conditional-sharing threshold --compare` in place of `--compare-limits` to compare just that trait with passive sharing. Add `--evolve-permeability` to let the rate change in both panels.
+
 ## Options
 
 | Option | Behaviour |
@@ -75,7 +85,8 @@ Omit `--evolve-permeability` to hold the rate at 10% in both panels. The [matche
 | `--no-adhesion` | Phase 2A with identical contact physics and the bond mechanism disabled |
 | `--sharing [RATE]` | Enable Phase 2C. A single bond transfers 10% of the difference in available reserves per tick by default. Use a rate above 0 and at most 0.5. |
 | `--evolve-permeability [START]` | Allow permeability to mutate. All founders start at 0.10 unless specified. The allowed range is 0 to 0.5. |
-| `--conditional-sharing` | Let the donor's inherited limits restrict exchange. Defaults to fixed 10%. Works with `--sharing` or `--evolve-permeability`. |
+| `--conditional-sharing [TRAIT]` | Evolve `reserve`, `threshold` or `both` (default). Defaults to fixed 10%. Works with `--sharing` or `--evolve-permeability`. |
+| `--compare-limits` | Run threshold alone on the left and reserve alone on the right, with the same starting rate. |
 | `--cycling-food` | Rotate local shortages after 200 ticks. The default remains steady food. |
 | `--rich-patches` | Place the same scheduled food supply in eight separated patches, doubling the refill per patch. |
 | `--colony-bonds` | Multiply the extension a bond can withstand by 2.5. Requires adhesion. |
@@ -136,6 +147,13 @@ To compare conditional sharing, use the previous three worlds per seed as contro
 ```sh
 python -m genesis.colonies --conditional experiments/strong-bonds.csv --summarize experiments/conditional.csv
 python -m genesis.colonies --conditional experiments/strong-bonds.csv --seeds 128 --workers 4 --csv runs/conditional.csv
+```
+
+To [isolate the effects of reserve and threshold](experiments/LIMITS.md), use both control files. The first command analyses the archive. The second runs all four single-trait worlds per seed and matches them to the five archived worlds.
+
+```sh
+python -m genesis.colonies --separate-limits experiments/strong-bonds.csv experiments/conditional.csv --summarize experiments/limits.csv
+python -m genesis.colonies --separate-limits experiments/strong-bonds.csv experiments/conditional.csv --seeds 128 --workers 4 --csv runs/limits.csv
 ```
 
 The experiments print paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches founders. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.

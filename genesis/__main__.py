@@ -75,12 +75,15 @@ def main():
                      help="concentrate the same food budget in eight separated patches")
     cli.add_argument("--colony-bonds", action="store_true",
                      help="allow bonds to stretch 2.5 times farther before breaking")
-    cli.add_argument("--conditional-sharing", action="store_true",
-                     help="inherit donor reserve and recipient thresholds (default rate 10%%)")
+    cli.add_argument("--conditional-sharing", nargs="?", const="both",
+                     choices=("reserve", "threshold", "both"),
+                     help="evolve the donor reserve, neighbour cutoff or both (default rate 10%%)")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--no-adhesion", action="store_true", help="collisions only (Phase 2A)")
     mode.add_argument("--point-cells", action="store_true", help="original Phase 1 motion")
     mode.add_argument("--compare", action="store_true", help="also run the preceding phase as control")
+    mode.add_argument("--compare-limits", action="store_true",
+                      help="compare threshold alone (left) with reserve alone (right)")
     sharing = cli.add_mutually_exclusive_group()
     sharing.add_argument("--sharing", type=parse_sharing_rate, nargs="?", const=0.10, default=0.0,
                          metavar="RATE", help="fixed sharing rate (default 0.10)")
@@ -93,6 +96,10 @@ def main():
     if args.replay and args.replay.suffix.lower() != ".html":
         cli.error("use an .html file for the replay")
     evolving = args.evolve_permeability is not None
+    if args.compare_limits:
+        if args.conditional_sharing:
+            cli.error("--compare-limits already selects both single-trait worlds")
+        args.conditional_sharing = "reserve"
     if args.conditional_sharing and not evolving and not args.sharing:
         args.sharing = 0.10
     if evolving and not 0 <= args.evolve_permeability <= 0.5:
@@ -108,21 +115,26 @@ def main():
                   bond_tolerance=TOLERANCE if args.colony_bonds else 1.0,
                   sharing_rate=args.evolve_permeability if evolving else args.sharing,
                   evolve_permeability=evolving,
-                  conditional_sharing=args.conditional_sharing,
+                  conditional_sharing=bool(args.conditional_sharing),
+                  evolving_limit=args.conditional_sharing or "both",
                   radius=0 if args.point_cells else Rules.radius,
                   learning_rate=0 if args.no_learning else Rules.learning_rate)
-    membranes = evolving or args.conditional_sharing
+    membranes = evolving or rules.conditional_sharing
     stats, recording = simulate(args.seed, rules, args.ticks, args.replay, membranes)
     control = None
-    if args.compare:
-        if args.conditional_sharing:
-            baseline = replace(rules, conditional_sharing=False)
+    if args.compare or args.compare_limits:
+        if args.compare_limits:
+            baseline = replace(rules, evolving_limit="threshold")
+        elif args.conditional_sharing:
+            baseline = replace(rules, conditional_sharing=False, evolving_limit="both")
         elif evolving:
             baseline = replace(rules, sharing_rate=0.10, evolve_permeability=False)
         else:
             baseline = replace(rules, sharing_rate=0) if args.sharing else replace(rules, adhesion=False)
         off, control = simulate(args.seed, baseline, args.ticks, args.replay, membranes)
-        if args.conditional_sharing:
+        if args.compare_limits:
+            stats = dict(threshold=off, reserve=stats)
+        elif args.conditional_sharing:
             stats = dict(passive=off, conditional=stats)
         elif evolving:
             stats = dict(fixed=off, evolving=stats)
@@ -138,6 +150,8 @@ def main():
                     evolving=evolving, frames=recording, control=control)
         if args.conditional_sharing:
             data["conditional"] = True
+            data["evolving_limit"] = rules.evolving_limit
+            data["compare_limits"] = args.compare_limits
         if rules.cycling_food:
             data["cycle"] = dict(patches=rules.patch_count, warmup=FoodCycle.WARMUP,
                                  dry=FoodCycle.DRY, slot=FoodCycle.SLOT)
