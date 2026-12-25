@@ -3,7 +3,7 @@
 When a cell divides, does its family do better if the two cells stay together? Genesis is a 2D artificial-life simulation built with Python and NumPy. Each cell steers using two chemical readings, an energy level and a small recurrent controller.
 
 [Project plan](PLAN.md) · [Adhesion](experiments/README.md) · [Fixed sharing](experiments/SHARING.md) · [Evolving permeability](experiments/PERMEABILITY.md)
-· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Genesis Prime](PLAN.md#genesis-prime)
+· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Sharing with stronger bonds](experiments/STRONG-BONDS.md) · [Genesis Prime](PLAN.md#genesis-prime)
 
 ## Run the first experiment
 
@@ -113,6 +113,13 @@ python -m genesis.colonies --summarize experiments/colonies.csv
 python -m genesis.colonies --seeds 128 --workers 4 --csv runs/colonies.csv
 ```
 
+For the [three-way sharing comparison](experiments/STRONG-BONDS.md), keep the original 16 patches and the higher bond extension limit. Use `--strong-bonds` for both analysis and simulation. The two commands below analyse the archive and rerun all 384 worlds, respectively.
+
+```sh
+python -m genesis.colonies --strong-bonds --summarize experiments/strong-bonds.csv
+python -m genesis.colonies --strong-bonds --seeds 128 --workers 4 --csv runs/strong-bonds.csv
+```
+
 The experiments print paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches founders. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.
 
 To reproduce the [Phase 1 comparison](PLAN.md#first-experiment), run these commands.
@@ -129,6 +136,6 @@ python -m genesis --point-cells --seed 42 --ticks 500 --no-learning
 - [Brain](genesis/brain.py) implements batched recurrent controllers.
 - [Experiment](genesis/experiment.py) runs matched seed pairs and computes contrasts.
 - [Permeability](genesis/permeability.py) compares fixed and evolving rates, tracks neutral mutations and checks sensitivity to the starting value.
-- [Colonies](genesis/colonies.py) measures connected groups, uneven feeding and living descendants across six conditions.
+- [Colonies](genesis/colonies.py) measures connected groups, uneven feeding and living descendants in the six-condition experiment and the three-way sharing comparison.
 - [CLI](genesis/__main__.py) records frames for the [offline replay](genesis/replay.html).
 - [Tests](tests/) cover simulation invariants, contacts, inheritance, paired controls and recording.

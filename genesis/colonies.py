@@ -28,6 +28,14 @@ CONDITIONS = {
     "no_sharing": replace(_combined, sharing_rate=0.0),
     "mutable": replace(_combined, evolve_permeability=True),
 }
+# Hold both the original patch layout and the higher extension limit fixed.
+_fixed = CONDITIONS["tolerant"]
+SHARING_CONDITIONS = {
+    "adhesion": replace(_fixed, sharing_rate=0.0),
+    "fixed": _fixed,
+    "evolving": replace(_fixed, evolve_permeability=True),
+}
+_RULES = {**CONDITIONS, **SHARING_CONDITIONS}
 
 
 class Trial:
@@ -36,7 +44,7 @@ class Trial:
     def __init__(self, seed, condition):
         self.seed = seed
         self.condition = condition
-        self.world = World(seed, CONDITIONS[condition])
+        self.world = World(seed, _RULES[condition])
         self.peak = self.peak_tick = self.colony_samples = self.mixed_samples = 0
         self.colony_cell_samples = self.cell_samples = self.descendant_ticks = 0
 
@@ -89,23 +97,26 @@ CONTRASTS = (
     ("rich", "standard"), ("tolerant", "standard"), ("combined", "rich"),
     ("combined", "tolerant"), ("combined", "standard"),
 )
+SHARING_CONTRASTS = (
+    ("fixed", "adhesion"), ("evolving", "adhesion"), ("evolving", "fixed"),
+)
 
 
-def load_trials(path):
+def load_trials(path, conditions=CONDITIONS):
     by_tick = {}
     with path.open(encoding="utf8", newline="") as file:
         for row in csv.DictReader(file):
             tick, seed = int(row["checkpoint"]), int(row["seed"])
-            conditions = by_tick.setdefault(tick, {}).setdefault(seed, {})
+            group = by_tick.setdefault(tick, {}).setdefault(seed, {})
             name = row.pop("condition")
-            if name in conditions:
+            if name in group:
                 raise ValueError(f"Duplicate condition for seed {seed} at tick {tick}")
-            conditions[name] = {k: float(v) if v else None for k, v in row.items()}
+            group[name] = {k: float(v) if v else None for k, v in row.items()}
     if not by_tick:
         raise ValueError("Empty experiment")
     seeds = next(iter(by_tick.values())).keys()
     for tick, worlds in by_tick.items():
-        if worlds.keys() != seeds or any(group.keys() != CONDITIONS.keys() for group in worlds.values()):
+        if worlds.keys() != seeds or any(group.keys() != conditions.keys() for group in worlds.values()):
             raise ValueError(f"Incomplete matched comparison at tick {tick}")
     return by_tick
 
@@ -136,16 +147,24 @@ def paired(a, b):
                 both_alive=len(both), survivor_difference=float(np.mean(both)) if both else None)
 
 
-def report(path):
-    by_tick = load_trials(path)
+def report(path, *, strong_bonds=False):
+    conditions = SHARING_CONDITIONS if strong_bonds else CONDITIONS
+    contrasts = SHARING_CONTRASTS if strong_bonds else CONTRASTS
+    by_tick = load_trials(path, conditions)
     result = {}
     for tick, worlds in sorted(by_tick.items()):
         seeds = sorted(worlds)
-        arms = {name: [worlds[s][name] for s in seeds] for name in CONDITIONS}
+        arms = {name: [worlds[s][name] for s in seeds] for name in conditions}
         summary = {name: describe(rows, tick) for name, rows in arms.items()}
         comparisons = {}
-        for a, b in CONTRASTS:
+        for a, b in contrasts:
             effect = paired(arms[a], arms[b])
+            if strong_bonds:
+                # Keep survival and reproductive output separate. A population
+                # may still have living founders but no living descendants.
+                effect["survival_difference"] = distribution(
+                    int(x["population"] > 0) - int(y["population"] > 0)
+                    for x, y in zip(arms[a], arms[b]))
             # Average all ticks within each seed before resampling whole seeds.
             if tick - 4000 in by_tick:
                 before = by_tick[tick - 4000]
@@ -165,16 +184,22 @@ def main():
     cli.add_argument("--seeds", type=int, default=128)
     cli.add_argument("--workers", type=int, default=1)
     cli.add_argument("--ticks", type=int, nargs="+", default=CHECKPOINTS)
-    cli.add_argument("--csv", type=Path, default=Path("runs/colonies.csv"))
+    cli.add_argument("--strong-bonds", action="store_true",
+                     help="compare adhesion, fixed 10%% and evolving sharing on the original "
+                          "16 patches with 2.5x bond extension, including when summarizing")
+    cli.add_argument("--csv", type=Path)
     cli.add_argument("--summarize", type=Path, help="analyse a saved comparison without simulating")
     args = cli.parse_args()
     if args.summarize:
-        print(json.dumps(report(args.summarize), indent=2))
+        print(json.dumps(report(args.summarize, strong_bonds=args.strong_bonds), indent=2))
         return
     if min(args.seeds, args.workers, *args.ticks) < 1:
         cli.error("seeds, workers and ticks must be positive")
     ticks = sorted(set(args.ticks))
-    tasks = [(seed, name, ticks) for seed in range(args.seeds) for name in CONDITIONS]
+    conditions = SHARING_CONDITIONS if args.strong_bonds else CONDITIONS
+    if args.csv is None:
+        args.csv = Path("runs/strong-bonds.csv" if args.strong_bonds else "runs/colonies.csv")
+    tasks = [(seed, name, ticks) for seed in range(args.seeds) for name in conditions]
     args.csv.parent.mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(max_workers=args.workers) as pool, args.csv.open(
             "w", newline="", encoding="utf8") as out:
@@ -184,7 +209,7 @@ def main():
                 writer.writeheader()
             writer.writerows(rows)
             out.flush()
-    print(json.dumps(report(args.csv), indent=2))
+    print(json.dumps(report(args.csv, strong_bonds=args.strong_bonds), indent=2))
 
 
 if __name__ == "__main__":

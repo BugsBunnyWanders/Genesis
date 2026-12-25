@@ -57,7 +57,7 @@ By tick 500, after three shortages, the original map still had 127 living popula
 
 ## What should we test next?
 
-Repeat all three sharing rules on the original 16-patch map with the 2.5× extension limit. That condition generated the largest groups and left 95 worlds alive under fixed sharing. It offers more opportunities to test sharing after groups form. To study the map separately, hold patch count and supply fixed while changing spacing.
+The [three-way follow-up](STRONG-BONDS.md) repeats all three sharing rules on the original 16-patch map with the 2.5× extension limit. That condition generated the largest groups and left 95 worlds alive under fixed sharing. It offers more opportunities to test sharing after groups form. To study the map separately, hold patch count and supply fixed while changing spacing.
 
 These groups grow by cell division and can fall apart. A large peak alone cannot tell us whether a group can reproduce its organisation across generations. That remains a [separate milestone](../PLAN.md#evidence-for-the-milestone).
 
