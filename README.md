@@ -4,6 +4,8 @@ Can a population of artificial cells learn to forage from two local chemical rea
 
 This first experiment runs a 2D world in Python and NumPy. The simulation works headlessly. The optional replay runs offline in a browser.
 
+Read the [project plan](PLAN.md) for the seven-stage roadmap, from single cells to the evolution of senses and nervous systems. The first major milestone is a stable multicellular lineage.
+
 ## Run the first experiment
 
 Use Python 3.10 or newer. From the repository root on macOS or Linux, run the following commands.
