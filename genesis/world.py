@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from . import brain
+from . import brain, physics
 
 
 @dataclass(frozen=True)
@@ -19,6 +19,11 @@ class Rules:
     divide_at: float = 12.0
     mutation: float = 0.07
     learning_rate: float = 0.035
+    radius: float = 0.30
+    adhesion: bool = True
+    drag: float = 3.0
+    stiffness: float = 4.0
+    damping: float = 0.6
 
     def __post_init__(self):
         if self.size < 4 or self.founders < 1 or self.divide_at <= 0:
@@ -29,6 +34,10 @@ class Rules:
             raise ValueError("Rates and costs must be nonnegative")
         if self.diffusion < 0 or self.decay < 0 or 4 * self.diffusion + self.decay > 1:
             raise ValueError("Unstable diffusion or decay coefficient")
+        if not 0 <= self.radius < self.size / 8 or (self.adhesion and not self.radius):
+            raise ValueError("Use radius < size/8 and a positive radius for adhesion")
+        if not (self.drag > 0 and self.stiffness > 0 and self.damping >= 0):
+            raise ValueError("Invalid mechanical coefficients")
 
 
 def diffuse(field, diffusion, decay):
@@ -74,6 +83,21 @@ class World:
         self.memory = np.zeros((n, brain.HIDDEN))
         self.learned = np.zeros((n, brain.ACTIONS, brain.HIDDEN + 1))
         self.trace = np.zeros_like(self.learned)
+        self.ids = np.arange(n)
+        self.parent = np.full(n, -1, dtype=int)
+        self.velocity = rules.speed * heading(self.angle)
+        if rules.radius:
+            physics.separate(self.pos, self.velocity, size, 2 * rules.radius)
+
+        # Give both arms identical standing variation without consuming any
+        # draws from the existing controller, food or movement stream.
+        self.trait_rng = np.random.default_rng(np.random.SeedSequence(seed).spawn(1)[0])
+        self.founder_strength = np.zeros(n)
+        self.founder_strength[self.trait_rng.permutation(n)[:n // 2]] = 0.8
+        self.strength = self.founder_strength.copy()
+        self.bonds = []
+        self.formed = self.ruptures = self.lost_to_death = 0
+        self.ended_bond_ticks = 0
 
     def sense(self):
         """Only two local samples and the cell's own energy reach the brain."""
@@ -97,13 +121,28 @@ class World:
             self.genome, self.memory, self.learned, self.sense(), self.rng
         )
         self.angle = (self.angle + 0.62 * turns) % (2 * np.pi)
-        self.pos = (self.pos + r.speed * heading(self.angle)) % r.size
+        drive = r.speed * heading(self.angle)
+        if r.radius:
+            broken = physics.advance(self.pos, self.velocity, drive, self.ids, self.bonds, r)
+            if broken.any():
+                self._drop_bonds(broken)
+        else:
+            self.pos = (self.pos + drive) % r.size
         reward = feed(self.food, self.pos) - r.cost
         self.energy += reward
         # Local policy-gradient update. Recent actions receive some delayed credit.
         self.trace = 0.8 * self.trace + gradient
         self.learned += r.learning_rate * reward[:, None, None] * self.trace
         self._renew()
+
+    def _drop_bonds(self, remove, death=False):
+        ended = [b for b, flag in zip(self.bonds, remove) if flag]
+        self.bonds = [b for b, flag in zip(self.bonds, remove) if not flag]
+        self.ended_bond_ticks += sum(self.tick - b.formed for b in ended)
+        if death:
+            self.lost_to_death += len(ended)
+        else:
+            self.ruptures += len(ended)
 
     def _renew(self):
         """Remove depleted cells. Split a parent's energy exactly once per tick."""
@@ -113,24 +152,67 @@ class World:
         count = len(parents)
         if count == 0 and len(alive) == len(self.energy):
             return
+        if self.bonds and len(alive) < len(self.energy):
+            dead = set(self.ids[self.energy <= 0])
+            self._drop_bonds([b.parent in dead or b.child in dead for b in self.bonds],
+                             death=True)
+        first_id = r.founders + self.births
         self.births += count
         self.deaths += len(self.energy) - len(alive)
         self.energy[parents] *= 0.5
         index = np.concatenate((alive, parents))
-        for attr in ("pos", "angle", "genome", "energy", "lineage", "depth"):
+        for attr in ("pos", "angle", "genome", "energy", "lineage", "depth",
+                     "ids", "parent", "strength", "velocity"):
             setattr(self, attr, getattr(self, attr)[index])
         for attr in ("memory", "learned", "trace"):
             previous = getattr(self, attr)
             fresh = np.zeros((count, *previous.shape[1:]))
             setattr(self, attr, np.concatenate((previous[alive], fresh)))
         if count:
-            child = slice(len(alive), None)
-            self.depth[child] += 1
-            self.genome[child] += self.rng.normal(0, r.mutation, (count, brain.GENES))
-            self.angle[child] = self.rng.uniform(0, 2 * np.pi, count)
-            self.pos[child] = (self.pos[child] + 0.5 * heading(self.angle[child])) % r.size
+            self._init_children(len(alive), count, first_id)
+
+    def _init_children(self, start, count, first_id):
+        """Mutate the copied parent rows and attempt attachment once at birth."""
+        r = self.rules
+        child = slice(start, None)
+        self.parent[child] = self.ids[child]
+        self.ids[child] = np.arange(first_id, first_id + count)
+        self.depth[child] += 1
+        self.genome[child] += self.rng.normal(0, r.mutation, (count, brain.GENES))
+        self.angle[child] = self.rng.uniform(0, 2 * np.pi, count)
+        direction = heading(self.angle[child])
+        self.velocity[child] = r.speed * direction
+        spacing = 2 * r.radius if r.radius else 0.5
+        self.pos[child] = (self.pos[child] + spacing * direction) % r.size
+        inherited = self.strength[child].copy()
+        mutation = self.trait_rng.normal(0, r.mutation, count)
+        self.strength[child] = np.clip(inherited + mutation, 0.0, 1.0)
+        strength = np.minimum(inherited, self.strength[child])
+        attach = self.trait_rng.random(count) < strength
+        if r.adhesion:
+            for k in np.flatnonzero(attach):
+                parent_id = int(self.parent[start + k])
+                self.bonds.append(physics.Bond(parent_id, int(first_id + k),
+                                               self.tick, float(strength[k])))
+                self.formed += 1
+        if r.radius:
+            physics.separate(self.pos, self.velocity, r.size, spacing)
+            # A crowded birth can displace either endpoint past its limit.
+            if self.bonds:
+                i, j = physics.bond_rows(self.ids, self.bonds).T
+                delta = physics.displacement(self.pos[j] - self.pos[i], r.size)
+                limits = spacing * np.array([1 + b.strength for b in self.bonds])
+                self._drop_bonds(np.hypot(*delta.T) > limits)
 
     def stats(self):
+        groups = physics.group_sizes(self.bonds)
+        ended = self.ruptures + self.lost_to_death
         return dict(tick=self.tick, population=len(self.energy), births=self.births,
                     deaths=self.deaths, lineages=len(np.unique(self.lineage)),
-                    max_depth=int(self.depth.max(initial=0)))
+                    max_depth=int(self.depth.max(initial=0)),
+                    mean_strength=float(self.strength.mean()) if self.strength.size else 0.0,
+                    active_bonds=len(self.bonds), formed=self.formed, ruptures=self.ruptures,
+                    lost_to_death=self.lost_to_death, groups=len(groups),
+                    largest_group=max(groups, default=0), bonded_cells=sum(groups),
+                    oldest_bond=max((self.tick - b.formed for b in self.bonds), default=0),
+                    mean_ended_lifetime=self.ended_bond_ticks / ended if ended else 0.0)

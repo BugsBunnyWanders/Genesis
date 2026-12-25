@@ -6,7 +6,7 @@ Genesis starts with single cells that can sense a chemical gradient. The long-te
 
 **Our first milestone is a stable multicellular lineage.** When a cell divides, the two cells can go their separate ways. Under what conditions do cells that stay together leave more descendants?
 
-[Run the simulation](README.md#run-the-first-experiment) · [Roadmap](#roadmap) · [First experiment](#first-experiment) · [Next experiment](#next-experiment)
+[Run the simulation](README.md#run-the-first-experiment) · [Roadmap](#roadmap) · [First experiment](#first-experiment) · [Adhesion experiment](#adhesion-experiment)
 
 ## Design decisions
 
@@ -23,7 +23,7 @@ We will introduce capabilities in stages. Each stage asks whether evolution and 
 | Stage | Capability | Question |
 | --- | --- | --- |
 | 1 · Single-cell survival | **Implemented.** Renewable food, chemical sensing, movement, energy use, learning, division, mutation and death. | Can cells forage using local information? How much does lifetime learning help? |
-| 2 · Division and adhesion | **Next.** Let attachment strength vary and pass to descendants. Introduce physical interactions between cells. | Can connected families persist and reproduce more successfully than cells that separate? |
+| 2 · Division and adhesion | **Phases 2A and 2B implemented.** Cells collide and can inherit the ability to form breakable bonds at division. | Can connected families persist and reproduce more successfully than cells that separate? |
 | 3 · Intercellular signalling | Let neighbouring cells send and receive local signals without assigning meanings to them. | Does one cell's signal change another's behaviour in a way that helps the group? |
 | 4 · Specialisation | Let cells develop different sensitivities, conductivity, contractility, rigidity and energy storage. | Can division of labour emerge and recur in descendants? |
 | 5 · Light and occlusion | Add light propagation, shadows, opacity and mutable receptor sensitivity and placement. | Can a lineage progress from detecting brightness to distinguishing direction or spatial patterns? |
@@ -42,7 +42,7 @@ This is one possible experiment. The simulator would calculate how much light re
 
 ## First experiment
 
-The [Python and NumPy simulation](genesis/world.py) runs without a display. Positions are continuous in a wrapping 2D world. A 48 × 48 grid stores food and chemical signals. By default, 60 founders compete for 16 renewable food patches.
+Use `--point-cells` to reproduce this original baseline. The [Python and NumPy simulation](genesis/world.py) runs without a display. Positions are continuous in a wrapping 2D world. A 48 × 48 grid stores food and chemical signals. By default, 60 founders compete for 16 renewable food patches.
 
 Each tick, food replenishes and its signal spreads and decays. Each cell samples the signal to its left and right and reads its energy. Its [four-unit recurrent controller](genesis/brain.py) chooses whether to turn left, continue straight or turn right. Cells move at a fixed speed, share food on the same tile and pay an energy cost. Cells die at zero energy or below. At 12 units a cell divides and splits its energy equally with its offspring.
 
@@ -61,8 +61,8 @@ The parent keeps its experience. A newborn can inherit a tendency to turn toward
 After [installation](README.md#run-the-first-experiment), run the same starting world twice.
 
 ```sh
-python -m genesis --seed 42 --ticks 500
-python -m genesis --seed 42 --ticks 500 --no-learning
+python -m genesis --point-cells --seed 42 --ticks 500
+python -m genesis --point-cells --seed 42 --ticks 500 --no-learning
 ```
 
 | Seed 42 at tick 500 | Living cells | Births | Deaths | Founder families left | Deepest living generation |
@@ -72,23 +72,21 @@ python -m genesis --seed 42 --ticks 500 --no-learning
 
 These are reference runs with Python 3.12.16 and NumPy 2.3.5. The switch disables lifetime weight updates only. Memory, mutation and selection remain active. A shared seed matches the starting conditions. As populations diverge, subsequent random draws can differ. Compare multiple paired seeds before drawing conclusions about learning.
 
-The [offline replay](genesis/replay.html) shows food, energy, heading and ancestry. Cells can overlap, so a dense cluster of one colour may simply be relatives feeding in the same place. Food replenishes externally and dead cells disappear. Collisions, decomposition, physical bonds and cell-to-cell signals are still to come.
+In this baseline cells can overlap, so a dense cluster of one colour may simply be relatives feeding in the same place. The next experiment introduces physical contacts and tracks actual links.
 
-## Next experiment
+## Adhesion experiment
 
-**Test whether staying together pays.** Introduce heritable attachment strength at division. Compare otherwise matched worlds with attachment enabled and disabled. Keep the same learning settings in each pair and give no direct reward for forming a group.
+**Test whether staying together pays.** [Phase 2](experiments/README.md) compares the same starting populations with and without attachment. Each cell still has its own controller, energy budget and reward.
 
-### Proposed measurements
+- **2A · Contact physics.** Cells have a fixed radius, velocity, thrust and drag. Collisions push them apart. This is the experimental control.
+- **2B · Heritable adhesion.** A cell and its newborn may form a spring-like bond. Stretch can break it. A cell can have multiple links. Each cell has a permanent ID, and the replay distinguishes connected groups from neighbouring cells. Bonds carry no direct reward or energy cost.
+- **Deferred.** Energy transfer, new food types, signalling and group-level reproduction are outside this comparison. Keep the two existing treatments available as controls for future experiments.
 
-1. **Identify real connections.** Give individual cells stable identities and record parentage, when bonds form and when they break. Measure connected groups separately from cells sharing a food tile.
-2. **Follow descendants.** Track bond lifetimes, group sizes and whether connected groups persist or form again across divisions. Check what happens when a group leaves a food patch.
-3. **Test reproductive advantage.** Compare surviving descendants per founder, lineage persistence and extinction across paired seeds. Look for an advantage that repeats when attachment is possible. A single long-lived clump is weak evidence.
+### Evidence for the milestone
 
-### Open decisions
+The first question is whether descendants of adhesive founders have a reproducible advantage. The [matched runs](experiments/README.md) count living descendants per original founder, including families that died out, and measure how long bonds persist. The simulation counts individual cell divisions as births.
 
-- How does an attachment constrain movement, what does it cost and when does it break?
-- What counts as a group reproducing? A cell dividing within a group increases its size, but the number of groups may stay the same.
-- How long and across how many divisions must the pattern persist before we call a lineage stable?
+A connected group lasting ten ticks is a useful diagnostic. Establishing a stable multicellular lineage also requires a definition of group reproduction, evidence that groups persist or recur across generations and a reproducible fitness advantage. Those questions remain open.
 
 ## Longer-term questions
 

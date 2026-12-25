@@ -1,0 +1,82 @@
+"""Matched worlds for Phase 2. Run with python -m genesis.experiment."""
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+import csv
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .world import Rules, World
+
+
+def descendants(world):
+    """Living non-founder descendants per original founder, including zeroes."""
+    counts = np.bincount(world.lineage[world.parent >= 0], minlength=world.rules.founders)
+    high = world.founder_strength > 0
+    return float(counts[high].mean()), float(counts[~high].mean())
+
+
+def simulate(seed, ticks, adhesion):
+    world = World(seed, Rules(adhesion=adhesion))
+    for _ in range(ticks):
+        world.step()
+        if not world.energy.size:
+            break
+    high, low = descendants(world)
+    return dict(seed=seed, adhesion=int(adhesion), **world.stats(),
+                persistent_bonds=sum(world.tick - b.formed >= 10 for b in world.bonds),
+                high_descendants=high, low_descendants=low,
+                family_gap=high - low)
+
+
+def pair(args):
+    seed, ticks = args
+    return simulate(seed, ticks, False), simulate(seed, ticks, True)
+
+
+def summarize(pairs):
+    """Resample entire matched seed pairs, never individual related cells."""
+    rng = np.random.default_rng(2026)
+    samples = rng.integers(len(pairs), size=(10000, len(pairs)))
+    results = {}
+    for key in ("family_gap", "high_descendants", "low_descendants", "population",
+                "births", "lineages", "mean_strength", "bonded_cells", "persistent_bonds"):
+        off, on = np.array([(a[key], b[key]) for a, b in pairs], dtype=float).T
+        delta = on - off
+        interval = np.quantile(delta[samples].mean(axis=1), [0.025, 0.975])
+        results[key] = dict(off=float(off.mean()), on=float(on.mean()),
+                            difference=float(delta.mean()), interval=interval.tolist(),
+                            higher=int((delta > 0).sum()), lower=int((delta < 0).sum()))
+    return results
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--seeds", type=int, default=64, help="number of consecutive seeds")
+    cli.add_argument("--start", type=int, default=0, help="first seed")
+    cli.add_argument("--ticks", type=int, default=500)
+    cli.add_argument("--workers", type=int, default=1)
+    cli.add_argument("--csv", type=Path, default=Path("runs/adhesion.csv"))
+    args = cli.parse_args()
+    if min(args.seeds, args.ticks, args.workers) < 1:
+        cli.error("seeds, ticks and workers must be positive")
+    if args.start < 0:
+        cli.error("start must be nonnegative")
+    tasks = [(seed, args.ticks) for seed in range(args.start, args.start + args.seeds)]
+    args.csv.parent.mkdir(parents=True, exist_ok=True)
+    pairs = []
+    with ProcessPoolExecutor(max_workers=args.workers) as pool, args.csv.open(
+            "w", newline="", encoding="utf8") as output:
+        for off, on in pool.map(pair, tasks):
+            if not pairs:
+                writer = csv.DictWriter(output, fieldnames=off.keys(), lineterminator="\n")
+                writer.writeheader()
+            writer.writerows((off, on))
+            output.flush()
+            pairs.append((off, on))
+    print(json.dumps(summarize(pairs), indent=2))
+
+
+if __name__ == "__main__":
+    main()
