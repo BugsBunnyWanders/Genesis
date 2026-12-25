@@ -4,6 +4,8 @@
 
 [500-tick data](adhesion-500.csv) · [1,000-tick data](adhesion-1000.csv) · [Run the comparison](../README.md#reproduce-the-comparisons)
 
+The [Phase 2C experiment](SHARING.md) uses the adhesion-enabled worlds below as controls and adds passive energy sharing.
+
 ## How we measured success
 
 Each of 128 seeds (0–127) defines a pair of worlds. Both start with the same food, positions, controllers and learning settings. We randomly assign 30 founders an adhesion strength of 0.8 and 30 a strength of zero. The trait mutates in both arms. Only Phase 2B allows it to make physical bonds. This tests selection on existing variation. It does not test whether adhesion first arises in an entirely solitary population.

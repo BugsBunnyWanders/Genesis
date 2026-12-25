@@ -6,6 +6,14 @@ import numpy as np
 from . import brain, physics
 
 
+def parse_sharing_rate(value):
+    """Parse an explicitly enabled transfer rate for either command line."""
+    rate = float(value)
+    if not 0 < rate <= 0.5:
+        raise ValueError("Expected a sharing rate above zero and at most 0.5")
+    return rate
+
+
 @dataclass(frozen=True)
 class Rules:
     size: int = 48
@@ -24,6 +32,7 @@ class Rules:
     drag: float = 3.0
     stiffness: float = 4.0
     damping: float = 0.6
+    sharing_rate: float = 0.0
 
     def __post_init__(self):
         if self.size < 4 or self.founders < 1 or self.divide_at <= 0:
@@ -38,6 +47,10 @@ class Rules:
             raise ValueError("Use radius < size/8 and a positive radius for adhesion")
         if not (self.drag > 0 and self.stiffness > 0 and self.damping >= 0):
             raise ValueError("Invalid mechanical coefficients")
+        if not 0 <= self.sharing_rate <= 0.5:
+            raise ValueError("Energy sharing rate must be between 0 and 0.5")
+        if self.sharing_rate and not self.adhesion:
+            raise ValueError("Energy sharing requires adhesion")
 
 
 def diffuse(field, diffusion, decay):
@@ -58,6 +71,23 @@ def feed(food, positions):
 
 def heading(angle):
     return np.column_stack((np.cos(angle), np.sin(angle)))
+
+
+def exchange(energy, endpoints, rate):
+    """Apply all transfers simultaneously. Return signed amounts in edge order.
+
+    A positive amount flows from the first endpoint to the second. Using
+    the larger degree limits total outflow to rate * available energy,
+    even for a hub. A negative balance must still be repaid to survive.
+    """
+    i, j = endpoints.T
+    degree = np.bincount(endpoints.ravel(), minlength=len(energy))
+    available = np.maximum(energy, 0.0)
+    flow = rate * (available[i] - available[j]) / np.maximum(degree[i], degree[j])
+    delta = np.bincount(j, weights=flow, minlength=len(energy))
+    delta -= np.bincount(i, weights=flow, minlength=len(energy))
+    energy += delta
+    return flow
 
 
 class World:
@@ -98,6 +128,10 @@ class World:
         self.bonds = []
         self.formed = self.ruptures = self.lost_to_death = 0
         self.ended_bond_ticks = 0
+        self.transferred = 0.0
+        self.rescues = self.deferred_divisions = 0
+        self.flows = []
+        self.rescued_ids = []
 
     def sense(self):
         """Only two local samples and the cell's own energy reach the brain."""
@@ -112,6 +146,8 @@ class World:
     def step(self):
         r = self.rules
         self.tick += 1
+        self.flows = []
+        self.rescued_ids = []
         self.food = np.minimum(self.food + r.supply * self.sources, 5.0)
         self.signal = diffuse(self.signal, r.diffusion, r.decay) + self.food * 0.08
         if not len(self.energy):
@@ -133,7 +169,28 @@ class World:
         # Local policy-gradient update. Recent actions receive some delayed credit.
         self.trace = 0.8 * self.trace + gradient
         self.learned += r.learning_rate * reward[:, None, None] * self.trace
+        # Only still-intact links participate. A newborn's first exchange
+        # happens next tick. The controller is rewarded for its own foraging.
+        if r.sharing_rate and self.bonds:
+            self._share()
         self._renew()
+
+    def _share(self):
+        depleted = self.energy <= 0
+        ready = self.energy >= self.rules.divide_at
+        edges = physics.bond_rows(self.ids, self.bonds)
+        flow = exchange(self.energy, edges, self.rules.sharing_rate)
+        self.transferred += float(np.abs(flow).sum())
+        self.rescued_ids = self.ids[depleted & (self.energy > 0)].tolist()
+        self.rescues += len(self.rescued_ids)
+        delayed = ready & (self.energy < self.rules.divide_at)
+        self.deferred_divisions += int(np.count_nonzero(delayed))
+        # Record actual directions before death or division compacts the rows.
+        for bond, value in zip(self.bonds, flow):
+            if value:
+                a, b = bond.parent, bond.child
+                donor, recipient = (a, b) if value > 0 else (b, a)
+                self.flows.append((donor, recipient, float(abs(value))))
 
     def _drop_bonds(self, remove, death=False):
         ended = [b for b, flag in zip(self.bonds, remove) if flag]
@@ -214,5 +271,7 @@ class World:
                     active_bonds=len(self.bonds), formed=self.formed, ruptures=self.ruptures,
                     lost_to_death=self.lost_to_death, groups=len(groups),
                     largest_group=max(groups, default=0), bonded_cells=sum(groups),
+                    transferred=self.transferred, rescues=self.rescues,
+                    deferred_divisions=self.deferred_divisions,
                     oldest_bond=max((self.tick - b.formed for b in self.bonds), default=0),
                     mean_ended_lifetime=self.ended_bond_ticks / ended if ended else 0.0)
