@@ -4,6 +4,8 @@
 
 [500-tick data](sharing-500.csv) · [1,000-tick data](sharing-1000.csv) · [Reproduce both comparisons](../README.md#reproduce-the-comparisons) · [Watch the replay](../README.md#try-energy-sharing)
 
+The [permeability follow-up](PERMEABILITY.md) lets the transfer rate evolve and uses these fixed-rate populations as controls.
+
 ## What we tested
 
 For each seed from 0 to 127 we ran [Phase 2B](README.md) with adhesion alone and Phase 2C with the same adhesion mechanics plus energy exchange. We checked all 128 control rows at each time point against the original 2B data. Every previously recorded field matched. The starting environment, controllers, movement, mutations, bond mechanics and reward rule were identical. Once births or deaths differ, random draws can reach different cells.

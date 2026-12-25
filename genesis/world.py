@@ -33,6 +33,8 @@ class Rules:
     stiffness: float = 4.0
     damping: float = 0.6
     sharing_rate: float = 0.0
+    evolve_permeability: bool = False
+    permeability_sd: float = 0.025
 
     def __post_init__(self):
         if self.size < 4 or self.founders < 1 or self.divide_at <= 0:
@@ -49,8 +51,10 @@ class Rules:
             raise ValueError("Invalid mechanical coefficients")
         if not 0 <= self.sharing_rate <= 0.5:
             raise ValueError("Energy sharing rate must be between 0 and 0.5")
-        if self.sharing_rate and not self.adhesion:
+        if (self.sharing_rate or self.evolve_permeability) and not self.adhesion:
             raise ValueError("Energy sharing requires adhesion")
+        if not np.isfinite(self.permeability_sd) or self.permeability_sd < 0:
+            raise ValueError("Permeability mutation must be finite and nonnegative")
 
 
 def diffuse(field, diffusion, decay):
@@ -76,6 +80,7 @@ def heading(angle):
 def exchange(energy, endpoints, rate):
     """Apply all transfers simultaneously. Return signed amounts in edge order.
 
+    Rate can be a scalar or one coefficient per bond.
     A positive amount flows from the first endpoint to the second. Using
     the larger degree limits total outflow to rate * available energy,
     even for a hub. A negative balance must still be repaid to survive.
@@ -88,6 +93,11 @@ def exchange(energy, endpoints, rate):
     delta -= np.bincount(i, weights=flow, minlength=len(energy))
     energy += delta
     return flow
+
+
+def inherit_permeability(parent, rng, sd):
+    """Mutate the child's membrane only. Rates are fractions, never percentages."""
+    return np.clip(parent + rng.normal(0, sd, parent.shape), 0.0, 0.5)
 
 
 class World:
@@ -125,6 +135,11 @@ class World:
         self.founder_strength = np.zeros(n)
         self.founder_strength[self.trait_rng.permutation(n)[:n // 2]] = 0.8
         self.strength = self.founder_strength.copy()
+        # Stream 0 is reserved for adhesion. Membrane mutation must not change
+        # controller, attachment or movement draws in a matched control.
+        self.membrane_rng = np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(1,)))
+        self.permeability = np.full(n, rules.sharing_rate, dtype=float)
+        self.exchange_gap = 0.0
         self.bonds = []
         self.formed = self.ruptures = self.lost_to_death = 0
         self.ended_bond_ticks = 0
@@ -171,7 +186,7 @@ class World:
         self.learned += r.learning_rate * reward[:, None, None] * self.trace
         # Only still-intact links participate. A newborn's first exchange
         # happens next tick. The controller is rewarded for its own foraging.
-        if r.sharing_rate and self.bonds:
+        if (r.sharing_rate or r.evolve_permeability) and self.bonds:
             self._share()
         self._renew()
 
@@ -179,7 +194,12 @@ class World:
         depleted = self.energy <= 0
         ready = self.energy >= self.rules.divide_at
         edges = physics.bond_rows(self.ids, self.bonds)
-        flow = exchange(self.energy, edges, self.rules.sharing_rate)
+        i, j = edges.T
+        available = np.maximum(self.energy, 0.0)
+        self.exchange_gap += float(np.abs(available[i] - available[j]).sum())
+        # Both membranes must allow passage. Equal values exactly recover 2C.
+        rates = np.minimum(self.permeability[i], self.permeability[j])
+        flow = exchange(self.energy, edges, rates)
         self.transferred += float(np.abs(flow).sum())
         self.rescued_ids = self.ids[depleted & (self.energy > 0)].tolist()
         self.rescues += len(self.rescued_ids)
@@ -219,7 +239,7 @@ class World:
         self.energy[parents] *= 0.5
         index = np.concatenate((alive, parents))
         for attr in ("pos", "angle", "genome", "energy", "lineage", "depth",
-                     "ids", "parent", "strength", "velocity"):
+                     "ids", "parent", "strength", "velocity", "permeability"):
             setattr(self, attr, getattr(self, attr)[index])
         for attr in ("memory", "learned", "trace"):
             previous = getattr(self, attr)
@@ -244,6 +264,9 @@ class World:
         inherited = self.strength[child].copy()
         mutation = self.trait_rng.normal(0, r.mutation, count)
         self.strength[child] = np.clip(inherited + mutation, 0.0, 1.0)
+        if r.evolve_permeability:
+            self.permeability[child] = inherit_permeability(
+                self.permeability[child], self.membrane_rng, r.permeability_sd)
         strength = np.minimum(inherited, self.strength[child])
         attach = self.trait_rng.random(count) < strength
         if r.adhesion:
@@ -260,6 +283,15 @@ class World:
                 delta = physics.displacement(self.pos[j] - self.pos[i], r.size)
                 limits = spacing * np.array([1 + b.strength for b in self.bonds])
                 self._drop_bonds(np.hypot(*delta.T) > limits)
+
+    def membrane_stats(self):
+        """Living-cell traits, current link coefficients and realised lifetime flow."""
+        rates = self.permeability
+        i, j = physics.bond_rows(self.ids, self.bonds).T
+        return dict(mean_permeability=float(rates.mean()) if rates.size else None,
+                    sd_permeability=float(rates.std()) if rates.size else None,
+                    mean_bond_rate=float(np.minimum(rates[i], rates[j]).mean()) if i.size else None,
+                    effective_rate=self.transferred / self.exchange_gap if self.exchange_gap else None)
 
     def stats(self):
         groups = physics.group_sizes(self.bonds)

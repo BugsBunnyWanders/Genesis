@@ -2,7 +2,7 @@
 
 When a cell divides, does its family do better if the two cells stay together? Genesis is a 2D artificial-life simulation built with Python and NumPy. Each cell steers using two chemical readings, an energy level and a small recurrent controller.
 
-[Project plan](PLAN.md) · [Adhesion results](experiments/README.md) · [Energy sharing results](experiments/SHARING.md)
+[Project plan](PLAN.md) · [Adhesion](experiments/README.md) · [Fixed sharing](experiments/SHARING.md) · [Evolving permeability](experiments/PERMEABILITY.md)
 
 ## Run the first experiment
 
@@ -26,12 +26,23 @@ python -m genesis --seed 2 --ticks 1000 --sharing --compare --replay runs/sharin
 
 Both panels in `runs/sharing.html` now have physical bonds. Only the right panel allows energy to move along them. **Next transfer** highlights a donor in gold and a recipient in green. **Next rescue** jumps to a tick where a cell would have died without the incoming energy. Seed 2 illustrates this at tick 741. This example was selected to show a rescue. See the [128-seed comparison](experiments/SHARING.md) for the overall result.
 
+## Let the sharing rate evolve
+
+```sh
+python -m genesis --seed 42 --ticks 1000 --evolve-permeability --compare --replay runs/permeability.html
+```
+
+Open `runs/permeability.html` to compare a fixed 10% population on the left with a population whose children inherit a mutated permeability on the right. The line follows the mean trait among living cells. The bond rate averages the lower permeability in each linked pair. The realised rate accounts for the energy differences and the number of neighbours over the run. See [the experiment](experiments/PERMEABILITY.md) for how to interpret all three.
+
+## Options
+
 | Option | Behaviour |
 | --- | --- |
 | Default | Phase 2B with physical contacts and heritable adhesion |
 | `--no-adhesion` | Phase 2A with identical contact physics and the bond mechanism disabled |
 | `--sharing [RATE]` | Enable Phase 2C. A single bond transfers 10% of the difference in available reserves per tick by default. Use a rate above 0 and at most 0.5. |
-| `--compare` | Compare 2A with 2B, or 2B with 2C when `--sharing` is present. Both use the same seed. |
+| `--evolve-permeability [START]` | Allow permeability to mutate. All founders start at 0.10 unless specified. The allowed range is 0 to 0.5. |
+| `--compare` | Use the same seed for both worlds. The control is collisions alone by default, adhesion alone for `--sharing`, and fixed 10% for `--evolve-permeability`. |
 | `--point-cells` | Original Phase 1 movement, with no collisions or bonds |
 | `--no-learning` | Disable lifetime weight updates while retaining memory, inheritance and mutation |
 
@@ -43,7 +54,7 @@ Choose one movement mode. The learning switch works with any mode. Omit `--repla
 2. Each cell samples the signal to its left and right and reads its own energy. Its four recurrent units choose a turn. In Phase 2, heading determines thrust. Contact forces and any bonds affect actual motion.
 3. Cells that land on the same tile divide the available food equally, up to one unit each. Each cell pays a fixed cost of 0.065 energy.
 4. Food intake minus that cost supplies each cell's reward. A policy gradient adjusts the controller's output weights using a decaying trace of recent decisions. Inherited weights remain separate.
-5. In Phase 2C, energy moves simultaneously along intact bonds. This conserves energy and leaves the learning reward unchanged. Cells with several neighbours have a cap on total outflow.
+5. In Phase 2C, energy moves simultaneously along intact bonds. The less permeable endpoint limits each exchange. This conserves energy and leaves the learning reward unchanged. Cells with several neighbours have a cap on total outflow.
 6. Depleted cells die. At 12 units a cell divides, retaining half its energy and giving half to a newborn. The child receives a mutated starting controller and adhesion trait, with fresh memory and zero learned offsets. In Phases 2B and 2C, a new bond can form at division. It first participates in exchange on the next tick.
 
 The summary counts births, deaths, living cells, surviving founder families and the greatest parent-to-child depth among living cells. Founders have depth zero. Connected groups exclude solitary cells. The oldest bond age is measured in ticks. Mean ended lifetime excludes still-active links.
@@ -55,7 +66,10 @@ python -m genesis.experiment --seeds 128 --ticks 500 --workers 4 --csv runs/adhe
 python -m genesis.experiment --seeds 128 --ticks 1000 --workers 4 --csv runs/adhesion-1000.csv
 python -m genesis.experiment --sharing --seeds 128 --ticks 500 --workers 4 --csv runs/sharing-500.csv
 python -m genesis.experiment --sharing --seeds 128 --ticks 1000 --workers 4 --csv runs/sharing-1000.csv
+python -m genesis.permeability --seeds 128 --ticks 500 1000 --workers 4 --csv runs/permeability.csv
 ```
+
+Run `python -m genesis.permeability --summarize experiments/permeability.csv` to analyse the saved permeability experiment without simulating again.
 
 The experiment prints paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches initial conditions. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.
 
@@ -72,5 +86,6 @@ python -m genesis --point-cells --seed 42 --ticks 500 --no-learning
 - [Physics](genesis/physics.py) handles periodic contacts, spring forces, rupture and connected groups.
 - [Brain](genesis/brain.py) implements batched recurrent controllers.
 - [Experiment](genesis/experiment.py) runs matched seed pairs and computes contrasts.
+- [Permeability](genesis/permeability.py) compares fixed and evolving rates, tracks neutral mutations and checks sensitivity to the starting value.
 - [CLI](genesis/__main__.py) records frames for the [offline replay](genesis/replay.html).
 - [Tests](tests/) cover simulation invariants, contacts, inheritance, paired controls and recording.
