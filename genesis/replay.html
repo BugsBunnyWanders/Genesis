@@ -2,97 +2,170 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Project Genesis · First cells</title>
+<title>Project Genesis · Cell motion</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0a1519;color:#edf4ee;font:16px/1.5 system-ui,sans-serif}
-main{max-width:1080px;margin:auto;padding:clamp(16px,4vw,44px)}
-header,footer,.controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
-header,footer{justify-content:space-between}
-header{margin-bottom:18px}
-h1{margin:0;font-size:clamp(22px,4vw,35px);font-weight:550;letter-spacing:-.04em}
-small,#info,dt,footer{color:#a5bcc2;font-size:14px}
-small{color:#91dfac;letter-spacing:.15em;font-weight:600}
-section{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:32px}
-canvas{display:block;width:100%;background:#091215;border:1px solid #365056;border-radius:10px}
-dl{margin:0;display:grid;align-content:start;gap:16px}
-dl div{padding:0 0 12px;border-bottom:1px solid #314348}
-dd{font-variant-numeric:tabular-nums;font-size:clamp(23px,3vw,34px);margin:0}
-.controls{margin:16px 0}
-button,select{font:inherit;color:inherit;background:#22373e;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
-#play{min-width:88px;background:#95e8b7;color:#102b20;font-weight:600}
-input{min-width:85px;flex:1;accent-color:#95e8b7;cursor:pointer;height:42px}
-#tick{font:15px ui-monospace,monospace}
-footer{border-top:1px solid #314348;padding-top:14px;gap:6px 18px}
-b{color:#a3eeae}
-@media(max-width:740px){section{display:flex;flex-direction:column;gap:14px}dl{grid-template-columns:repeat(3,1fr);gap:8px}dl div{padding-bottom:4px}dt{font-size:12px}#tick{flex-basis:100%}header{gap:4px}.controls{gap:8px}}
+body{margin:0;background:#0c171c;color:#f1f6f4;font:15px/1.45 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:clamp(14px,2.8vw,32px)}
+header,.controls,footer,.heading{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.heading{justify-content:space-between}
+h1,h2,p,dl,dd{margin:0}
+h1{font-size:clamp(24px,3vw,32px);font-weight:560;letter-spacing:-.035em}
+h2{font-size:18px;font-weight:550;letter-spacing:-.02em}
+small,#info,dt,footer,.heading span{color:#abc2c7;font-size:13px}
+small{color:#9de2bb;letter-spacing:.14em;font-size:11px;font-weight:700}
+#panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,365px),1fr));gap:22px;margin-block:14px}
+#panels.single{max-width:680px;margin-inline:auto}
+section{min-width:0}
+canvas{display:block;width:100%;background:#071115;border:1px solid #365056;border-radius:10px;margin:10px 0}
+.heading span{color:#b8cbd0}
+dl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+dd{font-size:23px;font-weight:500}
+dt{font-size:12px}
+.controls{margin-top:16px;padding-block:12px;border-block:1px solid #314348}
+button,select{font:inherit;font-size:14px;color:inherit;background:#21353d;border:0;padding:9px 12px;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+#play{min-width:80px;background:#9de2bb;color:#102b20;font-weight:650}
+input{min-width:105px;flex:1;accent-color:#9de2bb;cursor:pointer;height:28px}
+#tick{font:14px ui-monospace,monospace;min-width:128px}
+footer{border-top:1px solid #314348;padding-top:12px;gap:6px 20px}
+b{color:#97edae}.link{color:#68defc}
+@media(max-width:760px){#panels{gap:18px}input{order:3;flex-basis:100%}#tick{min-width:0}dt{font-size:11px}dd{font-size:18px}.controls{gap:8px}button,select{padding:8px}}
 </style>
 <main>
-<header><div><small>PROJECT GENESIS</small><h1>First cells</h1></div><span id="info"></span></header>
-<section>
-<div>
-<canvas width="960" height="960" id="world" aria-label="Recorded positions of individual cells and resources"></canvas>
+<header>
+  <div><small>PROJECT GENESIS</small><h1 id="title">Cell motion</h1></div>
+  <span id="info"></span>
+</header>
 <div class="controls">
-<button id="play">Play</button>
-<input id="seek" type="range" step="1" min="0" value="0" aria-label="Replay tick">
-<select id="speed" aria-label="Playback speed">
-<option value="6">0.5×</option><option value="12" selected>1×</option><option value="36">3×</option></select>
-<span id="tick"></span>
+  <button id="play">Play</button>
+  <button id="jump">Next bond</button>
+  <input id="seek" type="range" step="1" min="0" value="0" aria-label="Replay tick">
+  <select id="speed" aria-label="Playback speed">
+    <option value="6">0.5×</option><option value="12" selected>1×</option><option value="36">3×</option>
+  </select>
+  <span id="tick"></span>
 </div>
-</div>
-<dl>
-<div><dt>Living cells</dt><dd id="population"></dd></div>
-<div><dt>Founder families</dt><dd id="lineages"></dd></div>
-<div><dt>Births</dt><dd id="births"></dd></div>
-<div><dt>Deaths</dt><dd id="deaths"></dd></div>
-<div><dt>Deepest living generation</dt><dd id="max_depth"></dd></div>
-</dl>
-</section>
-<footer><span><b>■</b> Nutrients · brighter squares hold more</span>
-<span>Cell colour follows ancestry · size tracks energy</span></footer>
+<div id="panels"></div>
+<template id="panel">
+  <section>
+    <div class="heading"><h2></h2><span></span></div>
+    <canvas width="1152" height="1152"></canvas>
+    <dl></dl>
+  </section>
+</template>
+<footer>
+  <span><b>■</b> Renewable food</span>
+  <span>Colour shows family · dark dot shows heading</span>
+  <span class="link" id="legend">Cyan outlines and links show bonded cells</span>
+  <span id="note"></span>
+</footer>
 </main>
 <script>
 const run = __RECORDING__;
-const get=id=>document.getElementById(id);
-const ctx=get("world").getContext("2d");
-const scale=960/run.size, end=run.frames.length-1;
-const slider=get("seek"), play=get("play"), speed=get("speed");
-slider.max=end;
-get("info").textContent="Seed "+run.seed+" · Lifetime learning "+(run.learning?"on":"off");
-let index=0, timer=null;
-function render(i){
-  const f=run.frames[i];
-  index=i;
-  slider.value=i;
-  get("tick").textContent=i+" / "+end;
-  for(const id of ["population","lineages","births","deaths","max_depth"])get(id).textContent=f[id];
-  ctx.clearRect(0,0,960,960);
-  for(const [x,y,n] of f.food){
-    ctx.fillStyle="rgba(129,224,136,"+(.1+.78*Math.min(1,n/5))+")";
+const get = id => document.getElementById(id);
+const panels = [], slider = get("seek"), play = get("play"), speed = get("speed");
+const end = Math.max(run.frames.length, run.control?.length || 0) - 1;
+const size = run.size, scale = 1152 / size;
+const metrics = {population:"Living cells", births:"Births", deaths:"Deaths", lineages:"Families",
+                 max_depth:"Max depth", active_bonds:"Bonds", largest_group:"Largest group", oldest_bond:"Oldest bond"};
+function addPanel(frames, title) {
+  const section = get("panel").content.firstElementChild.cloneNode(true);
+  section.querySelector("h2").textContent = title;
+  const canvas = section.querySelector("canvas"), stats = {};
+  canvas.setAttribute("aria-label", title + " · cell positions and food");
+  for (const [key,label] of Object.entries(metrics)) {
+    const item = document.createElement("div");
+    const dt = document.createElement("dt");
+    dt.textContent = label;
+    stats[key] = document.createElement("dd");
+    item.append(dt,stats[key]);
+    section.querySelector("dl").append(item);
+  }
+  get("panels").append(section);
+  panels.push({frames,stats,ctx:canvas.getContext("2d"),info:section.querySelector("span")});
+}
+if (run.control) addPanel(run.control,"2A · Collisions only");
+else get("panels").className = "single";
+addPanel(run.frames, run.adhesion ? "2B · Collisions and adhesion" :
+         run.radius ? "2A · Collisions only" : "1 · Point cells");
+get("title").textContent = run.control ? "Does staying together help?" : "Cell motion";
+get("info").textContent = "Seed " + run.seed + " · Lifetime learning " + (run.learning ? "on" : "off");
+get("legend").hidden = get("jump").hidden = !run.adhesion;
+get("note").textContent = run.adhesion ? "Bonds form at division. No energy transfer." : "";
+slider.max = end;
+let index = 0, timer = null;
+const shortest = d => d - size * Math.round(d / size);
+function draw(panel, i) {
+  const {frames,stats,ctx,info} = panel;
+  const f = frames[Math.min(i,frames.length - 1)];
+  for (const [key,el] of Object.entries(stats)) {
+    el.textContent = key === "oldest_bond" ? (f.active_bonds ? f[key] + " ticks" : "—") : f[key];
+  }
+  info.textContent = f.population ? f.bonded_cells + " attached · " + f.groups + " groups" : "Extinct at " + f.tick;
+  ctx.clearRect(0,0,1152,1152);
+  for (const [x,y,n] of f.food) {
+    ctx.fillStyle = "rgba(129,224,136," + (.1+.78*Math.min(1,n/5)) + ")";
     ctx.fillRect(x*scale,y*scale,scale,scale);
   }
-  for(const [x,y,a,e,family] of f.cells){
-    const r=scale*(.21+.34*Math.min(1,e/run.threshold));
+  const byId = new Map(f.cells.map(c => [c[5],c])), attached = new Set();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#68defc";
+  ctx.lineWidth = 6;
+  for (const [a,b] of f.links) {
+    attached.add(a);
+    attached.add(b);
+    const [x,y] = byId.get(a), [u,v] = byId.get(b);
+    const dx = shortest(u-x), dy = shortest(v-y);
+    // Draw both halves of an edge that wraps through a wall.
+    ctx.beginPath();
+    ctx.moveTo(x*scale,y*scale);
+    ctx.lineTo((x+dx)*scale,(y+dy)*scale);
+    ctx.moveTo(u*scale,v*scale);
+    ctx.lineTo((u-dx)*scale,(v-dy)*scale);
+    ctx.stroke();
+  }
+  for (const [x,y,a,e,family,id] of f.cells) {
+    const r = scale * (run.radius || (.21 + .34*Math.min(1,e/run.threshold)));
+    const linked = attached.has(id);
     ctx.save();
     ctx.translate(x*scale,y*scale);
     ctx.rotate(a);
-    ctx.fillStyle="hsl("+((family*137.508+192)%360)+",76%,70%)";
-    ctx.beginPath(); ctx.ellipse(0,0,r*1.1,r*.83,0,0,2*Math.PI); ctx.fill();
-    ctx.strokeStyle="#081113"; ctx.lineWidth=1.2; ctx.stroke();
-    ctx.fillStyle="#081113"; ctx.beginPath(); ctx.arc(r*.52,0,r*.24,0,2*Math.PI); ctx.fill();
+    if (linked) {
+      ctx.strokeStyle = "#68defc";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0,0,r+3.5,0,2*Math.PI); ctx.stroke();
+    }
+    ctx.fillStyle = "hsl(" + ((family*137.508+192)%360) + ",76%,70%)";
+    ctx.beginPath(); ctx.arc(0,0,r,0,2*Math.PI); ctx.fill();
+    ctx.strokeStyle = "#081113"; ctx.lineWidth=1; ctx.stroke();
+    ctx.fillStyle = "#081113";
+    ctx.beginPath(); ctx.arc(r*.49,0,r*.25,0,2*Math.PI); ctx.fill();
     ctx.restore();
   }
 }
-function stop(){clearInterval(timer);timer=null;play.textContent=index===end?"Replay":"Play"}
-function start(){
-  if(index===end)render(0);
-  play.textContent="Pause";
-  timer=setInterval(()=>{render(index+1);if(index>=end)stop()},1000/Number(speed.value));
+function render(i) {
+  index = i;
+  slider.value = i;
+  get("tick").textContent = "Tick " + i + " / " + end;
+  for (const panel of panels) draw(panel,i);
+  get("jump").disabled = !run.frames.some(f => f.tick > i && f.links.some(link => link[2] === f.tick));
 }
-play.onclick=()=>timer===null?start():stop();
-slider.oninput=()=>{render(Number(slider.value));stop()};
-speed.onchange=()=>{if(timer!==null){stop();start()}};
-play.disabled=end===0;
+function stop() { clearInterval(timer); timer=null; play.textContent=index===end?"Replay":"Play"; }
+function start() {
+  if (index===end) render(0);
+  play.textContent="Pause";
+  timer=setInterval(() => {render(index+1); if(index>=end) stop()}, 1000/Number(speed.value));
+}
+play.onclick = () => timer===null ? start() : stop();
+slider.oninput = () => {render(Number(slider.value)); stop()};
+speed.onchange = () => {if(timer!==null){stop(); start()}};
+get("jump").onclick = () => {
+  const frame = run.frames.find(f => f.tick > index && f.links.some(link => link[2] === f.tick));
+  if(frame) render(frame.tick);
+  stop();
+};
+play.disabled = end===0;
 render(0);
 </script>
 </html>

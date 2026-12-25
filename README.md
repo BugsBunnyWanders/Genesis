@@ -1,10 +1,8 @@
 # Project Genesis
 
-Can a population of artificial cells learn to forage from two local chemical readings? Can useful starting behaviours persist when each newborn starts with an empty memory?
+When a cell divides, does its family do better if the two cells stay together? Genesis is a 2D artificial-life simulation built with Python and NumPy. Each cell steers using two chemical readings, an energy level and a small recurrent controller.
 
-This first experiment runs a 2D world in Python and NumPy. The simulation works headlessly. The optional replay runs offline in a browser.
-
-Read the [project plan](PLAN.md) for the seven-stage roadmap, from single cells to the evolution of senses and nervous systems. The first major milestone is a stable multicellular lineage.
+[Project plan](PLAN.md) · [Adhesion experiment and results](experiments/README.md)
 
 ## Run the first experiment
 
@@ -14,40 +12,53 @@ Use Python 3.10 or newer. From the repository root on macOS or Linux, run the fo
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
-python -m genesis --seed 42 --ticks 500 --replay runs/first-cells.html
+python -m genesis --seed 42 --ticks 500 --compare --replay runs/adhesion.html
 python -m unittest discover -s tests -v
 ```
 
-Open `runs/first-cells.html` to play or scrub through the run. Green squares hold food. Each cell's colour identifies its founding family, its size encodes energy, and the dark spot shows heading. These are visual cues for the observer. Cells have no vision.
+Open `runs/adhesion.html` in a browser. The two recordings share a timeline. Green squares hold food. Cell colour shows ancestry and the dark dot shows heading. Cyan rings and lines mark actual bonds. Use **Next bond** to jump to a new connection. The replay works offline.
+
+| Option | Behaviour |
+| --- | --- |
+| Default | Phase 2B with physical contacts and heritable adhesion |
+| `--no-adhesion` | Phase 2A with identical contact physics and the bond mechanism disabled |
+| `--compare` | Run both Phase 2 settings with the same seed and print both summaries |
+| `--point-cells` | Original Phase 1 movement, with no collisions or bonds |
+| `--no-learning` | Disable lifetime weight updates while retaining memory, inheritance and mutation |
+
+Choose one movement mode. The learning switch works with any mode. Omit `--replay` for long experiments because recording retains every frame in memory. The simulation stops at extinction or the requested tick limit.
 
 ## What happens on a tick
 
 1. Sixteen renewable food patches refill on a 48 × 48 grid. A chemical signal spreads and decays. Both axes wrap.
-2. Each cell samples that signal to its left and right and reads its own energy. Its four recurrent units choose a turn. The cell moves continuously at a fixed speed.
-3. Cells that land on the same tile share its available food equally, up to one unit each. A fixed energy cost is charged each tick.
-4. Energy gained less that cost supplies the reward. A policy-gradient update adjusts the controller's output weights using a decaying trace of recent decisions. The inherited weights remain separate.
-5. Depleted cells die. At 12 units a cell divides, retaining half its energy and giving half to a newborn. The child receives a mutated copy of the parent's starting controller, with fresh memory and zero learned offsets.
+2. Each cell samples the signal to its left and right and reads its own energy. Its four recurrent units choose a turn. In Phase 2, heading determines thrust. Contact forces and any bonds affect actual motion.
+3. Cells that land on the same tile divide the available food equally, up to one unit each. Each cell pays a fixed cost of 0.065 energy. There is no exchange of stored energy between cells.
+4. Food intake minus that cost supplies each cell's reward. A policy gradient adjusts the controller's output weights using a decaying trace of recent decisions. Inherited weights remain separate.
+5. Depleted cells die. At 12 units a cell divides, retaining half its energy and giving half to a newborn. The child receives a mutated starting controller and adhesion trait, with fresh memory and zero learned offsets. Only Phase 2B can create a bond at division.
 
-The summary counts living cells, births since initialization, deaths, surviving founder families, and the greatest parent-to-child depth among living cells. Founders have depth zero. Overlapping generations mean tick count and generation depth measure different things.
+The summary counts births, deaths, living cells, surviving founder families and the greatest parent-to-child depth among living cells. Founders have depth zero. Connected groups exclude solitary cells. The oldest bond age is measured in ticks. Mean ended lifetime excludes still-active links.
 
-## Compare with learning switched off
+## Reproduce the comparisons
 
 ```sh
-python -m genesis --seed 42 --ticks 500 --no-learning --replay runs/inherited.html
+python -m genesis.experiment --seeds 128 --ticks 500 --workers 4 --csv runs/adhesion-500.csv
+python -m genesis.experiment --seeds 128 --ticks 1000 --workers 4 --csv runs/adhesion-1000.csv
 ```
 
-This switch disables lifetime weight updates. Recurrent memory, mutation and selection still operate. Compare multiple seeds before drawing conclusions. Population changes alter subsequent random draws. A shared seed matches initial conditions, while later experiences can differ. Use the same Python and NumPy versions when checking repeatability.
+The experiment prints paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches initial conditions. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.
 
-Omit `--replay` for long experiments. A recording retains every frame in memory. The simulation stops when all cells die or the tick limit is reached.
+To reproduce the [Phase 1 comparison](PLAN.md#first-experiment), run these commands.
 
-## Scope
-
-Cells are point agents and can overlap. Food replenishment is external. There is no adhesion, cell communication, body development or light sensing yet. The next experiment is to add a heritable attachment strength at division, then compare matched worlds with and without attachment. Track persistent connections separately from cells merely gathering at food patches.
+```sh
+python -m genesis --point-cells --seed 42 --ticks 500
+python -m genesis --point-cells --seed 42 --ticks 500 --no-learning
+```
 
 ## Code map
 
-- `genesis/world.py` defines the rules, environment, energy accounting and inheritance.
-- `genesis/brain.py` implements the batched neural controllers.
-- `genesis/__main__.py` runs the experiment and records optional frames.
-- `genesis/replay.html` draws the recorded state. It never controls any cell.
-- `tests/` covers simulation invariants, learning boundaries, repeatability and recording.
+- [World](genesis/world.py) handles food, energy, the cell lifecycle, trait inheritance and bond formation.
+- [Physics](genesis/physics.py) handles periodic contacts, spring forces, rupture and connected groups.
+- [Brain](genesis/brain.py) implements batched recurrent controllers.
+- [Experiment](genesis/experiment.py) runs matched seed pairs and computes contrasts.
+- [CLI](genesis/__main__.py) records frames for the [offline replay](genesis/replay.html).
+- [Tests](tests/) cover simulation invariants, contacts, inheritance, paired controls and recording.
