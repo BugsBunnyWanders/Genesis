@@ -14,6 +14,7 @@ from .world import FoodCycle, Rules, World, parse_sharing_rate
 
 def summary(world, membranes):
     stats = world.stats()
+    stats.update(world.sharing_stats())
     if membranes:
         stats.update(world.membrane_stats())
     if membranes or world.rules.rich_patches or world.rules.bond_tolerance != 1:
@@ -35,6 +36,8 @@ def frame(world, membranes=False):
     if world.food_cycle:
         group = world.food_cycle.dry_group(world.tick)
         data["dry_sites"] = [] if group is None else world.food_cycle.groups[group].tolist()
+    if world.rules.conditional_sharing:
+        data["limit"] = world.last_limit
     return data
 
 
@@ -72,6 +75,8 @@ def main():
                      help="concentrate the same food budget in eight separated patches")
     cli.add_argument("--colony-bonds", action="store_true",
                      help="allow bonds to stretch 2.5 times farther before breaking")
+    cli.add_argument("--conditional-sharing", action="store_true",
+                     help="inherit donor reserve and recipient thresholds (default rate 10%%)")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--no-adhesion", action="store_true", help="collisions only (Phase 2A)")
     mode.add_argument("--point-cells", action="store_true", help="original Phase 1 motion")
@@ -88,6 +93,8 @@ def main():
     if args.replay and args.replay.suffix.lower() != ".html":
         cli.error("use an .html file for the replay")
     evolving = args.evolve_permeability is not None
+    if args.conditional_sharing and not evolving and not args.sharing:
+        args.sharing = 0.10
     if evolving and not 0 <= args.evolve_permeability <= 0.5:
         cli.error("starting permeability must be between 0 and 0.5")
     if (args.sharing or evolving) and (args.point_cells or args.no_adhesion):
@@ -101,17 +108,23 @@ def main():
                   bond_tolerance=TOLERANCE if args.colony_bonds else 1.0,
                   sharing_rate=args.evolve_permeability if evolving else args.sharing,
                   evolve_permeability=evolving,
+                  conditional_sharing=args.conditional_sharing,
                   radius=0 if args.point_cells else Rules.radius,
                   learning_rate=0 if args.no_learning else Rules.learning_rate)
-    stats, recording = simulate(args.seed, rules, args.ticks, args.replay, evolving)
+    membranes = evolving or args.conditional_sharing
+    stats, recording = simulate(args.seed, rules, args.ticks, args.replay, membranes)
     control = None
     if args.compare:
-        if evolving:
+        if args.conditional_sharing:
+            baseline = replace(rules, conditional_sharing=False)
+        elif evolving:
             baseline = replace(rules, sharing_rate=0.10, evolve_permeability=False)
         else:
             baseline = replace(rules, sharing_rate=0) if args.sharing else replace(rules, adhesion=False)
-        off, control = simulate(args.seed, baseline, args.ticks, args.replay, evolving)
-        if evolving:
+        off, control = simulate(args.seed, baseline, args.ticks, args.replay, membranes)
+        if args.conditional_sharing:
+            stats = dict(passive=off, conditional=stats)
+        elif evolving:
             stats = dict(fixed=off, evolving=stats)
         elif args.sharing:
             stats = dict(adhesion=off, sharing=stats)
@@ -123,6 +136,8 @@ def main():
                     learning=not args.no_learning, adhesion=rules.adhesion,
                     radius=rules.radius, sharing_rate=rules.sharing_rate,
                     evolving=evolving, frames=recording, control=control)
+        if args.conditional_sharing:
+            data["conditional"] = True
         if rules.cycling_food:
             data["cycle"] = dict(patches=rules.patch_count, warmup=FoodCycle.WARMUP,
                                  dry=FoodCycle.DRY, slot=FoodCycle.SLOT)

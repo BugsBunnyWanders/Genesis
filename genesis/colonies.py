@@ -35,7 +35,11 @@ SHARING_CONDITIONS = {
     "fixed": _fixed,
     "evolving": replace(_fixed, evolve_permeability=True),
 }
-_RULES = {**CONDITIONS, **SHARING_CONDITIONS}
+CONDITIONAL = {
+    "conditional_fixed": replace(_fixed, conditional_sharing=True),
+    "conditional_mutable": replace(SHARING_CONDITIONS["evolving"], conditional_sharing=True),
+}
+_RULES = {**CONDITIONS, **SHARING_CONDITIONS, **CONDITIONAL}
 
 
 class Trial:
@@ -82,7 +86,7 @@ class Trial:
                     cell_samples=self.cell_samples, colony_cell_samples=self.colony_cell_samples,
                     descendant_ticks=self.descendant_ticks, rescues=w.rescues,
                     deferred_divisions=w.deferred_divisions, transferred=w.transferred,
-                    **w.membrane_stats())
+                    **w.membrane_stats(), **w.sharing_stats())
 
 
 def simulate(task):
@@ -99,6 +103,11 @@ CONTRASTS = (
 )
 SHARING_CONTRASTS = (
     ("fixed", "adhesion"), ("evolving", "adhesion"), ("evolving", "fixed"),
+)
+CONDITIONAL_CONTRASTS = (
+    ("conditional_fixed", "fixed"), ("conditional_mutable", "evolving"),
+    ("conditional_fixed", "adhesion"), ("conditional_mutable", "adhesion"),
+    ("conditional_mutable", "conditional_fixed"),
 )
 
 
@@ -128,15 +137,24 @@ def describe(worlds, tick):
 
     # Each scheduled sample after extinction counts as zero for prevalence.
     samples = tick // SAMPLE_EVERY
-    return dict(descendants=average("descendants"), births=average("births"),
-                surviving=sum(w["population"] > 0 for w in worlds),
-                peak_mean=average("peak"), peak_max=int(max(w["peak"] for w in worlds)),
-                ever_colony=sum(w["colony_samples"] > 0 for w in worlds),
-                ever_mixed=sum(w["mixed_samples"] > 0 for w in worlds),
-                colony_fraction=average("colony_samples") / samples if samples else None,
-                mixed_fraction=average("mixed_samples") / samples if samples else None,
-                permeability=average("mean_permeability"), effective_rate=average("effective_rate"),
-                rescues=average("rescues"), deferred_divisions=average("deferred_divisions"))
+    stats = dict(descendants=average("descendants"), births=average("births"),
+                 surviving=sum(w["population"] > 0 for w in worlds),
+                 peak_mean=average("peak"), peak_max=int(max(w["peak"] for w in worlds)),
+                 ever_colony=sum(w["colony_samples"] > 0 for w in worlds),
+                 ever_mixed=sum(w["mixed_samples"] > 0 for w in worlds),
+                 colony_fraction=average("colony_samples") / samples if samples else None,
+                 mixed_fraction=average("mixed_samples") / samples if samples else None,
+                 permeability=average("mean_permeability"), effective_rate=average("effective_rate"),
+                 rescues=average("rescues"), deferred_divisions=average("deferred_divisions"))
+    if "offers" in worlds[0]:
+        # Pool actual transfer opportunities, including those before extinction.
+        offered = sum(w["offered_energy"] for w in worlds)
+        sent = sum(w["transferred"] for w in worlds)
+        stats.update(mean_reserve=average("mean_reserve"), mean_ceiling=average("mean_ceiling"),
+                     withheld_fraction=1 - sent / offered if offered else None)
+        for key in ("offers", "blocked", "reduced"):
+            stats[key] = int(sum(w[key] for w in worlds))
+    return stats
 
 
 def paired(a, b):
@@ -147,10 +165,21 @@ def paired(a, b):
                 both_alive=len(both), survivor_difference=float(np.mean(both)) if both else None)
 
 
-def report(path, *, strong_bonds=False):
-    conditions = SHARING_CONDITIONS if strong_bonds else CONDITIONS
-    contrasts = SHARING_CONTRASTS if strong_bonds else CONTRASTS
-    by_tick = load_trials(path, conditions)
+def report(path, *, strong_bonds=False, controls=None):
+    if controls is not None:
+        conditions = {**SHARING_CONDITIONS, **CONDITIONAL}
+        contrasts = CONDITIONAL_CONTRASTS
+        by_tick = load_trials(path, CONDITIONAL)
+        baseline = load_trials(controls, SHARING_CONDITIONS)
+        for tick, worlds in by_tick.items():
+            for seed, group in worlds.items():
+                if tick not in baseline or seed not in baseline[tick]:
+                    raise ValueError(f"Missing controls for seed {seed} at tick {tick}")
+                group.update(baseline[tick][seed])
+    else:
+        conditions = SHARING_CONDITIONS if strong_bonds else CONDITIONS
+        contrasts = SHARING_CONTRASTS if strong_bonds else CONTRASTS
+        by_tick = load_trials(path, conditions)
     result = {}
     for tick, worlds in sorted(by_tick.items()):
         seeds = sorted(worlds)
@@ -159,7 +188,7 @@ def report(path, *, strong_bonds=False):
         comparisons = {}
         for a, b in contrasts:
             effect = paired(arms[a], arms[b])
-            if strong_bonds:
+            if strong_bonds or controls is not None:
                 # Keep survival and reproductive output separate. A population
                 # may still have living founders but no living descendants.
                 effect["survival_difference"] = distribution(
@@ -184,19 +213,31 @@ def main():
     cli.add_argument("--seeds", type=int, default=128)
     cli.add_argument("--workers", type=int, default=1)
     cli.add_argument("--ticks", type=int, nargs="+", default=CHECKPOINTS)
-    cli.add_argument("--strong-bonds", action="store_true",
-                     help="compare adhesion, fixed 10%% and evolving sharing on the original "
-                          "16 patches with 2.5x bond extension, including when summarizing")
+    mode = cli.add_mutually_exclusive_group()
+    mode.add_argument("--strong-bonds", action="store_true",
+                      help="compare adhesion, fixed 10%% and evolving sharing on the original "
+                           "16 patches with 2.5x bond extension, including when summarizing")
+    mode.add_argument("--conditional", type=Path, metavar="CONTROLS",
+                      help="compare inherited sharing limits against a matched --strong-bonds CSV")
     cli.add_argument("--csv", type=Path)
     cli.add_argument("--summarize", type=Path, help="analyse a saved comparison without simulating")
     args = cli.parse_args()
     if args.summarize:
-        print(json.dumps(report(args.summarize, strong_bonds=args.strong_bonds), indent=2))
+        print(json.dumps(report(args.summarize, strong_bonds=args.strong_bonds,
+                                controls=args.conditional), indent=2))
         return
     if min(args.seeds, args.workers, *args.ticks) < 1:
         cli.error("seeds, workers and ticks must be positive")
     ticks = sorted(set(args.ticks))
     conditions = SHARING_CONDITIONS if args.strong_bonds else CONDITIONS
+    if args.conditional:
+        conditions = CONDITIONAL
+        args.csv = args.csv or Path("runs/conditional.csv")
+        if args.csv.resolve() == args.conditional.resolve():
+            cli.error("choose a different output file from the controls")
+        baseline = load_trials(args.conditional, SHARING_CONDITIONS)
+        if any(t not in baseline or not set(range(args.seeds)) <= baseline[t].keys() for t in ticks):
+            cli.error("controls must include every requested seed and tick")
     if args.csv is None:
         args.csv = Path("runs/strong-bonds.csv" if args.strong_bonds else "runs/colonies.csv")
     tasks = [(seed, name, ticks) for seed in range(args.seeds) for name in conditions]
@@ -209,7 +250,8 @@ def main():
                 writer.writeheader()
             writer.writerows(rows)
             out.flush()
-    print(json.dumps(report(args.csv, strong_bonds=args.strong_bonds), indent=2))
+    print(json.dumps(report(args.csv, strong_bonds=args.strong_bonds,
+                            controls=args.conditional), indent=2))
 
 
 if __name__ == "__main__":

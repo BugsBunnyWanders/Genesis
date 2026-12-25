@@ -34,6 +34,9 @@ b{color:#97edae}.link{color:#68defc}
 #flow strong{color:#ffd087}
 #flow span{display:block;font-size:13px;margin-top:2px}
 #rescue{color:#a9f6c5}
+#limit{color:#ffd0b0}
+#decision{margin-top:10px;background:#30282a;border-left:3px solid #ffa978;border-radius:6px;padding:10px 14px}
+#limits{font-size:13px;color:#e1c3b0;margin-top:4px}
 #season{color:#ffb394}
 #meal{color:#b8f5d5}
 #feeding{margin-top:10px;color:#cae4e0;font-size:14px}
@@ -59,6 +62,7 @@ b{color:#97edae}.link{color:#68defc}
   <button id="meal" hidden>Next uneven meal</button>
   <button id="jump">Next bond</button>
   <button id="rescue" hidden>Next rescue</button>
+  <button id="limit" hidden>Next limited transfer</button>
   <input id="seek" type="range" step="1" min="0" value="0" aria-label="Replay tick">
   <select id="speed" aria-label="Playback speed">
     <option value="6">0.5×</option><option value="12" selected>1×</option><option value="36">3×</option>
@@ -73,6 +77,7 @@ b{color:#97edae}.link{color:#68defc}
   <span id="events"></span>
 </div>
 <p id="feeding" hidden></p>
+<div id="decision" hidden><strong id="reason"></strong><p id="limits"></p></div>
 <div id="panels"></div>
 <div id="trend" hidden>
   <div class="heading"><strong>Mean permeability over time</strong><span id="mean"></span></div>
@@ -125,6 +130,10 @@ if (run.colonies && sharing) {
   delete metrics.deaths;
   Object.assign(metrics,{largest_group:"Largest group",descendants:"Descendants"});
 }
+if (run.conditional) {
+  Object.assign(metrics, {descendants:"Descendants",rescues:"Rescues",
+                          deferred_divisions:"Division delays",effective_rate:"Realised rate"});
+}
 function addPanel(frames, title) {
   const section = get("panel").content.firstElementChild.cloneNode(true);
   section.querySelector("h2").textContent = title;
@@ -141,10 +150,13 @@ function addPanel(frames, title) {
   get("panels").append(section);
   panels.push({frames,stats,ctx:canvas.getContext("2d"),info:section.querySelector("span")});
 }
-if (run.control) addPanel(run.control, run.evolving ? "Fixed · 10% sharing" :
+const rateTitle = run.evolving ? "Mutable rate" : percent(run.sharing_rate);
+if (run.control) addPanel(run.control, run.conditional ? "Passive · " + rateTitle :
+                          run.evolving ? "Fixed · 10% sharing" :
                           sharing ? "2B · Adhesion alone" : "2A · Collisions only");
 else get("panels").className = "single";
-addPanel(run.frames, run.evolving ? "Inherited · Mutable rate" :
+addPanel(run.frames, run.conditional ? "Conditional · " + rateTitle :
+         run.evolving ? "Inherited · Mutable rate" :
          sharing ? "2C · Adhesion and sharing" : run.adhesion ? "2B · Collisions and adhesion" :
          run.radius ? "2A · Collisions only" : "1 · Point cells");
 get("title").textContent = sharing ? "Does sharing energy help?" : run.control ? "Does staying together help?" : "Cell motion";
@@ -190,6 +202,13 @@ if (run.colonies) {
   get("info").textContent += " · " + run.colonies.patches + " patches · " +
     run.colonies.tolerance + "× bond stretch limit";
   get("meal").hidden = get("feeding").hidden = false;
+}
+const limited = run.conditional ? run.frames.filter(f => f.limit) : [];
+if (run.conditional) {
+  document.title = "Project Genesis · Conditional sharing";
+  get("title").textContent = "When does a cell hold back energy?";
+  get("limit").hidden = get("decision").hidden = false;
+  get("note").textContent = "Limits are inherited. Orange marks the donor in the largest reduction on this tick. Event values are recorded before exchange, death and division.";
 }
 slider.max = end;
 let index = 0, timer = null;
@@ -287,6 +306,14 @@ function draw(panel, i) {
         ctx.beginPath(); ctx.arc(cell[0]*scale,cell[1]*scale,16,0,2*Math.PI); ctx.stroke();
       }
     }
+    if (run.conditional && f.tick === i && f.limit) {
+      const donor = byId.get(f.limit.donor);
+      if (donor) {
+        ctx.strokeStyle = "#ffa978";
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(donor[0]*scale,donor[1]*scale,22,0,2*Math.PI); ctx.stroke();
+      }
+    }
   }
 }
 function render(i) {
@@ -311,6 +338,22 @@ function render(i) {
   }
   get("jump").disabled = !jumps.length || jumps[jumps.length-1].tick <= i;
   get("rescue").disabled = !rescues.length || rescues[rescues.length-1].tick <= i;
+  if (run.conditional) {
+    const f = run.frames[i], event = f?.limit;
+    const amount = n => n > 0 && n < .001 ? "<0.001" : n.toFixed(3);
+    get("limit").disabled = !limited.length || limited[limited.length-1].tick <= i;
+    get("reason").textContent = !f ? "Conditional population extinct" : !event ?
+      "No transfer limited this tick" :
+      "Cell " + event.donor + " sent " + amount(event.sent) + " of " + amount(event.proposed) +
+      " energy to cell " + event.recipient + ". " + (event.reason === "reserve" ?
+      "The donor had " + amount(event.own) + " energy and a reserve target of " + amount(event.reserve) + "." :
+      "The neighbour had " + amount(event.other) + ", at or above the donor’s cutoff of " + amount(event.ceiling) + ".");
+    const last = f || run.frames[run.frames.length-1];
+    get("limits").textContent = "Conditional world · " + last.blocked + " blocked and " +
+      last.reduced + " reduced out of " + last.offers + " possible transfers so far." +
+      (last.mean_reserve == null ? "" : " Mean reserve " + (last.mean_reserve*run.threshold).toFixed(2) +
+      " · Mean neighbour cutoff " + (last.mean_ceiling*run.threshold).toFixed(2) + " energy.");
+  }
   if (run.colonies) {
     get("meal").disabled = !meals.length || meals[meals.length-1].tick <= i;
     const current = run.frames[i], group = current?.mixed_ids;
@@ -338,6 +381,7 @@ function jumpTo(frames) {
 get("jump").onclick = () => jumpTo(jumps);
 get("season").onclick = () => jumpTo(changes);
 get("meal").onclick = () => jumpTo(meals);
+get("limit").onclick = () => jumpTo(limited);
 get("rescue").onclick = () => jumpTo(rescues);
 play.disabled = end===0;
 render(0);

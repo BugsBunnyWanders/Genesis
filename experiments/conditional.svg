@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 741" width="1000" height="741" role="img" aria-label="Living descendants, survival and paired differences at tick 20000 for passive and conditional sharing versus adhesion.">
+<rect width="1000" height="354" fill="#0f202d" rx="16"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="28" y="38" fill="#edf6f8" font-size="23" font-weight="700" text-anchor="start">Survival and reproduction</text>
+<text x="971" y="38" fill="#a8bece" font-size="16" font-weight="500" text-anchor="end">128 matched seeds  /  Tick 20,000</text>
+<text x="28" y="79" fill="#a8bece" font-size="16" font-weight="600" text-anchor="start">Sharing rule</text>
+<text x="314" y="79" fill="#a8bece" font-size="16" font-weight="600" text-anchor="start">Worlds alive</text>
+<text x="635" y="79" fill="#a8bece" font-size="16" font-weight="600" text-anchor="start">Mean living descendants</text>
+<path d="M28 94 L972 94" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="28" y="126" fill="#ffcc8b" font-size="17" font-weight="600" text-anchor="start">Adhesion alone</text>
+<path d="M315 120 L494 120" stroke="#233947" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M315 120 L454.84375 120" stroke="#ffcc8b" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="580" y="126" fill="#edf6f8" font-size="17" font-weight="600" text-anchor="end">100</text>
+<path d="M636 120 L862 120" stroke="#233947" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M636 120 L862 120" stroke="#ffcc8b" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="948" y="126" fill="#edf6f8" font-size="17" font-weight="600" text-anchor="end">99.06</text>
+<text x="28" y="171" fill="#abbecf" font-size="17" font-weight="600" text-anchor="start">Passive · 10%</text>
+<path d="M315 165 L494 165" stroke="#233947" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M315 165 L447.8515625 165" stroke="#abbecf" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="580" y="171" fill="#edf6f8" font-size="17" font-weight="600" text-anchor="end">95</text>
+<path d="M636 165 L862 165" stroke="#233947" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M636 165 L842.1269716088328 165" stroke="#abbecf" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="948" y="171" fill="#edf6f8" font-size="17" font-weight="600" text-anchor="end">90.35</text>
+<text x="28" y="216" fill="#bfafe7" font-size="17" font-weight="600" text-anchor="start">Passive · Mutable</text>
+<path d="M315 210 L494 210" stroke="#233947" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M315 210 L456.2421875 210" stroke="#bfafe7" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="580" y="216" fill="#edf6f8" font-size="17" font-weight="600" text-anchor="end">101</text>
+<path d="M636 210 L862 210" stroke="#233947" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M636 210 L852.7496845425867 210" stroke="#bfafe7" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="948" y="216" fill="#edf6f8" font-size="17" font-weight="600" text-anchor="end">95.01</text>
+<path d="M28 238 L972 238" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="28" y="273" fill="#8dd0ff" font-size="17" font-weight="600" text-anchor="start">Conditional · 10%</text>
+<path d="M315 267 L494 267" stroke="#233947" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M315 267 L460.4375 267" stroke="#8dd0ff" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="580" y="273" fill="#edf6f8" font-size="17" font-weight="600" text-anchor="end">104</text>
+<path d="M636 267 L862 267" stroke="#233947" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M636 267 L859.451261829653 267" stroke="#8dd0ff" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="948" y="273" fill="#edf6f8" font-size="17" font-weight="600" text-anchor="end">97.95</text>
+<text x="28" y="318" fill="#76e6c5" font-size="17" font-weight="600" text-anchor="start">Conditional · Mutable</text>
+<path d="M315 312 L494 312" stroke="#233947" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M315 312 L450.6484375 312" stroke="#76e6c5" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="580" y="318" fill="#edf6f8" font-size="17" font-weight="600" text-anchor="end">97</text>
+<path d="M636 312 L862 312" stroke="#233947" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M636 312 L847.4383280757098 312" stroke="#76e6c5" stroke-width="12" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="948" y="318" fill="#edf6f8" font-size="17" font-weight="600" text-anchor="end">92.68</text>
+</g>
+<g transform="translate(0 366)">
+<rect width="1000" height="375" fill="#0f202d" rx="16"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="28" y="39" fill="#edf6f8" font-size="22" font-weight="700" text-anchor="start">Difference in living descendants</text>
+<text x="970" y="39" fill="#a8bece" font-size="16" font-weight="500" text-anchor="end">Tick 20,000</text>
+<text x="28" y="77" fill="#a8bece" font-size="16" font-weight="600" text-anchor="start">First rule minus second</text>
+<text x="970" y="77" fill="#a8bece" font-size="16" font-weight="600" text-anchor="end">Mean and 95% interval</text>
+<text x="380" y="77" fill="#a8bece" font-size="15" font-weight="500" text-anchor="middle">−19</text>
+<path d="M380 90 L380 318" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="544" y="77" fill="#edf6f8" font-size="15" font-weight="500" text-anchor="middle">0</text>
+<path d="M544 90 L544 318" stroke="#9bb4c2" stroke-width="1.6" stroke-dasharray="5 3" stroke-linecap="round" fill="none"/>
+<text x="708" y="77" fill="#a8bece" font-size="15" font-weight="500" text-anchor="middle">+19</text>
+<path d="M708 90 L708 318" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="28" y="122" fill="#edf6f8" font-size="17" font-weight="500" text-anchor="start">Fixed · Conditional − passive</text>
+<path d="M556.54 116 L665.65 116" stroke="#8dd0ff" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M556.54 110 L556.54 122" stroke="#8dd0ff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M665.65 110 L665.65 122" stroke="#8dd0ff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="609.55" cy="116" r="7" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<text x="970" y="121" fill="#8dd0ff" font-size="16" font-weight="600" text-anchor="end">+7.59  [+1.45, +14.09]</text>
+<text x="28" y="165" fill="#edf6f8" font-size="17" font-weight="500" text-anchor="start">Mutable · Conditional − passive</text>
+<path d="M459.98 159 L586.15 159" stroke="#76e6c5" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M459.98 153 L459.98 165" stroke="#76e6c5" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M586.15 153 L586.15 165" stroke="#76e6c5" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="523.9" cy="159" r="7" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<text x="970" y="164" fill="#76e6c5" font-size="16" font-weight="600" text-anchor="end">−2.33  [−9.73, +4.88]</text>
+<path d="M28 187 L972 187" stroke="#304755" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<text x="28" y="221" fill="#edf6f8" font-size="17" font-weight="500" text-anchor="start">Conditional fixed − adhesion</text>
+<path d="M440.69 215 L625.06 215" stroke="#8dd0ff" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M440.69 209 L440.69 221" stroke="#8dd0ff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M625.06 209 L625.06 221" stroke="#8dd0ff" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="534.36" cy="215" r="7" fill="#8dd0ff" stroke="#0f202d" stroke-width="1.6"/>
+<text x="970" y="220" fill="#8dd0ff" font-size="16" font-weight="600" text-anchor="end">−1.12  [−11.97, +9.39]</text>
+<text x="28" y="264" fill="#edf6f8" font-size="17" font-weight="500" text-anchor="start">Conditional mutable − adhesion</text>
+<path d="M384.72 258 L589.99 258" stroke="#76e6c5" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M384.72 252 L384.72 264" stroke="#76e6c5" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M589.99 252 L589.99 264" stroke="#76e6c5" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="488.91" cy="258" r="7" fill="#76e6c5" stroke="#0f202d" stroke-width="1.6"/>
+<text x="970" y="263" fill="#76e6c5" font-size="16" font-weight="600" text-anchor="end">−6.38  [−18.45, +5.33]</text>
+<text x="28" y="307" fill="#edf6f8" font-size="17" font-weight="500" text-anchor="start">Conditional · Mutable − fixed</text>
+<path d="M419.04 301 L575.7 301" stroke="#bfafe7" stroke-width="3" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M419.04 295 L419.04 307" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<path d="M575.7 295 L575.7 307" stroke="#bfafe7" stroke-width="2" stroke-dasharray="none" stroke-linecap="round" fill="none"/>
+<circle cx="498.55" cy="301" r="7" fill="#bfafe7" stroke="#0f202d" stroke-width="1.6"/>
+<text x="970" y="306" fill="#bfafe7" font-size="16" font-weight="600" text-anchor="end">−5.27  [−14.48, +3.67]</text>
+<text x="28" y="354" fill="#a8bece" font-size="15" font-weight="400" text-anchor="start">Positive values favour the first rule. An interval crossing zero leaves the direction uncertain.</text>
+</g>
+</g>
+</svg>

@@ -23,7 +23,7 @@ We will introduce capabilities in stages. Each stage asks whether evolution and 
 | Stage | Capability | Question |
 | --- | --- | --- |
 | 1 · Single-cell survival | **Implemented.** Renewable food, chemical sensing, movement, energy use, learning, division, mutation and death. | Can cells forage using local information? How much does lifetime learning help? |
-| 2 · Division, adhesion and energy sharing | **Phases 2A–2D implemented.** Cells collide, inherit adhesion and membrane permeability, and can exchange stored energy along breakable bonds. | Do connected families leave more descendants? How does sharing change their success? |
+| 2 · Division, adhesion and energy sharing | **Phases 2A–2D implemented.** Cells collide, inherit adhesion and membrane permeability, and can exchange stored energy along breakable bonds. Donors can also inherit limits on when to share. | Do connected families leave more descendants? How does sharing change their success? |
 | 3 · Intercellular signalling | Let neighbouring cells send and receive local signals without assigning meanings to them. | Does one cell's signal change another's behaviour in a way that helps the group? |
 | 4 · Specialisation | Let cells develop different sensitivities, conductivity, contractility, rigidity and energy storage. | Can division of labour emerge and recur in descendants? |
 | 5 · Light and occlusion | Add light propagation, shadows, opacity and mutable receptor sensitivity and placement. | Can a lineage progress from detecting brightness to distinguishing direction or spatial patterns? |
@@ -85,6 +85,7 @@ In this baseline cells can overlap, so a dense cluster of one colour may simply 
 - **Environmental variability.** [Rotate local food shortages](experiments/CYCLING-FOOD.md) and test whether mutable permeability helps compared with fixed 10% sharing. Both populations experience the same depletion and refill schedule. Steady-food runs remain available as a reference.
 - **Food distribution and colony size.** [Test separated food patches and longer-lasting bonds](experiments/COLONIES.md). Concentrate the same food budget in fewer patches and independently vary how far a bond can stretch. Measure whether larger connected groups form, whether some members feed while others go without, and whether sharing changes the number of living descendants.
 - **Energy sharing in larger colonies.** [Compare adhesion alone, fixed 10% sharing and mutable sharing](experiments/STRONG-BONDS.md). Keep the original 16 patches, rotating shortages and 2.5× extension limit in all three worlds. Count living descendants and check survival separately across 128 matched seeds.
+- **Conditional sharing.** [Test whether donors benefit from regulating transfers](experiments/CONDITIONAL.md). Let newborns inherit and mutate a protected energy reserve and a threshold for helping a neighbour. Compare each version with passive sharing under the same permeability rule, then with adhesion alone. Track how often cells limit transfers and how that affects rescues, division delays and living descendants.
 - **Deferred.** New food types, signalling and group-level reproduction are outside these comparisons. Keep each treatment available as a control for future experiments.
 
 ### Evidence for the milestone
