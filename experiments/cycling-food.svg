@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="702" viewBox="0 0 900 702" role="img" aria-labelledby="title desc">
+<title id="title">Food cycles and living descendants over 20,000 ticks</title>
+<desc id="desc">The first graph shows living descendants in a world with rotating food shortages. The second shows mutable minus fixed living descendants for cycling and steady food.</desc>
+<rect width="900" height="345" rx="15" fill="#0c1c28"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="26" y="36" font-size="22" font-weight="700" text-anchor="start" fill="#eff7f1">Living descendants under cycling food</text>
+<text x="870" y="34" font-size="15" font-weight="400" text-anchor="end" fill="#adc0ce">128 matched seeds</text>
+<circle cx="36" cy="66" r="6" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<text x="51" y="71" font-size="16" font-weight="400" text-anchor="start" fill="#88c6ff">Fixed 10%</text>
+<circle cx="186" cy="66" r="6" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<text x="200" y="71" font-size="16" font-weight="400" text-anchor="start" fill="#5bdfae">Mutable from 10%</text>
+<path d="M392 66 L426 66" fill="none" stroke="#adc0ce" stroke-width="1.1" stroke-dasharray="5 4"/>
+<text x="437" y="71" font-size="15" font-weight="400" text-anchor="start" fill="#adc0ce">Fixed 10% with steady food</text>
+<path d="M63 284 L868 284" fill="none" stroke="#304755" stroke-width="1.1" stroke-dasharray=""/>
+<text x="54" y="289" font-size="14" font-weight="400" text-anchor="end" fill="#adc0ce">0</text>
+<path d="M63 237 L868 237" fill="none" stroke="#304755" stroke-width="1.1" stroke-dasharray=""/>
+<text x="54" y="242" font-size="14" font-weight="400" text-anchor="end" fill="#adc0ce">40</text>
+<path d="M63 190 L868 190" fill="none" stroke="#304755" stroke-width="1.1" stroke-dasharray=""/>
+<text x="54" y="195" font-size="14" font-weight="400" text-anchor="end" fill="#adc0ce">80</text>
+<path d="M63 143 L868 143" fill="none" stroke="#304755" stroke-width="1.1" stroke-dasharray=""/>
+<text x="54" y="148" font-size="14" font-weight="400" text-anchor="end" fill="#adc0ce">120</text>
+<path d="M63 96 L868 96" fill="none" stroke="#304755" stroke-width="1.1" stroke-dasharray=""/>
+<text x="54" y="101" font-size="14" font-weight="400" text-anchor="end" fill="#adc0ce">160</text>
+<text x="63" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">0</text>
+<text x="224" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">4,000</text>
+<text x="385" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">8,000</text>
+<text x="546" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">12,000</text>
+<text x="707" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">16,000</text>
+<text x="868" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">20,000</text>
+<text x="465.5" y="334" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">Simulation tick</text>
+<path d="M63 284 L83.13 241.34 L103.25 216.42 L143.5 187.52 L224 171.27 L304.5 165.25 L385 162.3 L465.5 161.74 L546 159.42 L626.5 159.11 L707 158.32 L787.5 157.5 L868 157.23 " fill="none" stroke="#88c6ff" stroke-width="3" stroke-dasharray="none" stroke-linejoin="round" />
+<circle cx="63" cy="284" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="83.13" cy="241.34" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="103.25" cy="216.42" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="143.5" cy="187.52" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="224" cy="171.27" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="304.5" cy="165.25" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="385" cy="162.3" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="465.5" cy="161.74" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="546" cy="159.42" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="626.5" cy="159.11" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="707" cy="158.32" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="787.5" cy="157.5" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="868" cy="157.23" r="3.8" fill="#88c6ff" stroke="#0c1c28" stroke-width="1.3"/>
+<path d="M63 284 L83.13 241.62 L103.25 216.41 L143.5 186.6 L224 169.06 L304.5 164.28 L385 161.28 L465.5 160.18 L546 158.7 L626.5 158.64 L707 159.01 L787.5 158.1 L868 158.58 " fill="none" stroke="#5bdfae" stroke-width="3" stroke-dasharray="none" stroke-linejoin="round" />
+<circle cx="63" cy="284" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="83.13" cy="241.62" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="103.25" cy="216.41" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="143.5" cy="186.6" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="224" cy="169.06" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="304.5" cy="164.28" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="385" cy="161.28" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="465.5" cy="160.18" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="546" cy="158.7" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="626.5" cy="158.64" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="707" cy="159.01" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="787.5" cy="158.1" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="868" cy="158.58" r="3.8" fill="#5bdfae" stroke="#0c1c28" stroke-width="1.3"/>
+<path d="M63 284 L83.13 222.6 L103.25 181.55 L143.5 153.61 L224 138.56 L304.5 134.15 L385 132.18 L465.5 131.77 L546 131.96 L626.5 130.99 L707 131.22 L787.5 131.86 L868 131.04 " fill="none" stroke="#adc0ce" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" />
+</g>
+<g transform="translate(0 357)">
+<rect width="900" height="345" rx="15" fill="#0c1c28"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="26" y="36" font-size="22" font-weight="700" text-anchor="start" fill="#eff7f1">Mutable minus fixed · Living descendants</text>
+<text x="870" y="34" font-size="15" font-weight="400" text-anchor="end" fill="#adc0ce">128 matched seeds</text>
+<circle cx="36" cy="66" r="6" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<text x="51" y="71" font-size="16" font-weight="400" text-anchor="start" fill="#ffd294">Cycling food</text>
+<rect x="192" y="59" width="22" height="13" fill="#ffd294" opacity="0.32"/>
+<text x="226" y="71" font-size="15" font-weight="400" text-anchor="start" fill="#adc0ce">95% interval for cycling food</text>
+<path d="M504 66 L538 66" fill="none" stroke="#bdaceb" stroke-width="1.1" stroke-dasharray="5 4"/>
+<text x="551" y="71" font-size="15" font-weight="400" text-anchor="start" fill="#d1baff">Steady food</text>
+<path d="M63 284 L868 284" fill="none" stroke="#304755" stroke-width="1.1" stroke-dasharray=""/>
+<text x="54" y="289" font-size="14" font-weight="400" text-anchor="end" fill="#adc0ce">−10</text>
+<path d="M63 237 L868 237" fill="none" stroke="#304755" stroke-width="1.1" stroke-dasharray=""/>
+<text x="54" y="242" font-size="14" font-weight="400" text-anchor="end" fill="#adc0ce">−5</text>
+<path d="M63 190 L868 190" fill="none" stroke="#9fb3be" stroke-width="1.1" stroke-dasharray="4 4"/>
+<text x="54" y="195" font-size="14" font-weight="400" text-anchor="end" fill="#eff7f1">0</text>
+<path d="M63 143 L868 143" fill="none" stroke="#304755" stroke-width="1.1" stroke-dasharray=""/>
+<text x="54" y="148" font-size="14" font-weight="400" text-anchor="end" fill="#adc0ce">+5</text>
+<path d="M63 96 L868 96" fill="none" stroke="#304755" stroke-width="1.1" stroke-dasharray=""/>
+<text x="54" y="101" font-size="14" font-weight="400" text-anchor="end" fill="#adc0ce">+10</text>
+<text x="63" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">0</text>
+<text x="224" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">4,000</text>
+<text x="385" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">8,000</text>
+<text x="546" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">12,000</text>
+<text x="707" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">16,000</text>
+<text x="868" y="310" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">20,000</text>
+<text x="465.5" y="334" font-size="14" font-weight="400" text-anchor="middle" fill="#adc0ce">Simulation tick</text>
+<polygon points="63,190 83.13,172.23 103.25,148.58 143.5,130.07 224,112.08 304.5,121.41 385,116.05 465.5,110.31 546,117.81 626.5,119.06 707,128.75 787.5,124.12 868,130.37 868,271.44 787.5,264.61 707,260.14 626.5,252.72 546,250.59 465.5,243.9 385,245.74 304.5,243.61 224,233.25 143.5,236.56 103.25,230.68 83.13,211.74 63,190" fill="#ffd294" opacity=".17"/>
+<path d="M63 190 L83.13 199.84 L103.25 205.57 L143.5 221.14 L224 225.84 L304.5 239.13 L385 246.69 L465.5 248.46 L546 239.79 L626.5 250.29 L707 241.92 L787.5 236.34 L868 249.85 " fill="none" stroke="#c6a9ff" stroke-width="2" stroke-dasharray="5 5" stroke-linejoin="round" />
+<path d="M63 190 L83.13 192.2 L103.25 189.93 L143.5 182.66 L224 172.3 L304.5 182.22 L385 181.78 L465.5 177.52 L546 184.2 L626.5 186.25 L707 195.51 L787.5 194.77 L868 200.8 " fill="none" stroke="#ffd294" stroke-width="3" stroke-dasharray="none" stroke-linejoin="round" />
+<circle cx="63" cy="190" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="83.13" cy="192.2" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="103.25" cy="189.93" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="143.5" cy="182.66" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="224" cy="172.3" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="304.5" cy="182.22" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="385" cy="181.78" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="465.5" cy="177.52" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="546" cy="184.2" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="626.5" cy="186.25" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="707" cy="195.51" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="787.5" cy="194.77" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+<circle cx="868" cy="200.8" r="3.8" fill="#ffd294" stroke="#0c1c28" stroke-width="1.3"/>
+</g>
+</g>
+</svg>

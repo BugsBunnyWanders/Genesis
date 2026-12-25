@@ -82,6 +82,7 @@ In this baseline cells can overlap, so a dense cluster of one colour may simply 
 - **2B · Heritable adhesion.** A cell and its newborn may form a spring-like bond. Stretch can break it. A cell can have multiple links. Each cell has a permanent ID, and the replay distinguishes connected groups from neighbouring cells. Bonds carry no direct reward or energy cost.
 - **2C · Passive energy sharing.** [Compare bonded populations with and without energy exchange](experiments/SHARING.md). The original experiment uses a fixed 10% rate.
 - **2D · Heritable permeability.** [Compare mutable and fixed membranes](experiments/PERMEABILITY.md). Each child inherits its parent's permeability with a small, independent mutation. The lower of two linked cells' values limits energy exchange. The [20,000-tick comparison](experiments/PERMEABILITY-20000.md) follows two starting rates and neutral markers across 128 seeds.
+- **Environmental variability.** [Rotate local food shortages](experiments/CYCLING-FOOD.md) and test whether mutable permeability helps compared with fixed 10% sharing. Both populations experience the same depletion and refill schedule. Steady-food runs remain available as a reference.
 - **Deferred.** New food types, signalling and group-level reproduction are outside these comparisons. Keep each treatment available as a control for future experiments.
 
 ### Evidence for the milestone

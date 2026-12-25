@@ -34,6 +34,9 @@ b{color:#97edae}.link{color:#68defc}
 #flow strong{color:#ffd087}
 #flow span{display:block;font-size:13px;margin-top:2px}
 #rescue{color:#a9f6c5}
+#season{color:#ffb394}
+#weather{margin-top:14px;padding:10px 14px;background:#192d34;border-radius:8px}
+#weather span{color:#b8cbd0;margin-left:10px;font-size:13px}
 #trend{border:1px solid #314348;border-radius:10px;padding:12px 16px;margin-top:16px}
 #trend svg{width:100%;height:76px;display:block;margin-block:10px;background:#091418}
 #trend path{fill:none;stroke:#9de2bb;stroke-width:2;vector-effect:non-scaling-stroke}
@@ -50,6 +53,7 @@ b{color:#97edae}.link{color:#68defc}
 </header>
 <div class="controls">
   <button id="play">Play</button>
+  <button id="season" hidden>Next shortage</button>
   <button id="jump">Next bond</button>
   <button id="rescue" hidden>Next rescue</button>
   <input id="seek" type="range" step="1" min="0" value="0" aria-label="Replay tick">
@@ -57,6 +61,9 @@ b{color:#97edae}.link{color:#68defc}
     <option value="6">0.5×</option><option value="12" selected>1×</option><option value="36">3×</option>
   </select>
   <span id="tick"></span>
+</div>
+<div id="weather" hidden>
+  <strong id="phase"></strong><span id="refill"></span>
 </div>
 <div id="flow" hidden aria-live="off">
   <strong id="transfer"></strong>
@@ -159,6 +166,14 @@ if (run.evolving) {
   get("axisnote").textContent = "Ticks 0–" + end + " · Scale 0–" + Math.round(100*top) +
     "% · Dashed line at 10% · Gold line marks the current tick. This replay shows one seed.";
 }
+const timeline = run.control?.length > run.frames.length ? run.control : run.frames;
+const changes = run.cycle ? timeline.filter((f,i) =>
+  i > 0 && !!f.dry_sites.length !== !!timeline[i-1].dry_sites.length) : [];
+if (run.cycle) {
+  document.title = "Project Genesis · Cycling food";
+  get("title").textContent = run.evolving ? "Does sharing help during food shortages?" : "Cycling food patches";
+  get("weather").hidden = get("season").hidden = false;
+}
 slider.max = end;
 let index = 0, timer = null;
 const shortest = d => d - size * Math.round(d / size);
@@ -175,6 +190,18 @@ function draw(panel, i) {
   for (const [x,y,n] of f.food) {
     ctx.fillStyle = "rgba(129,224,136," + (.1+.78*Math.min(1,n/5)) + ")";
     ctx.fillRect(x*scale,y*scale,scale,scale);
+  }
+  // Mark the centres of depleted patches. Nearby active patches can overlap.
+  if (run.cycle && f.tick === i) {
+    ctx.save();
+    ctx.strokeStyle = "#ff9974";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8,6]);
+    for (const site of f.dry_sites) {
+      const x = (site % size + .5) * scale, y = (Math.floor(site / size) + .5) * scale;
+      ctx.beginPath(); ctx.arc(x,y,1.65*scale,0,2*Math.PI); ctx.stroke();
+    }
+    ctx.restore();
   }
   const byId = new Map(f.cells.map(c => [c[5],c])), attached = new Set();
   ctx.lineCap = "round";
@@ -239,6 +266,17 @@ function render(i) {
   index = i;
   slider.value = i;
   get("tick").textContent = "Tick " + i + " / " + end;
+  if (run.cycle) {
+    const n = timeline[i].dry_sites.length, c = run.cycle;
+    const next = changes.find(f => f.tick > i);
+    get("phase").textContent = n ? n + " of " + c.patches + " patches dry" :
+      i <= c.warmup ? "Steady food" : "Recovery · All patches refilling";
+    get("refill").textContent = (n ? "Orange rings mark dry patches." :
+      "All " + c.patches + " patches receive food.") +
+      (next ? (n ? " Refill resumes" : " Shortage begins") + " at tick " + next.tick + "." : "");
+    get("season").textContent = n ? "Next recovery" : "Next shortage";
+    get("season").disabled = !next;
+  }
   for (const panel of panels) draw(panel,i);
   if (run.evolving) {
     get("mean").textContent = percent(run.frames[i]?.mean_permeability);
@@ -262,6 +300,7 @@ function jumpTo(frames) {
   stop();
 }
 get("jump").onclick = () => jumpTo(jumps);
+get("season").onclick = () => jumpTo(changes);
 get("rescue").onclick = () => jumpTo(rescues);
 play.disabled = end===0;
 render(0);
