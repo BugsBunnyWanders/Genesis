@@ -23,7 +23,7 @@ We will introduce capabilities in stages. Each stage asks whether evolution and 
 | Stage | Capability | Question |
 | --- | --- | --- |
 | 1 · Single-cell survival | **Implemented.** Renewable food, chemical sensing, movement, energy use, learning, division, mutation and death. | Can cells forage using local information? How much does lifetime learning help? |
-| 2 · Division, adhesion and energy sharing | **Phases 2A–2C implemented.** Cells collide, inherit adhesion and can exchange stored energy along breakable bonds. | Do connected families leave more descendants? How does sharing change their success? |
+| 2 · Division, adhesion and energy sharing | **Phases 2A–2D implemented.** Cells collide, inherit adhesion and membrane permeability, and can exchange stored energy along breakable bonds. | Do connected families leave more descendants? How does sharing change their success? |
 | 3 · Intercellular signalling | Let neighbouring cells send and receive local signals without assigning meanings to them. | Does one cell's signal change another's behaviour in a way that helps the group? |
 | 4 · Specialisation | Let cells develop different sensitivities, conductivity, contractility, rigidity and energy storage. | Can division of labour emerge and recur in descendants? |
 | 5 · Light and occlusion | Add light propagation, shadows, opacity and mutable receptor sensitivity and placement. | Can a lineage progress from detecting brightness to distinguishing direction or spatial patterns? |
@@ -81,7 +81,7 @@ In this baseline cells can overlap, so a dense cluster of one colour may simply 
 - **2A · Contact physics.** Cells have a fixed radius, velocity, thrust and drag. Collisions push them apart. This is the experimental control.
 - **2B · Heritable adhesion.** A cell and its newborn may form a spring-like bond. Stretch can break it. A cell can have multiple links. Each cell has a permanent ID, and the replay distinguishes connected groups from neighbouring cells. Bonds carry no direct reward or energy cost.
 - **2C · Passive energy sharing.** [Compare bonded populations with and without energy exchange](experiments/SHARING.md). The original experiment uses a fixed 10% rate.
-- **2C follow-up · Heritable permeability.** [Compare mutable and fixed membranes](experiments/PERMEABILITY.md). Each child inherits its parent's permeability with a small, independent mutation. The lower of two linked cells' values limits energy exchange. A second starting value and a neutral trait help separate selection from other causes of change.
+- **2D · Heritable permeability.** [Compare mutable and fixed membranes](experiments/PERMEABILITY.md). Each child inherits its parent's permeability with a small, independent mutation. The lower of two linked cells' values limits energy exchange. The [20,000-tick comparison](experiments/PERMEABILITY-20000.md) follows two starting rates and neutral markers across 128 seeds.
 - **Deferred.** New food types, signalling and group-level reproduction are outside these comparisons. Keep each treatment available as a control for future experiments.
 
 ### Evidence for the milestone

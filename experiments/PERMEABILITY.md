@@ -1,5 +1,7 @@
 # Does a heritable sharing rate outperform a fixed 10%?
 
+**Longer follow-up.** The [20,000-tick study](PERMEABILITY-20000.md) extends all 128 seeds and checks both starting rates against neutral mutations. The results below describe the original runs.
+
 **We found no common sharing rate and no clear reproductive advantage after 1,000 ticks.** When founders started at 10%, living cells averaged 9.97% permeability. Starting at 30% yielded 30.28%. The ranges across surviving worlds did not overlap.
 
 [Raw results](permeability.csv) · [Run a replay](../README.md#let-the-sharing-rate-evolve) · [Phase 2C control](SHARING.md)

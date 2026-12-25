@@ -8,7 +8,7 @@ import unittest
 
 import numpy as np
 
-from genesis.permeability import report, run_seed
+from genesis.permeability import compare_gaps, report, run_seed, survival, trajectory
 from genesis.physics import Bond
 from genesis.world import Rules, World, inherit_permeability
 
@@ -95,6 +95,67 @@ class PermeabilityTests(unittest.TestCase):
 
 
 class ComparisonTests(unittest.TestCase):
+    def test_survival_separates_size_from_extinction(self):
+        dead = dict(population=0, descendants=0)
+        a = dict(population=10, descendants=8)
+        b = dict(population=14, descendants=11)
+        result = survival([(dead, dead), (a, dead), (dead, b), (dead, a), (a, b)])
+        self.assertEqual(result["both"], 1)
+        self.assertEqual(result["neither"], 1)
+        self.assertEqual(result["fixed_only"], 1)
+        self.assertEqual(result["mutable_only"], 2)
+        self.assertEqual(result["descendants_when_both_survive"]["mean"], 3)
+
+    def test_neutral_markers_follow_parents_through_storage_growth(self):
+        seed = 2
+        rules = Rules(sharing_rate=0.1)
+        world = World(seed, rules)
+        # Independent reference using the original append-only marker history.
+        history = [np.full((rules.founders, 128), x) for x in (0.10, 0.30)]
+        streams = [np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(2,)))
+                   for _ in history]
+        for _ in range(500):
+            before = world.births
+            world.step()
+            count = world.births - before
+            if count:
+                for i, rng in enumerate(streams):
+                    parent = history[i][world.parent[-count:]]
+                    children = inherit_permeability(parent, rng, rules.permeability_sd)
+                    history[i] = np.concatenate((history[i], children))
+        self.assertGreater(world.births, rules.founders)
+        result, = trajectory(seed, [500], 0.10, False)
+        self.assertEqual(result["neutral_mean"], history[0][world.ids].mean())
+        self.assertEqual(result["neutral_high_mean"], history[1][world.ids].mean())
+        self.assertEqual(result["descendants"], np.count_nonzero(world.parent >= 0))
+
+    def test_gap_uses_identical_surviving_triples(self):
+        fixed = [dict(neutral_mean=a, neutral_high_mean=b)
+                 for a, b in [(0.1, 0.3), (None, None), (0.2, 0.4), (0.2, 0.3)]]
+        low = [dict(mean_permeability=v) for v in (0.15, 0.10, None, 0.2)]
+        high = [dict(mean_permeability=v) for v in (0.30, 0.39, 0.35, None)]
+        gap = compare_gaps(fixed, low, high)
+        self.assertEqual(gap["observed"]["n"], 1)
+        self.assertAlmostEqual(gap["observed"]["mean"], 0.15)
+        self.assertAlmostEqual(gap["neutral"]["mean"], 0.20)
+        self.assertAlmostEqual(gap["difference"]["mean"], -0.05)
+        empty = compare_gaps(fixed[1:], low[1:], high[1:])
+        self.assertEqual(empty["difference"], {"n": 0})
+
+    def test_legacy_csv_without_second_marker(self):
+        data = run_seed((2, [5]))
+        for row in data:
+            del row["neutral_high_mean"]
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "legacy.csv"
+            with path.open("w", newline="") as f:
+                writer = csv.DictWriter(f, fieldnames=data[0])
+                writer.writeheader()
+                writer.writerows(data)
+            result = report(path)[5]
+            self.assertNotIn("start_gap", result)
+            self.assertEqual(result["neutral"]["n"], 1)
+
     def test_report_pairs_by_seed_and_detects_missing_arms(self):
         data = run_seed((2, [30, 50]))
         self.assertEqual(len(data), 6)
@@ -110,6 +171,9 @@ class ComparisonTests(unittest.TestCase):
                 summary = report(path)
                 self.assertEqual(summary[50]["mutable_minus_fixed"]["descendants"]["mean"],
                                  data[3]["descendants"] - data[1]["descendants"])
+                self.assertEqual(summary[50]["start_gap"]["observed"]["n"], 1)
+                self.assertEqual(summary[50]["high_minus_fixed_descendants"]["mean"],
+                                 data[5]["descendants"] - data[1]["descendants"])
                 writer.writerow(data[0])
             with self.assertRaisesRegex(ValueError, "Duplicate"):
                 report(path)

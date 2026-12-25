@@ -34,6 +34,8 @@ python -m genesis --seed 42 --ticks 1000 --evolve-permeability --compare --repla
 
 Open `runs/permeability.html` to compare a fixed 10% population on the left with a population whose children inherit a mutated permeability on the right. The line follows the mean trait among living cells. The bond rate averages the lower permeability in each linked pair. The realised rate accounts for the energy differences and the number of neighbours over the run. See [the experiment](experiments/PERMEABILITY.md) for how to interpret all three.
 
+The [20,000-tick follow-up](experiments/PERMEABILITY-20000.md) compares all 128 seeds at 12 checkpoints. It tests whether two different starting rates converge and whether mutable populations leave more living descendants than the fixed 10% control.
+
 ## Options
 
 | Option | Behaviour |
@@ -70,6 +72,8 @@ python -m genesis.permeability --seeds 128 --ticks 500 1000 --workers 4 --csv ru
 ```
 
 Run `python -m genesis.permeability --summarize experiments/permeability.csv` to analyse the saved permeability experiment without simulating again.
+
+For the longer comparison, use `python -m genesis.permeability --summarize experiments/permeability-20000.csv`. The [reproduction instructions](experiments/PERMEABILITY-20000.md#reproduce-the-experiment) also cover rerunning all 384 worlds.
 
 The experiment prints paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches initial conditions. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.
 

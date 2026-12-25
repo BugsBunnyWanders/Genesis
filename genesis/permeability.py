@@ -8,18 +8,20 @@ from pathlib import Path
 import numpy as np
 
 from .experiment import descendants
-from .world import Rules, World, inherit_permeability
+from .world import Rules, World
 
 
 def trajectory(seed, checkpoints, start, evolving):
     """One continuous simulation. Retain extinct worlds at every later checkpoint."""
     rules = Rules(sharing_rate=start, evolve_permeability=evolving)
     world = World(seed, rules)
-    # On the fixed tree, track 128 independent, nonfunctional copies of the
-    # same trait. Clipping near zero can raise a mean even without selection.
+    # Follow both starting values with the same 128 independent mutation
+    # histories on the fixed tree. Neither marker affects the simulation.
     if not evolving:
         marker_rng = np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(2,)))
-        markers = np.full((rules.founders, 128), start, dtype=float)
+        markers = np.empty((rules.founders, 2, 128))
+        markers[:, 0] = start
+        markers[:, 1] = 0.30
     rows = []
     for checkpoint in checkpoints:
         while world.tick < checkpoint and world.energy.size:
@@ -27,17 +29,26 @@ def trajectory(seed, checkpoints, start, evolving):
             world.step()
             if not evolving and world.births > births:
                 # IDs never repeat, and newborns are the last rows after renewal.
-                parents = world.parent[-(world.births - births):]
-                child = inherit_permeability(markers[parents], marker_rng, rules.permeability_sd)
-                markers = np.concatenate((markers, child))
+                count = world.births - births
+                parents = world.parent[-count:]
+                end = rules.founders + world.births
+                # Double capacity when needed to avoid copying the history at every birth.
+                if end > len(markers):
+                    grown = np.empty((2 * len(markers), 2, 128))
+                    grown[:len(markers)] = markers
+                    markers = grown
+                mutation = marker_rng.normal(0, rules.permeability_sd, (count, 1, 128))
+                markers[end - count:end] = np.clip(markers[parents] + mutation, 0.0, 0.5)
         high, low = descendants(world)
-        neutral = None
+        neutral = neutral_high = None
         if not evolving and world.energy.size:
-            neutral = float(markers[world.ids].mean())
+            neutral = float(markers[world.ids, 0].mean())
+            neutral_high = float(markers[world.ids, 1].mean())
         rows.append(dict(seed=seed, checkpoint=checkpoint, evolving=int(evolving), start=start,
                          **world.stats(), **world.membrane_stats(), neutral_mean=neutral,
                          descendants=int(np.count_nonzero(world.parent >= 0)),
-                         high_descendants=high, low_descendants=low, family_gap=high - low))
+                         high_descendants=high, low_descendants=low, family_gap=high - low,
+                         neutral_high_mean=neutral_high))
     return rows
 
 
@@ -70,6 +81,33 @@ def contrast(pairs, key, reference=None):
                 lower=sum(v < 0 for v in values), tied=sum(v == 0 for v in values))
 
 
+def compare_gaps(fixed, mutable, high):
+    """Measure whether the two starts approach each other faster than neutral markers.
+
+    Restrict both gaps to the same seeds with three surviving populations.
+    A negative difference means the observed gap is smaller than the neutral gap.
+    """
+    observed, neutral = [], []
+    for control, low, upper in zip(fixed, mutable, high):
+        a, b = low["mean_permeability"], upper["mean_permeability"]
+        c, d = control["neutral_mean"], control["neutral_high_mean"]
+        if None not in (a, b, c, d):
+            observed.append(b - a)
+            neutral.append(d - c)
+    return dict(observed=distribution(observed), neutral=distribution(neutral),
+                difference=distribution(a - b for a, b in zip(observed, neutral)))
+
+
+def survival(pairs):
+    """Separate extinction from population size, keeping all seeds in the main test."""
+    both = [(a, b) for a, b in pairs if a["population"] and b["population"]]
+    return dict(both=len(both),
+                fixed_only=sum(a["population"] > 0 and b["population"] == 0 for a, b in pairs),
+                mutable_only=sum(b["population"] > 0 and a["population"] == 0 for a, b in pairs),
+                neither=sum(a["population"] == b["population"] == 0 for a, b in pairs),
+                descendants_when_both_survive=contrast(both, "descendants"))
+
+
 def report(path):
     """Read the recorded rows so summaries can be reproduced without rerunning."""
     by_tick = {}
@@ -97,6 +135,7 @@ def report(path):
                                         "high_descendants", "low_descendants", "max_depth")}
             result[name]["extinctions"] = sum(w["population"] == 0 for w in worlds)
         pairs = list(zip(fixed, mutable))
+        result["survival"] = survival(pairs)
         result["mutable_minus_fixed"] = {
             key: contrast(pairs, key) for key in
             ("descendants", "births", "lineages", "population", "family_gap",
@@ -104,6 +143,13 @@ def report(path):
         result["neutral"] = distribution(w["neutral_mean"] for w in fixed)
         result["mutable_minus_neutral"] = contrast(pairs, "mean_permeability", "neutral_mean")
         result["high_minus_low_start"] = contrast(zip(mutable, high), "mean_permeability")
+        result["high_minus_fixed_descendants"] = contrast(zip(fixed, high), "descendants")
+        # The first two archived experiments only tracked the low neutral marker.
+        if "neutral_high_mean" in fixed[0]:
+            result["neutral_high"] = distribution(w["neutral_high_mean"] for w in fixed)
+            result["high_minus_neutral"] = contrast(zip(fixed, high), "mean_permeability",
+                                                    "neutral_high_mean")
+            result["start_gap"] = compare_gaps(fixed, mutable, high)
         results[tick] = result
     return results
 
