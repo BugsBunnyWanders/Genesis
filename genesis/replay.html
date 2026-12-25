@@ -30,6 +30,10 @@ input{min-width:105px;flex:1;accent-color:#9de2bb;cursor:pointer;height:28px}
 #tick{font:14px ui-monospace,monospace;min-width:128px}
 footer{border-top:1px solid #314348;padding-top:12px;gap:6px 20px}
 b{color:#97edae}.link{color:#68defc}
+#flow{margin-top:12px;padding:10px 14px;border-radius:8px;background:#172a30;color:#d3e3e5}
+#flow strong{color:#ffd087}
+#flow span{display:block;font-size:13px;margin-top:2px}
+#rescue{color:#a9f6c5}
 @media(max-width:760px){#panels{gap:18px}input{order:3;flex-basis:100%}#tick{min-width:0}dt{font-size:11px}dd{font-size:18px}.controls{gap:8px}button,select{padding:8px}}
 </style>
 <main>
@@ -40,11 +44,16 @@ b{color:#97edae}.link{color:#68defc}
 <div class="controls">
   <button id="play">Play</button>
   <button id="jump">Next bond</button>
+  <button id="rescue" hidden>Next rescue</button>
   <input id="seek" type="range" step="1" min="0" value="0" aria-label="Replay tick">
   <select id="speed" aria-label="Playback speed">
     <option value="6">0.5×</option><option value="12" selected>1×</option><option value="36">3×</option>
   </select>
   <span id="tick"></span>
+</div>
+<div id="flow" hidden aria-live="off">
+  <strong id="transfer"></strong>
+  <span id="events"></span>
 </div>
 <div id="panels"></div>
 <template id="panel">
@@ -67,8 +76,15 @@ const get = id => document.getElementById(id);
 const panels = [], slider = get("seek"), play = get("play"), speed = get("speed");
 const end = Math.max(run.frames.length, run.control?.length || 0) - 1;
 const size = run.size, scale = 1152 / size;
+const sharing = run.sharing_rate > 0;
 const metrics = {population:"Living cells", births:"Births", deaths:"Deaths", lineages:"Families",
                  max_depth:"Max depth", active_bonds:"Bonds", largest_group:"Largest group", oldest_bond:"Oldest bond"};
+if (sharing) {
+  delete metrics.max_depth;
+  delete metrics.largest_group;
+  delete metrics.oldest_bond;
+  Object.assign(metrics, {transferred:"Energy moved", rescues:"Rescues", deferred_divisions:"Division delays"});
+}
 function addPanel(frames, title) {
   const section = get("panel").content.firstElementChild.cloneNode(true);
   section.querySelector("h2").textContent = title;
@@ -85,14 +101,23 @@ function addPanel(frames, title) {
   get("panels").append(section);
   panels.push({frames,stats,ctx:canvas.getContext("2d"),info:section.querySelector("span")});
 }
-if (run.control) addPanel(run.control,"2A · Collisions only");
+if (run.control) addPanel(run.control,sharing ? "2B · Adhesion alone" : "2A · Collisions only");
 else get("panels").className = "single";
-addPanel(run.frames, run.adhesion ? "2B · Collisions and adhesion" :
+addPanel(run.frames, sharing ? "2C · Adhesion and sharing" : run.adhesion ? "2B · Collisions and adhesion" :
          run.radius ? "2A · Collisions only" : "1 · Point cells");
-get("title").textContent = run.control ? "Does staying together help?" : "Cell motion";
+get("title").textContent = sharing ? "Does sharing energy help?" : run.control ? "Does staying together help?" : "Cell motion";
 get("info").textContent = "Seed " + run.seed + " · Lifetime learning " + (run.learning ? "on" : "off");
 get("legend").hidden = get("jump").hidden = !run.adhesion;
-get("note").textContent = run.adhesion ? "Bonds form at division. No energy transfer." : "";
+get("note").textContent = sharing ? "Energy moved, rescues and division delays are cumulative. A rescue covers one tick." :
+                          run.adhesion ? "Bonds form at division. No energy transfer." : "";
+const jumps = run.frames.filter(f => sharing ? f.flows.length : f.links.some(link => link[2] === f.tick));
+const rescues = run.frames.filter(f => f.rescued_ids.length);
+if (sharing) {
+  get("flow").hidden = false;
+  get("jump").textContent = "Next transfer";
+  get("rescue").hidden = !rescues.length;
+  get("info").textContent += " · Rate " + (100 * run.sharing_rate).toFixed(1) + "%";
+}
 slider.max = end;
 let index = 0, timer = null;
 const shortest = d => d - size * Math.round(d / size);
@@ -100,7 +125,8 @@ function draw(panel, i) {
   const {frames,stats,ctx,info} = panel;
   const f = frames[Math.min(i,frames.length - 1)];
   for (const [key,el] of Object.entries(stats)) {
-    el.textContent = key === "oldest_bond" ? (f.active_bonds ? f[key] + " ticks" : "—") : f[key];
+    el.textContent = key === "transferred" ? f[key].toFixed(1) :
+                     key === "oldest_bond" ? (f.active_bonds ? f[key] + " ticks" : "—") : f[key];
   }
   info.textContent = f.population ? f.bonded_cells + " attached · " + f.groups + " groups" : "Extinct at " + f.tick;
   ctx.clearRect(0,0,1152,1152);
@@ -143,13 +169,37 @@ function draw(panel, i) {
     ctx.beginPath(); ctx.arc(r*.49,0,r*.25,0,2*Math.PI); ctx.fill();
     ctx.restore();
   }
+  if (sharing && frames === run.frames) {
+    // Prefer an actual rescue. Otherwise highlight the largest transfer.
+    const flows = f.tick === i ? f.flows : [];
+    const rescued = flows.filter(edge => f.rescued_ids.includes(edge[1]));
+    const focus = (rescued.length ? rescued : flows).reduce(
+      (best,edge) => !best || edge[2] > best[2] ? edge : best, null);
+    get("transfer").textContent = focus ?
+      (rescued.length ? "Rescue" : "Largest transfer") + " · Cell " + focus[0] + " → Cell " + focus[1] +
+      " · " + (focus[2] < .001 ? "<0.001" : focus[2].toFixed(3)) + " energy" : "No transfer this tick";
+    get("events").textContent = flows.length ?
+      flows.length + (flows.length === 1 ? " transfer" : " transfers") +
+      " this tick. Gold marks the donor and green marks the recipient." :
+      "Energy can move only between bonded cells with unequal reserves.";
+    if (focus) {
+      for (const [id,colour] of [[focus[0],"#ffd087"],[focus[1],"#81ffb1"]]) {
+        const cell = byId.get(id);
+        if (!cell) continue;
+        ctx.strokeStyle = colour;
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cell[0]*scale,cell[1]*scale,16,0,2*Math.PI); ctx.stroke();
+      }
+    }
+  }
 }
 function render(i) {
   index = i;
   slider.value = i;
   get("tick").textContent = "Tick " + i + " / " + end;
   for (const panel of panels) draw(panel,i);
-  get("jump").disabled = !run.frames.some(f => f.tick > i && f.links.some(link => link[2] === f.tick));
+  get("jump").disabled = !jumps.length || jumps[jumps.length-1].tick <= i;
+  get("rescue").disabled = !rescues.length || rescues[rescues.length-1].tick <= i;
 }
 function stop() { clearInterval(timer); timer=null; play.textContent=index===end?"Replay":"Play"; }
 function start() {
@@ -160,11 +210,13 @@ function start() {
 play.onclick = () => timer===null ? start() : stop();
 slider.oninput = () => {render(Number(slider.value)); stop()};
 speed.onchange = () => {if(timer!==null){stop(); start()}};
-get("jump").onclick = () => {
-  const frame = run.frames.find(f => f.tick > index && f.links.some(link => link[2] === f.tick));
+function jumpTo(frames) {
+  const frame = frames.find(f => f.tick > index);
   if(frame) render(frame.tick);
   stop();
-};
+}
+get("jump").onclick = () => jumpTo(jumps);
+get("rescue").onclick = () => jumpTo(rescues);
 play.disabled = end===0;
 render(0);
 </script>

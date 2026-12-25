@@ -23,7 +23,7 @@ We will introduce capabilities in stages. Each stage asks whether evolution and 
 | Stage | Capability | Question |
 | --- | --- | --- |
 | 1 · Single-cell survival | **Implemented.** Renewable food, chemical sensing, movement, energy use, learning, division, mutation and death. | Can cells forage using local information? How much does lifetime learning help? |
-| 2 · Division and adhesion | **Phases 2A and 2B implemented.** Cells collide and can inherit the ability to form breakable bonds at division. | Can connected families persist and reproduce more successfully than cells that separate? |
+| 2 · Division, adhesion and energy sharing | **Phases 2A–2C implemented.** Cells collide, inherit adhesion and can exchange stored energy along breakable bonds. | Do connected families leave more descendants? How does sharing change their success? |
 | 3 · Intercellular signalling | Let neighbouring cells send and receive local signals without assigning meanings to them. | Does one cell's signal change another's behaviour in a way that helps the group? |
 | 4 · Specialisation | Let cells develop different sensitivities, conductivity, contractility, rigidity and energy storage. | Can division of labour emerge and recur in descendants? |
 | 5 · Light and occlusion | Add light propagation, shadows, opacity and mutable receptor sensitivity and placement. | Can a lineage progress from detecting brightness to distinguishing direction or spatial patterns? |
@@ -80,7 +80,8 @@ In this baseline cells can overlap, so a dense cluster of one colour may simply 
 
 - **2A · Contact physics.** Cells have a fixed radius, velocity, thrust and drag. Collisions push them apart. This is the experimental control.
 - **2B · Heritable adhesion.** A cell and its newborn may form a spring-like bond. Stretch can break it. A cell can have multiple links. Each cell has a permanent ID, and the replay distinguishes connected groups from neighbouring cells. Bonds carry no direct reward or energy cost.
-- **Deferred.** Energy transfer, new food types, signalling and group-level reproduction are outside this comparison. Keep the two existing treatments available as controls for future experiments.
+- **2C · Passive energy sharing.** [Compare bonded populations with and without energy exchange](experiments/SHARING.md). A fixed transfer rate makes sharing a property of the world. Adhesion remains heritable. The sharing rate itself does not mutate.
+- **Deferred.** New food types, signalling and group-level reproduction are outside these comparisons. Keep each treatment available as a control for future experiments.
 
 ### Evidence for the milestone
 
