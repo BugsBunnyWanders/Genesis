@@ -35,12 +35,15 @@ class Rules:
     sharing_rate: float = 0.0
     evolve_permeability: bool = False
     permeability_sd: float = 0.025
+    cycling_food: bool = False
 
     def __post_init__(self):
         if self.size < 4 or self.founders < 1 or self.divide_at <= 0:
             raise ValueError("Use size >= 4, at least one founder and positive division energy")
         if not 1 <= self.food_sites <= self.size ** 2:
             raise ValueError("Food sites must fit in the grid")
+        if self.cycling_food and self.food_sites < FoodCycle.GROUPS:
+            raise ValueError("Cycling food requires at least four patches")
         if min(self.supply, self.speed, self.cost, self.mutation, self.learning_rate) < 0:
             raise ValueError("Rates and costs must be nonnegative")
         if self.diffusion < 0 or self.decay < 0 or 4 * self.diffusion + self.decay > 1:
@@ -61,6 +64,47 @@ def diffuse(field, diffusion, decay):
     """Five-point stencil with periodic boundaries."""
     adjacent = sum(np.roll(field, d, axis=a) for a in (0, 1) for d in (-1, 1))
     return (1 - 4 * diffusion - decay) * field + diffusion * adjacent
+
+
+class FoodCycle:
+    """Stagger local outages while holding total scheduled input constant."""
+    WARMUP = 200
+    SLOT = 100
+    DRY = 60
+    GROUPS = 4
+
+    def __init__(self, sites, sources):
+        # Sites are already sampled in random order. Reuse that order so
+        # scheduling never advances the simulation's random number streams.
+        self.groups = np.array_split(sites, self.GROUPS)
+        self.normal = sources
+        self.retained = []
+        self.refills = []
+        for group in self.groups:
+            active = np.zeros_like(sources)
+            active.flat[sites] = 1
+            active.flat[group] = 0
+            active = diffuse(active, 0.18, 0)
+            # A tile can belong to several patches. Keep the active share
+            # of its existing stock when the other patches dry up.
+            self.retained.append(np.divide(active, sources, out=np.ones_like(sources),
+                                           where=sources > 0))
+            self.refills.append(active * (len(sites) / (len(sites) - len(group))))
+
+    @classmethod
+    def dry_group(cls, tick):
+        if tick <= cls.WARMUP:
+            return None
+        slot, phase = divmod(tick - cls.WARMUP - 1, cls.SLOT)
+        return slot % cls.GROUPS if phase < cls.DRY else None
+
+    def refill(self, tick, food):
+        group = self.dry_group(tick)
+        if group is None:
+            return self.normal
+        if (tick - self.WARMUP - 1) % self.SLOT == 0:
+            food *= self.retained[group]
+        return self.refills[group]
 
 
 def feed(food, positions):
@@ -112,6 +156,7 @@ class World:
         sites = self.rng.choice(size * size, rules.food_sites, replace=False)
         self.sources.flat[sites] = 1
         self.sources = diffuse(self.sources, 0.18, 0)
+        self.food_cycle = FoodCycle(sites, self.sources) if rules.cycling_food else None
         self.food[:] = self.sources * 8
         self.signal = np.zeros_like(self.food)
         self.pos = self.rng.uniform(0, size, (n, 2))
@@ -163,7 +208,8 @@ class World:
         self.tick += 1
         self.flows = []
         self.rescued_ids = []
-        self.food = np.minimum(self.food + r.supply * self.sources, 5.0)
+        sources = self.food_cycle.refill(self.tick, self.food) if self.food_cycle else self.sources
+        self.food = np.minimum(self.food + r.supply * sources, 5.0)
         self.signal = diffuse(self.signal, r.diffusion, r.decay) + self.food * 0.08
         if not len(self.energy):
             return

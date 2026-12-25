@@ -3,6 +3,7 @@
 When a cell divides, does its family do better if the two cells stay together? Genesis is a 2D artificial-life simulation built with Python and NumPy. Each cell steers using two chemical readings, an energy level and a small recurrent controller.
 
 [Project plan](PLAN.md) · [Adhesion](experiments/README.md) · [Fixed sharing](experiments/SHARING.md) · [Evolving permeability](experiments/PERMEABILITY.md)
+· [Cycling food](experiments/CYCLING-FOOD.md)
 
 ## Run the first experiment
 
@@ -36,6 +37,16 @@ Open `runs/permeability.html` to compare a fixed 10% population on the left with
 
 The [20,000-tick follow-up](experiments/PERMEABILITY-20000.md) compares all 128 seeds at 12 checkpoints. It tests whether two different starting rates converge and whether mutable populations leave more living descendants than the fixed 10% control.
 
+## Rotate food shortages
+
+```sh
+python -m genesis --seed 42 --ticks 1000 --cycling-food --evolve-permeability --compare --replay runs/food.html
+```
+
+Open `runs/food.html` and choose **Next shortage**. At tick 201 four of the sixteen patches lose their food. Orange rings mark the dry centres. **Next recovery** takes you to tick 261 when the depleted patches begin refilling. After 40 ticks another group dries out. Each group takes one turn every 400 ticks.
+
+The schedule and total planned refill match across the two panels. The left uses fixed 10% sharing. On the right, permeability starts at 10% and can mutate. The [128-seed food experiment](experiments/CYCLING-FOOD.md) measures how the two populations fare through shortages and recovery.
+
 ## Options
 
 | Option | Behaviour |
@@ -44,6 +55,7 @@ The [20,000-tick follow-up](experiments/PERMEABILITY-20000.md) compares all 128 
 | `--no-adhesion` | Phase 2A with identical contact physics and the bond mechanism disabled |
 | `--sharing [RATE]` | Enable Phase 2C. A single bond transfers 10% of the difference in available reserves per tick by default. Use a rate above 0 and at most 0.5. |
 | `--evolve-permeability [START]` | Allow permeability to mutate. All founders start at 0.10 unless specified. The allowed range is 0 to 0.5. |
+| `--cycling-food` | Rotate local shortages after 200 ticks. The default remains steady food. |
 | `--compare` | Use the same seed for both worlds. The control is collisions alone by default, adhesion alone for `--sharing`, and fixed 10% for `--evolve-permeability`. |
 | `--point-cells` | Original Phase 1 movement, with no collisions or bonds |
 | `--no-learning` | Disable lifetime weight updates while retaining memory, inheritance and mutation |
@@ -74,6 +86,13 @@ python -m genesis.permeability --seeds 128 --ticks 500 1000 --workers 4 --csv ru
 Run `python -m genesis.permeability --summarize experiments/permeability.csv` to analyse the saved permeability experiment without simulating again.
 
 For the longer comparison, use `python -m genesis.permeability --summarize experiments/permeability-20000.csv`. The [reproduction instructions](experiments/PERMEABILITY-20000.md#reproduce-the-experiment) also cover rerunning all 384 worlds.
+
+For cycling food, the first command analyses saved results and the second runs 256 new worlds through tick 20,000 or extinction. Both use the earlier steady-food results to compare how much mutation helps or hurts in each environment.
+
+```sh
+python -m genesis.permeability --summarize experiments/cycling-food.csv --steady experiments/permeability-20000.csv
+python -m genesis.permeability --cycling-food --seeds 128 --workers 4 --steady experiments/permeability-20000.csv
+```
 
 The experiment prints paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches initial conditions. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.
 

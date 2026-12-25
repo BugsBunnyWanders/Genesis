@@ -4,6 +4,8 @@
 
 [All 4,608 observations](permeability-20000.csv) · [Original experiment](PERMEABILITY.md) · [Analysis code](../genesis/permeability.py)
 
+The [cycling-food follow-up](CYCLING-FOOD.md) uses the same 128 seeds to test whether recurring local shortages change this outcome.
+
 ![Mean permeability follows the neutral markers. The change in living descendants favours fixed 10% sharing over the later checkpoints.](permeability-20000.svg)
 
 ## Did the rates converge?
