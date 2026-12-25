@@ -39,6 +39,8 @@ class Rules:
     cycling_food: bool = False
     rich_patches: bool = False
     bond_tolerance: float = 1.0
+    conditional_sharing: bool = False
+    sharing_limit_sd: float = 0.05
 
     @property
     def patch_count(self):
@@ -67,6 +69,10 @@ class Rules:
             raise ValueError("Energy sharing requires adhesion")
         if not np.isfinite(self.permeability_sd) or self.permeability_sd < 0:
             raise ValueError("Permeability mutation must be finite and nonnegative")
+        if self.conditional_sharing and not (self.sharing_rate or self.evolve_permeability):
+            raise ValueError("Conditional sharing requires an active sharing rule")
+        if not np.isfinite(self.sharing_limit_sd) or self.sharing_limit_sd < 0:
+            raise ValueError("Sharing limit mutation must be finite and nonnegative")
 
 
 def diffuse(field, diffusion, decay):
@@ -142,7 +148,7 @@ def heading(angle):
     return np.column_stack((np.cos(angle), np.sin(angle)))
 
 
-def exchange(energy, endpoints, rate):
+def exchange(energy, endpoints, rate, regulate=None):
     """Apply all transfers simultaneously. Return signed amounts in edge order.
 
     Rate can be a scalar or one coefficient per bond.
@@ -154,6 +160,8 @@ def exchange(energy, endpoints, rate):
     degree = np.bincount(endpoints.ravel(), minlength=len(energy))
     available = np.maximum(energy, 0.0)
     flow = rate * (available[i] - available[j]) / np.maximum(degree[i], degree[j])
+    if regulate is not None:
+        flow = regulate(available, endpoints, flow)
     delta = np.bincount(j, weights=flow, minlength=len(energy))
     delta -= np.bincount(i, weights=flow, minlength=len(energy))
     energy += delta
@@ -210,6 +218,14 @@ class World:
         # controller, attachment or movement draws in a matched control.
         self.membrane_rng = np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(1,)))
         self.permeability = np.full(n, rules.sharing_rate, dtype=float)
+        if rules.conditional_sharing:
+            # Separate stream so a mutation never consumes a movement, adhesion
+            # or permeability draw. Founders permit the full passive transfer.
+            self.limit_rng = np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(4,)))
+            self.sharing_limits = np.tile([0.0, 1.0], (n, 1))
+            self.offers = self.blocked = self.reduced = 0
+            self.offered_energy = 0.0
+        self.last_limit = None
         self.exchange_gap = 0.0
         self.bonds = []
         self.formed = self.ruptures = self.lost_to_death = 0
@@ -232,6 +248,7 @@ class World:
     def step(self, observe_feeding=None):
         r = self.rules
         self.tick += 1
+        self.last_limit = None
         self.flows = []
         self.rescued_ids = []
         sources = self.food_cycle.refill(self.tick, self.food) if self.food_cycle else self.sources
@@ -265,6 +282,43 @@ class World:
             self._share()
         self._renew()
 
+    def _regulate(self, available, edges, proposed):
+        """Use the actual donor's two inherited limits, before any energy moves."""
+        i, j = edges.T
+        forward = proposed > 0
+        donor, recipient = np.where(forward, i, j), np.where(forward, j, i)
+        # A ceiling of one means unrestricted, even for a neighbour already
+        # ready to divide. A ceiling of zero closes all outgoing transfers.
+        ceiling = self.sharing_limits[donor, 1]
+        allowed = (ceiling == 1) | (available[recipient] < ceiling * self.rules.divide_at)
+        flow = np.where(allowed, proposed, 0.0)
+
+        # Divide the donor's surplus proportionally among accepted requests.
+        # Incoming transfers cannot fund another donation on this tick.
+        total = np.bincount(donor, weights=np.abs(flow), minlength=len(available))
+        reserve = self.sharing_limits[:, 0] * self.rules.divide_at
+        surplus = np.maximum(available - reserve, 0.0)
+        scale = np.ones_like(available)
+        np.divide(surplus, total, out=scale, where=total > surplus)
+        flow *= scale[donor]
+
+        self.offers += int(np.count_nonzero(proposed))
+        self.offered_energy += float(np.abs(proposed).sum())
+        changed = flow != proposed
+        self.blocked += int(np.count_nonzero(changed & (flow == 0)))
+        self.reduced += int(np.count_nonzero(changed & (flow != 0)))
+        if changed.any():
+            # Preserve the largest reduction with pre-transfer values. Cells
+            # can die or split before a replay frame is assembled.
+            k = np.argmax(np.abs(proposed - flow))
+            a, b = donor[k], recipient[k]
+            self.last_limit = dict(donor=int(self.ids[a]), recipient=int(self.ids[b]),
+                                   own=float(available[a]), other=float(available[b]),
+                                   reserve=float(reserve[a]), ceiling=float(ceiling[k] * self.rules.divide_at),
+                                   reason="reserve" if allowed[k] else "recipient",
+                                   proposed=float(abs(proposed[k])), sent=float(abs(flow[k])))
+        return flow
+
     def _share(self):
         depleted = self.energy <= 0
         ready = self.energy >= self.rules.divide_at
@@ -274,7 +328,8 @@ class World:
         self.exchange_gap += float(np.abs(available[i] - available[j]).sum())
         # Both membranes must allow passage. Equal values exactly recover 2C.
         rates = np.minimum(self.permeability[i], self.permeability[j])
-        flow = exchange(self.energy, edges, rates)
+        flow = exchange(self.energy, edges, rates,
+                        self._regulate if self.rules.conditional_sharing else None)
         self.transferred += float(np.abs(flow).sum())
         self.rescued_ids = self.ids[depleted & (self.energy > 0)].tolist()
         self.rescues += len(self.rescued_ids)
@@ -316,6 +371,8 @@ class World:
         for attr in ("pos", "angle", "genome", "energy", "lineage", "depth",
                      "ids", "parent", "strength", "velocity", "permeability"):
             setattr(self, attr, getattr(self, attr)[index])
+        if r.conditional_sharing:
+            self.sharing_limits = self.sharing_limits[index]
         for attr in ("memory", "learned", "trace"):
             previous = getattr(self, attr)
             fresh = np.zeros((count, *previous.shape[1:]))
@@ -342,6 +399,9 @@ class World:
         if r.evolve_permeability:
             self.permeability[child] = inherit_permeability(
                 self.permeability[child], self.membrane_rng, r.permeability_sd)
+        if r.conditional_sharing:
+            changes = self.limit_rng.normal(0, r.sharing_limit_sd, (count, 2))
+            self.sharing_limits[child] = np.clip(self.sharing_limits[child] + changes, 0, 1)
         strength = np.minimum(inherited, self.strength[child])
         attach = self.trait_rng.random(count) < strength
         if r.adhesion:
@@ -358,6 +418,15 @@ class World:
                 delta = physics.displacement(self.pos[j] - self.pos[i], r.size)
                 limits = spacing * np.array([1 + b.strength * r.bond_tolerance for b in self.bonds])
                 self._drop_bonds(np.hypot(*delta.T) > limits)
+
+    def sharing_stats(self):
+        if not self.rules.conditional_sharing:
+            return {}
+        reserve, ceiling = self.sharing_limits.T
+        return dict(offers=self.offers, blocked=self.blocked, reduced=self.reduced,
+                    offered_energy=self.offered_energy,
+                    mean_reserve=float(reserve.mean()) if reserve.size else None,
+                    mean_ceiling=float(ceiling.mean()) if ceiling.size else None)
 
     def membrane_stats(self):
         """Living-cell traits, current link coefficients and realised lifetime flow."""
