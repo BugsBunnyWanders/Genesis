@@ -1,0 +1,136 @@
+"""One tick is synchronous. Coordinates wrap at both edges of a square world."""
+from dataclasses import dataclass
+
+import numpy as np
+
+from . import brain
+
+
+@dataclass(frozen=True)
+class Rules:
+    size: int = 48
+    founders: int = 60
+    food_sites: int = 16
+    supply: float = 0.54
+    diffusion: float = 0.18
+    decay: float = 0.04
+    cost: float = 0.065
+    speed: float = 0.60
+    divide_at: float = 12.0
+    mutation: float = 0.07
+    learning_rate: float = 0.035
+
+    def __post_init__(self):
+        if self.size < 4 or self.founders < 1 or self.divide_at <= 0:
+            raise ValueError("Use size >= 4, at least one founder and positive division energy")
+        if not 1 <= self.food_sites <= self.size ** 2:
+            raise ValueError("Food sites must fit in the grid")
+        if min(self.supply, self.speed, self.cost, self.mutation, self.learning_rate) < 0:
+            raise ValueError("Rates and costs must be nonnegative")
+        if self.diffusion < 0 or self.decay < 0 or 4 * self.diffusion + self.decay > 1:
+            raise ValueError("Unstable diffusion or decay coefficient")
+
+
+def diffuse(field, diffusion, decay):
+    """Five-point stencil with periodic boundaries."""
+    adjacent = sum(np.roll(field, d, axis=a) for a in (0, 1) for d in (-1, 1))
+    return (1 - 4 * diffusion - decay) * field + diffusion * adjacent
+
+
+def feed(food, positions):
+    """Allocate at most one energy unit per cell, with equal shares on contention."""
+    x, y = positions.astype(int).T
+    sites = y * food.shape[1] + x
+    demand = np.bincount(sites, minlength=food.size).reshape(food.shape)
+    taken = np.minimum(food, demand)
+    food -= taken
+    return taken[y, x] / demand[y, x]
+
+
+def heading(angle):
+    return np.column_stack((np.cos(angle), np.sin(angle)))
+
+
+class World:
+    def __init__(self, seed=42, rules=Rules()):
+        self.rules = rules
+        self.rng = np.random.default_rng(seed)
+        self.tick = self.births = self.deaths = 0
+        n, size = rules.founders, rules.size
+        self.food = np.zeros((size, size))
+        # A fixed set of renewable patches. Signal can spread beyond edible sites.
+        self.sources = np.zeros_like(self.food)
+        sites = self.rng.choice(size * size, rules.food_sites, replace=False)
+        self.sources.flat[sites] = 1
+        self.sources = diffuse(self.sources, 0.18, 0)
+        self.food[:] = self.sources * 8
+        self.signal = np.zeros_like(self.food)
+        self.pos = self.rng.uniform(0, size, (n, 2))
+        self.angle = self.rng.uniform(0, 2 * np.pi, n)
+        self.energy = np.full(n, rules.divide_at * 0.65)
+        self.genome = self.rng.normal(0, 0.5, (n, brain.GENES))
+        self.lineage = np.arange(n)
+        self.depth = np.zeros(n, dtype=int)
+        self.memory = np.zeros((n, brain.HIDDEN))
+        self.learned = np.zeros((n, brain.ACTIONS, brain.HIDDEN + 1))
+        self.trace = np.zeros_like(self.learned)
+
+    def sense(self):
+        """Only two local samples and the cell's own energy reach the brain."""
+        def sample(offset):
+            tip = (self.pos + 1.5 * heading(self.angle + offset)) % self.rules.size
+            x, y = tip.astype(int).T
+            return self.signal[y, x]
+
+        return np.column_stack((sample(-0.65), sample(0.65),
+                                self.energy / self.rules.divide_at))
+
+    def step(self):
+        r = self.rules
+        self.tick += 1
+        self.food = np.minimum(self.food + r.supply * self.sources, 5.0)
+        self.signal = diffuse(self.signal, r.diffusion, r.decay) + self.food * 0.08
+        if not len(self.energy):
+            return
+
+        turns, self.memory, gradient = brain.decide(
+            self.genome, self.memory, self.learned, self.sense(), self.rng
+        )
+        self.angle = (self.angle + 0.62 * turns) % (2 * np.pi)
+        self.pos = (self.pos + r.speed * heading(self.angle)) % r.size
+        reward = feed(self.food, self.pos) - r.cost
+        self.energy += reward
+        # Local policy-gradient update. Recent actions receive some delayed credit.
+        self.trace = 0.8 * self.trace + gradient
+        self.learned += r.learning_rate * reward[:, None, None] * self.trace
+        self._renew()
+
+    def _renew(self):
+        """Remove depleted cells. Split a parent's energy exactly once per tick."""
+        r = self.rules
+        alive = np.flatnonzero(self.energy > 0)
+        parents = np.flatnonzero(self.energy >= r.divide_at)
+        count = len(parents)
+        if count == 0 and len(alive) == len(self.energy):
+            return
+        self.births += count
+        self.deaths += len(self.energy) - len(alive)
+        self.energy[parents] *= 0.5
+        index = np.concatenate((alive, parents))
+        for attr in ("pos", "angle", "genome", "energy", "lineage", "depth"):
+            setattr(self, attr, getattr(self, attr)[index])
+        for attr in ("memory", "learned", "trace"):
+            previous = getattr(self, attr)
+            fresh = np.zeros((count, *previous.shape[1:]))
+            setattr(self, attr, np.concatenate((previous[alive], fresh)))
+        if count:
+            child = slice(len(alive), None)
+            self.depth[child] += 1
+            self.genome[child] += self.rng.normal(0, r.mutation, (count, brain.GENES))
+            self.angle[child] = self.rng.uniform(0, 2 * np.pi, count)
+            self.pos[child] = (self.pos[child] + 0.5 * heading(self.angle[child])) % r.size
+
+    def stats(self):
+        return dict(tick=self.tick, population=len(self.energy), births=self.births,
+                    deaths=self.deaths, lineages=len(np.unique(self.lineage)),
+                    max_depth=int(self.depth.max(initial=0)))
