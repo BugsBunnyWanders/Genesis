@@ -6,7 +6,7 @@ Genesis starts with single cells that can sense a chemical gradient. The long-te
 
 **Our first milestone is a stable multicellular lineage.** When a cell divides, the two cells can go their separate ways. Under what conditions do cells that stay together leave more descendants?
 
-[Run the simulation](README.md#run-the-first-experiment) · [Roadmap](#roadmap) · [First experiment](#first-experiment) · [Adhesion experiment](#adhesion-experiment)
+[Run the simulation](README.md#run-the-first-experiment) · [Roadmap](#roadmap) · [First experiment](#first-experiment) · [Adhesion experiment](#adhesion-experiment) · [Genesis Prime](#genesis-prime)
 
 ## Design decisions
 
@@ -83,6 +83,7 @@ In this baseline cells can overlap, so a dense cluster of one colour may simply 
 - **2C · Passive energy sharing.** [Compare bonded populations with and without energy exchange](experiments/SHARING.md). The original experiment uses a fixed 10% rate.
 - **2D · Heritable permeability.** [Compare mutable and fixed membranes](experiments/PERMEABILITY.md). Each child inherits its parent's permeability with a small, independent mutation. The lower of two linked cells' values limits energy exchange. The [20,000-tick comparison](experiments/PERMEABILITY-20000.md) follows two starting rates and neutral markers across 128 seeds.
 - **Environmental variability.** [Rotate local food shortages](experiments/CYCLING-FOOD.md) and test whether mutable permeability helps compared with fixed 10% sharing. Both populations experience the same depletion and refill schedule. Steady-food runs remain available as a reference.
+- **Food distribution and colony size.** [Test separated food patches and longer-lasting bonds](experiments/COLONIES.md). Concentrate the same food budget in fewer patches and independently vary how far a bond can stretch. Measure whether larger connected groups form, whether some members feed while others go without, and whether sharing changes the number of living descendants.
 - **Deferred.** New food types, signalling and group-level reproduction are outside these comparisons. Keep each treatment available as a control for future experiments.
 
 ### Evidence for the milestone
@@ -90,6 +91,40 @@ In this baseline cells can overlap, so a dense cluster of one colour may simply 
 The first question is whether descendants of adhesive founders have a reproducible advantage. The [matched runs](experiments/README.md) count living descendants per original founder, including families that died out, and measure how long bonds persist. The simulation counts individual cell divisions as births.
 
 A connected group lasting ten ticks is a useful diagnostic. Establishing a stable multicellular lineage also requires a definition of group reproduction, evidence that groups persist or recur across generations and a reproducible fitness advantage. Those questions remain open.
+
+## Genesis Prime
+
+**Long-term vision.** Start a world once, let its history accumulate for months or years, and return to discover what changed while nobody was watching. We want to be able to trace an unfamiliar behaviour or body shape back to its ancestors. Prime is a proposal. The current simulator runs finite experiments.
+
+### Two kinds of world
+
+| | Experimental worlds | Genesis Prime |
+| --- | --- | --- |
+| Purpose | Test one hypothesis with matched controls | Observe the history of one persistent ecosystem |
+| Duration | Fixed checkpoints and repeatable runs | No preset final tick |
+| Rules | Try new mechanics, seeds and parameters | Record and pin a tested version at launch |
+| Intervention | Restart, branch and replay freely | Observe by default and record any necessary intervention |
+| Extinction | Count it in the results | Preserve the final state and history. Any reseeded world starts a separate branch. |
+
+If a discovery in Prime suggests a new experiment, fork a checkpoint. Keep Prime's timeline intact. A crash recovery continues the same lineage. Changing the rules or rolling back an unfavourable evolutionary outcome creates a new history.
+
+### Running a persistent world
+
+1. **Separate simulation from viewing.** Run a headless process on a dedicated machine. Each tick advances the environment, sensing, movement, interactions, learning, energy exchange, death and reproduction. A read-only viewer can connect or disconnect without changing the simulation's random draws or speed requirements.
+2. **Make recovery reproducible.** Save versioned checkpoints with the tick, rules, environment and food cycle, cell identities and ancestry, positions, velocities, bonds, inherited traits, learned weights, memory, energy, counters and every random generator state. Write a new checkpoint atomically and retain a verified previous copy. Compare a resumed run against an uninterrupted run tick by tick before relying on it.
+3. **Bound storage and processing costs.** Keep recent checkpoints, spaced historical snapshots, lineage records and short windows around interesting events. Aggregate older measurements. Benchmark memory, throughput, disk growth and restore time in long unattended trials. A viewer should never require the entire history of frames in memory.
+4. **Make discoveries inspectable.** Track extinctions, lineage turnover, group size and lifetime, resource flows, inherited variation and recurring behaviour. Flag candidates for review, save the relevant lineage and replay, then test the proposed explanation in matched experimental worlds. An alert must never reward a cell or change its environment.
+
+### Open-ended evolution
+
+Running for a long time gives evolution opportunities. A population can also settle on a simple strategy, drift or disappear. We will look for **new heritable capabilities that persist, recur or spread**. A new genome, a larger population or a record-sized group alone is weak evidence.
+
+- **Remove fixed limits in stages.** Today's controller has a fixed number of weights and memory units. Explore variable-length genomes, duplication and deletion, mutations that change neural connections, and inherited developmental rules that can grow different body structures. Keep viable changes possible without specifying a final shape.
+- **Make new ecological roles possible.** Test resources distributed unevenly in space and time, local signalling, specialisation and interactions between lineages. Keep the energy budget explicit. Avoid assigning roles or giving a direct bonus for being complex, cooperative or intelligent.
+- **Test inheritance at the group level.** Follow groups through growth, fragmentation and regrowth. Ask whether descendants reliably rebuild the organisation of their parent group and whether that organisation improves reproductive success.
+- **Distinguish adaptation from chance.** Compare discoveries with neutral traits, matched controls and independent replays. Test how a lineage fares in earlier and changed environments. Record losses of capabilities as well as gains.
+
+**Before launching Prime**, demonstrate repeatable recovery, sustainable resource use and long unattended observation in experimental worlds. Publish the initial conditions, rule version and intervention policy with the first checkpoint. There is no promised generation at which multicellularity, intelligence or any other milestone must appear.
 
 ## Longer-term questions
 

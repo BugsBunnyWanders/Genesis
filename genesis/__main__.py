@@ -7,6 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
+from .colonies import MIN_COLONY, TOLERANCE
+from .physics import components
 from .world import FoodCycle, Rules, World, parse_sharing_rate
 
 
@@ -14,6 +16,7 @@ def summary(world, membranes):
     stats = world.stats()
     if membranes:
         stats.update(world.membrane_stats())
+    if membranes or world.rules.rich_patches or world.rules.bond_tolerance != 1:
         stats["descendants"] = int(np.count_nonzero(world.parent >= 0))
     return stats
 
@@ -38,10 +41,21 @@ def frame(world, membranes=False):
 def simulate(seed, rules, ticks, record, membranes=False):
     world = World(seed, rules)
     recording = [frame(world, membranes)] if record else []
+    feeding = {}
+
+    def observe(current, intake):
+        # Record stable IDs before transfers or division can change the rows.
+        fed = set(current.ids[intake > 0].tolist())
+        mixed = [g for g in components(current.bonds)
+                 if len(g) >= MIN_COLONY and 0 < len(g & fed) < len(g)]
+        feeding["fed_ids"] = sorted(fed)
+        feeding["mixed_ids"] = sorted(max(mixed, key=len, default=set()))
+
+    observer = observe if record and (rules.rich_patches or rules.bond_tolerance != 1) else None
     for _ in range(ticks):
-        world.step()
+        world.step(observer)
         if record:
-            recording.append(frame(world, membranes))
+            recording.append({**frame(world, membranes), **feeding})
         if not len(world.energy):
             break
     return summary(world, membranes), recording
@@ -54,6 +68,10 @@ def main():
     cli.add_argument("--no-learning", action="store_true", help="keep inherited behaviour only")
     cli.add_argument("--cycling-food", action="store_true",
                      help="periodically deplete and restore groups of food patches")
+    cli.add_argument("--rich-patches", action="store_true",
+                     help="concentrate the same food budget in eight separated patches")
+    cli.add_argument("--colony-bonds", action="store_true",
+                     help="allow bonds to stretch 2.5 times farther before breaking")
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--no-adhesion", action="store_true", help="collisions only (Phase 2A)")
     mode.add_argument("--point-cells", action="store_true", help="original Phase 1 motion")
@@ -74,9 +92,13 @@ def main():
         cli.error("starting permeability must be between 0 and 0.5")
     if (args.sharing or evolving) and (args.point_cells or args.no_adhesion):
         cli.error("sharing requires adhesion")
+    if args.colony_bonds and (args.point_cells or args.no_adhesion):
+        cli.error("colony bonds require adhesion")
 
     rules = Rules(adhesion=not (args.no_adhesion or args.point_cells),
                   cycling_food=args.cycling_food,
+                  rich_patches=args.rich_patches,
+                  bond_tolerance=TOLERANCE if args.colony_bonds else 1.0,
                   sharing_rate=args.evolve_permeability if evolving else args.sharing,
                   evolve_permeability=evolving,
                   radius=0 if args.point_cells else Rules.radius,
@@ -102,8 +124,11 @@ def main():
                     radius=rules.radius, sharing_rate=rules.sharing_rate,
                     evolving=evolving, frames=recording, control=control)
         if rules.cycling_food:
-            data["cycle"] = dict(patches=rules.food_sites, warmup=FoodCycle.WARMUP,
+            data["cycle"] = dict(patches=rules.patch_count, warmup=FoodCycle.WARMUP,
                                  dry=FoodCycle.DRY, slot=FoodCycle.SLOT)
+        if rules.rich_patches or args.colony_bonds:
+            data["colonies"] = dict(patches=rules.patch_count, tolerance=rules.bond_tolerance,
+                                    minimum=MIN_COLONY)
         template = files("genesis").joinpath("replay.html").read_text(encoding="utf8")
         html = template.replace("__RECORDING__", json.dumps(data, separators=(",", ":")))
         args.replay.parent.mkdir(parents=True, exist_ok=True)

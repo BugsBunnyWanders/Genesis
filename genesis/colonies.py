@@ -1,0 +1,191 @@
+"""Matched cycling-food experiments on patch layout, bond tolerance and sharing."""
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+import csv
+from dataclasses import replace
+import json
+from pathlib import Path
+
+import numpy as np
+
+from .physics import components
+from .permeability import distribution
+from .world import Rules, World
+
+
+CHECKPOINTS = (200, 500, 1000, *range(2000, 20001, 2000))
+SAMPLE_EVERY = 10
+MIN_COLONY = 4
+TOLERANCE = 2.5
+
+_standard = Rules(cycling_food=True, sharing_rate=0.10)
+_combined = replace(_standard, rich_patches=True, bond_tolerance=TOLERANCE)
+CONDITIONS = {
+    "standard": _standard,
+    "rich": replace(_standard, rich_patches=True),
+    "tolerant": replace(_standard, bond_tolerance=TOLERANCE),
+    "combined": _combined,
+    "no_sharing": replace(_combined, sharing_rate=0.0),
+    "mutable": replace(_combined, evolve_permeability=True),
+}
+
+
+class Trial:
+    """A single world. Feeding observations never affect the simulation."""
+
+    def __init__(self, seed, condition):
+        self.seed = seed
+        self.condition = condition
+        self.world = World(seed, CONDITIONS[condition])
+        self.peak = self.peak_tick = self.colony_samples = self.mixed_samples = 0
+        self.colony_cell_samples = self.cell_samples = self.descendant_ticks = 0
+
+    def observe(self, world, intake):
+        """Sample after foraging but before sharing, death or newborn attachment."""
+        self.cell_samples += len(intake)
+        if not world.bonds:
+            return
+        fed = set(world.ids[intake > 0])
+        large = mixed = False
+        for group in components(world.bonds):
+            if len(group) > self.peak:
+                self.peak = len(group)
+                self.peak_tick = world.tick
+            if len(group) >= MIN_COLONY:
+                large = True
+                self.colony_cell_samples += len(group)
+                if 0 < len(group & fed) < len(group):
+                    mixed = True
+        self.colony_samples += int(large)
+        self.mixed_samples += int(mixed)
+
+    def advance(self, checkpoint):
+        w = self.world
+        while w.tick < checkpoint and len(w.energy):
+            sample = (w.tick + 1) % SAMPLE_EVERY == 0
+            w.step(self.observe if sample else None)
+            self.descendant_ticks += int(np.count_nonzero(w.parent >= 0))
+        return dict(seed=self.seed, condition=self.condition, checkpoint=checkpoint,
+                    tick=w.tick, population=len(w.energy),
+                    descendants=int(np.count_nonzero(w.parent >= 0)), births=w.births,
+                    deaths=w.deaths, lineages=len(np.unique(w.lineage)),
+                    largest_group=w.stats()["largest_group"], peak=self.peak, peak_tick=self.peak_tick,
+                    colony_samples=self.colony_samples, mixed_samples=self.mixed_samples,
+                    cell_samples=self.cell_samples, colony_cell_samples=self.colony_cell_samples,
+                    descendant_ticks=self.descendant_ticks, rescues=w.rescues,
+                    deferred_divisions=w.deferred_divisions, transferred=w.transferred,
+                    **w.membrane_stats())
+
+
+def simulate(task):
+    seed, condition, checkpoints = task
+    trial = Trial(seed, condition)
+    return [trial.advance(t) for t in checkpoints]
+
+
+# Each comparison subtracts the second condition from the first.
+CONTRASTS = (
+    ("combined", "no_sharing"), ("mutable", "combined"), ("mutable", "no_sharing"),
+    ("rich", "standard"), ("tolerant", "standard"), ("combined", "rich"),
+    ("combined", "tolerant"), ("combined", "standard"),
+)
+
+
+def load_trials(path):
+    by_tick = {}
+    with path.open(encoding="utf8", newline="") as file:
+        for row in csv.DictReader(file):
+            tick, seed = int(row["checkpoint"]), int(row["seed"])
+            conditions = by_tick.setdefault(tick, {}).setdefault(seed, {})
+            name = row.pop("condition")
+            if name in conditions:
+                raise ValueError(f"Duplicate condition for seed {seed} at tick {tick}")
+            conditions[name] = {k: float(v) if v else None for k, v in row.items()}
+    if not by_tick:
+        raise ValueError("Empty experiment")
+    seeds = next(iter(by_tick.values())).keys()
+    for tick, worlds in by_tick.items():
+        if worlds.keys() != seeds or any(group.keys() != CONDITIONS.keys() for group in worlds.values()):
+            raise ValueError(f"Incomplete matched comparison at tick {tick}")
+    return by_tick
+
+
+def describe(worlds, tick):
+    def average(key):
+        defined = [w[key] for w in worlds if w[key] is not None]
+        return float(np.mean(defined)) if defined else None
+
+    # Each scheduled sample after extinction counts as zero for prevalence.
+    samples = tick // SAMPLE_EVERY
+    return dict(descendants=average("descendants"), births=average("births"),
+                surviving=sum(w["population"] > 0 for w in worlds),
+                peak_mean=average("peak"), peak_max=int(max(w["peak"] for w in worlds)),
+                ever_colony=sum(w["colony_samples"] > 0 for w in worlds),
+                ever_mixed=sum(w["mixed_samples"] > 0 for w in worlds),
+                colony_fraction=average("colony_samples") / samples if samples else None,
+                mixed_fraction=average("mixed_samples") / samples if samples else None,
+                permeability=average("mean_permeability"), effective_rate=average("effective_rate"),
+                rescues=average("rescues"), deferred_divisions=average("deferred_divisions"))
+
+
+def paired(a, b):
+    delta = [x["descendants"] - y["descendants"] for x, y in zip(a, b)]
+    both = [v for v, x, y in zip(delta, a, b) if x["population"] and y["population"]]
+    return dict(**distribution(delta), more=sum(v > 0 for v in delta),
+                fewer=sum(v < 0 for v in delta), tied=delta.count(0),
+                both_alive=len(both), survivor_difference=float(np.mean(both)) if both else None)
+
+
+def report(path):
+    by_tick = load_trials(path)
+    result = {}
+    for tick, worlds in sorted(by_tick.items()):
+        seeds = sorted(worlds)
+        arms = {name: [worlds[s][name] for s in seeds] for name in CONDITIONS}
+        summary = {name: describe(rows, tick) for name, rows in arms.items()}
+        comparisons = {}
+        for a, b in CONTRASTS:
+            effect = paired(arms[a], arms[b])
+            # Average all ticks within each seed before resampling whole seeds.
+            if tick - 4000 in by_tick:
+                before = by_tick[tick - 4000]
+
+                def total(seed, name):
+                    return (worlds[seed][name]["descendant_ticks"]
+                            - before[seed][name]["descendant_ticks"])
+
+                effect["last_4000"] = distribution((total(s, a) - total(s, b)) / 4000 for s in seeds)
+            comparisons[f"{a}_minus_{b}"] = effect
+        result[tick] = dict(conditions=summary, comparisons=comparisons)
+    return result
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--seeds", type=int, default=128)
+    cli.add_argument("--workers", type=int, default=1)
+    cli.add_argument("--ticks", type=int, nargs="+", default=CHECKPOINTS)
+    cli.add_argument("--csv", type=Path, default=Path("runs/colonies.csv"))
+    cli.add_argument("--summarize", type=Path, help="analyse a saved comparison without simulating")
+    args = cli.parse_args()
+    if args.summarize:
+        print(json.dumps(report(args.summarize), indent=2))
+        return
+    if min(args.seeds, args.workers, *args.ticks) < 1:
+        cli.error("seeds, workers and ticks must be positive")
+    ticks = sorted(set(args.ticks))
+    tasks = [(seed, name, ticks) for seed in range(args.seeds) for name in CONDITIONS]
+    args.csv.parent.mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor(max_workers=args.workers) as pool, args.csv.open(
+            "w", newline="", encoding="utf8") as out:
+        for index, rows in enumerate(pool.map(simulate, tasks)):
+            if index == 0:
+                writer = csv.DictWriter(out, fieldnames=rows[0], lineterminator="\n")
+                writer.writeheader()
+            writer.writerows(rows)
+            out.flush()
+    print(json.dumps(report(args.csv), indent=2))
+
+
+if __name__ == "__main__":
+    main()

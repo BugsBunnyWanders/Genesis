@@ -1,5 +1,6 @@
 """One tick is synchronous. Coordinates wrap at both edges of a square world."""
 from dataclasses import dataclass
+from math import ceil, sqrt
 
 import numpy as np
 
@@ -36,14 +37,22 @@ class Rules:
     evolve_permeability: bool = False
     permeability_sd: float = 0.025
     cycling_food: bool = False
+    rich_patches: bool = False
+    bond_tolerance: float = 1.0
+
+    @property
+    def patch_count(self):
+        return (self.food_sites + 1) // 2 if self.rich_patches else self.food_sites
 
     def __post_init__(self):
         if self.size < 4 or self.founders < 1 or self.divide_at <= 0:
             raise ValueError("Use size >= 4, at least one founder and positive division energy")
         if not 1 <= self.food_sites <= self.size ** 2:
             raise ValueError("Food sites must fit in the grid")
-        if self.cycling_food and self.food_sites < FoodCycle.GROUPS:
+        if self.cycling_food and self.patch_count < FoodCycle.GROUPS:
             raise ValueError("Cycling food requires at least four patches")
+        if not np.isfinite(self.bond_tolerance) or self.bond_tolerance <= 0:
+            raise ValueError("Bond tolerance must be finite and positive")
         if min(self.supply, self.speed, self.cost, self.mutation, self.learning_rate) < 0:
             raise ValueError("Rates and costs must be nonnegative")
         if self.diffusion < 0 or self.decay < 0 or 4 * self.diffusion + self.decay > 1:
@@ -66,6 +75,18 @@ def diffuse(field, diffusion, decay):
     return (1 - 4 * diffusion - decay) * field + diffusion * adjacent
 
 
+def spaced_sites(seed, size, count):
+    """Choose one jittered centre per occupied grid square on a torus."""
+    rng = np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(3,)))
+    side = ceil(sqrt(count))
+    bins = rng.choice(side * side, count, replace=False)
+    centres = np.column_stack(divmod(bins, side)) * size // side
+    jitter = size // side // 8
+    centres += rng.integers(-jitter, jitter + 1, centres.shape)
+    y, x = ((centres + rng.integers(size, size=2)) % size).T
+    return y * size + x
+
+
 class FoodCycle:
     """Stagger local outages while holding total scheduled input constant."""
     WARMUP = 200
@@ -73,7 +94,7 @@ class FoodCycle:
     DRY = 60
     GROUPS = 4
 
-    def __init__(self, sites, sources):
+    def __init__(self, sites, sources, weight=1.0):
         # Sites are already sampled in random order. Reuse that order so
         # scheduling never advances the simulation's random number streams.
         self.groups = np.array_split(sites, self.GROUPS)
@@ -82,7 +103,7 @@ class FoodCycle:
         self.refills = []
         for group in self.groups:
             active = np.zeros_like(sources)
-            active.flat[sites] = 1
+            active.flat[sites] = weight
             active.flat[group] = 0
             active = diffuse(active, 0.18, 0)
             # A tile can belong to several patches. Keep the active share
@@ -153,10 +174,15 @@ class World:
         self.food = np.zeros((size, size))
         # A fixed set of renewable patches. Signal can spread beyond edible sites.
         self.sources = np.zeros_like(self.food)
+        # Consume the same initial placement draws in both layouts, keeping
+        # founders, controllers and their subsequent random streams matched.
         sites = self.rng.choice(size * size, rules.food_sites, replace=False)
-        self.sources.flat[sites] = 1
+        if rules.rich_patches:
+            sites = spaced_sites(seed, size, rules.patch_count)
+        weight = rules.food_sites / len(sites)
+        self.sources.flat[sites] = weight
         self.sources = diffuse(self.sources, 0.18, 0)
-        self.food_cycle = FoodCycle(sites, self.sources) if rules.cycling_food else None
+        self.food_cycle = FoodCycle(sites, self.sources, weight) if rules.cycling_food else None
         self.food[:] = self.sources * 8
         self.signal = np.zeros_like(self.food)
         self.pos = self.rng.uniform(0, size, (n, 2))
@@ -203,7 +229,7 @@ class World:
         return np.column_stack((sample(-0.65), sample(0.65),
                                 self.energy / self.rules.divide_at))
 
-    def step(self):
+    def step(self, observe_feeding=None):
         r = self.rules
         self.tick += 1
         self.flows = []
@@ -225,7 +251,10 @@ class World:
                 self._drop_bonds(broken)
         else:
             self.pos = (self.pos + drive) % r.size
-        reward = feed(self.food, self.pos) - r.cost
+        intake = feed(self.food, self.pos)
+        if observe_feeding is not None:
+            observe_feeding(self, intake)
+        reward = intake - r.cost
         self.energy += reward
         # Local policy-gradient update. Recent actions receive some delayed credit.
         self.trace = 0.8 * self.trace + gradient
@@ -327,7 +356,7 @@ class World:
             if self.bonds:
                 i, j = physics.bond_rows(self.ids, self.bonds).T
                 delta = physics.displacement(self.pos[j] - self.pos[i], r.size)
-                limits = spacing * np.array([1 + b.strength for b in self.bonds])
+                limits = spacing * np.array([1 + b.strength * r.bond_tolerance for b in self.bonds])
                 self._drop_bonds(np.hypot(*delta.T) > limits)
 
     def membrane_stats(self):

@@ -81,7 +81,7 @@ def advance(pos, velocity, drive, ids, bonds, rules):
     broken = np.zeros(len(bonds), dtype=bool)
     if bonds:
         i, j = bond_rows(ids, bonds).T
-        limit = diameter * np.array([b.strength for b in bonds])
+        limit = diameter * np.array([b.strength * rules.bond_tolerance for b in bonds])
 
     for _ in range(steps):
         force = rules.drag * (drive - velocity)
@@ -110,20 +110,22 @@ def advance(pos, velocity, drive, ids, bonds, rules):
     return broken
 
 
-def group_sizes(bonds):
-    """Connected components of real bonds. Unattached cells are omitted."""
+def components(bonds):
+    """Yield the IDs in each connected group, omitting solitary cells."""
     neighbours = {}
     for bond in bonds:
         neighbours.setdefault(bond.parent, []).append(bond.child)
         neighbours.setdefault(bond.child, []).append(bond.parent)
-    sizes = []
     while neighbours:
         todo = [next(iter(neighbours))]
-        count = 0
+        members = set()
         while todo:
             cell = todo.pop()
             if cell in neighbours:
                 todo.extend(neighbours.pop(cell))
-                count += 1
-        sizes.append(count)
-    return sizes
+                members.add(cell)
+        yield members
+
+
+def group_sizes(bonds):
+    return [len(group) for group in components(bonds)]

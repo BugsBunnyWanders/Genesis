@@ -35,6 +35,8 @@ b{color:#97edae}.link{color:#68defc}
 #flow span{display:block;font-size:13px;margin-top:2px}
 #rescue{color:#a9f6c5}
 #season{color:#ffb394}
+#meal{color:#b8f5d5}
+#feeding{margin-top:10px;color:#cae4e0;font-size:14px}
 #weather{margin-top:14px;padding:10px 14px;background:#192d34;border-radius:8px}
 #weather span{color:#b8cbd0;margin-left:10px;font-size:13px}
 #trend{border:1px solid #314348;border-radius:10px;padding:12px 16px;margin-top:16px}
@@ -54,6 +56,7 @@ b{color:#97edae}.link{color:#68defc}
 <div class="controls">
   <button id="play">Play</button>
   <button id="season" hidden>Next shortage</button>
+  <button id="meal" hidden>Next uneven meal</button>
   <button id="jump">Next bond</button>
   <button id="rescue" hidden>Next rescue</button>
   <input id="seek" type="range" step="1" min="0" value="0" aria-label="Replay tick">
@@ -69,6 +72,7 @@ b{color:#97edae}.link{color:#68defc}
   <strong id="transfer"></strong>
   <span id="events"></span>
 </div>
+<p id="feeding" hidden></p>
 <div id="panels"></div>
 <div id="trend" hidden>
   <div class="heading"><strong>Mean permeability over time</strong><span id="mean"></span></div>
@@ -115,6 +119,11 @@ if (sharing) {
   } else {
     Object.assign(metrics, {transferred:"Energy moved", rescues:"Rescues", deferred_divisions:"Division delays"});
   }
+}
+if (run.colonies && sharing) {
+  delete metrics.lineages;
+  delete metrics.deaths;
+  Object.assign(metrics,{largest_group:"Largest group",descendants:"Descendants"});
 }
 function addPanel(frames, title) {
   const section = get("panel").content.firstElementChild.cloneNode(true);
@@ -174,6 +183,14 @@ if (run.cycle) {
   get("title").textContent = run.evolving ? "Does sharing help during food shortages?" : "Cycling food patches";
   get("weather").hidden = get("season").hidden = false;
 }
+const meals = run.colonies ? run.frames.filter(f => f.mixed_ids?.length) : [];
+if (run.colonies) {
+  document.title = "Project Genesis · Connected colonies";
+  get("title").textContent = "Food access in connected colonies";
+  get("info").textContent += " · " + run.colonies.patches + " patches · " +
+    run.colonies.tolerance + "× bond stretch limit";
+  get("meal").hidden = get("feeding").hidden = false;
+}
 slider.max = end;
 let index = 0, timer = null;
 const shortest = d => d - size * Math.round(d / size);
@@ -204,6 +221,11 @@ function draw(panel, i) {
     ctx.restore();
   }
   const byId = new Map(f.cells.map(c => [c[5],c])), attached = new Set();
+  const fed = new Set(f.fed_ids), mixed = new Set(f.mixed_ids);
+  if (mixed.size && f.tick === i) {
+    const count = f.mixed_ids.filter(id => fed.has(id)).length;
+    info.textContent = count + " of " + mixed.size + " ate in the highlighted group";
+  }
   ctx.lineCap = "round";
   ctx.strokeStyle = "#68defc";
   ctx.lineWidth = 6;
@@ -226,6 +248,11 @@ function draw(panel, i) {
     ctx.save();
     ctx.translate(x*scale,y*scale);
     ctx.rotate(a);
+    if (mixed.has(id)) {
+      ctx.strokeStyle = fed.has(id) ? "#afff65" : "#d4a0ff";
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0,0,r+6,0,2*Math.PI); ctx.stroke();
+    }
     if (linked) {
       ctx.strokeStyle = "#68defc";
       ctx.lineWidth = 2.5;
@@ -284,6 +311,15 @@ function render(i) {
   }
   get("jump").disabled = !jumps.length || jumps[jumps.length-1].tick <= i;
   get("rescue").disabled = !rescues.length || rescues[rescues.length-1].tick <= i;
+  if (run.colonies) {
+    get("meal").disabled = !meals.length || meals[meals.length-1].tick <= i;
+    const current = run.frames[i], group = current?.mixed_ids;
+    const focus = run.control ? "Right panel · " : "";
+    get("feeding").textContent = focus + (group?.length ?
+      group.filter(id => current.fed_ids.includes(id)).length + " of " + group.length +
+      " connected cells ate directly before sharing and division. Lime rings mark those that ate, violet rings those that went without." :
+      "Next uneven meal finds a group of " + run.colonies.minimum + " or more connected cells where only some ate directly.");
+  }
 }
 function stop() { clearInterval(timer); timer=null; play.textContent=index===end?"Replay":"Play"; }
 function start() {
@@ -301,6 +337,7 @@ function jumpTo(frames) {
 }
 get("jump").onclick = () => jumpTo(jumps);
 get("season").onclick = () => jumpTo(changes);
+get("meal").onclick = () => jumpTo(meals);
 get("rescue").onclick = () => jumpTo(rescues);
 play.disabled = end===0;
 render(0);
