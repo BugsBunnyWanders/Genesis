@@ -58,10 +58,11 @@ _RULES = {**CONDITIONS, **SHARING_CONDITIONS, **CONDITIONAL, **SINGLE_LIMITS,
 class Trial:
     """A single world. Feeding observations never affect the simulation."""
 
-    def __init__(self, seed, condition, *, hard_shells=False, hazards="off"):
+    def __init__(self, seed, condition, *, hard_shells=False, hazards="off", predation=False):
         self.seed = seed
         self.condition = condition
-        self.world = World(seed, replace(_RULES[condition], hard_shells=hard_shells, hazards=hazards))
+        self.world = World(seed, replace(_RULES[condition], hard_shells=hard_shells,
+                                         hazards=hazards, predation=predation))
         self.peak = self.peak_tick = self.colony_samples = self.mixed_samples = 0
         self.colony_cell_samples = self.cell_samples = self.descendant_ticks = 0
 
@@ -86,7 +87,7 @@ class Trial:
 
     def advance(self, checkpoint, after_step=None):
         w = self.world
-        while w.tick < checkpoint and len(w.energy):
+        while w.tick < checkpoint and w.populated():
             sample = (w.tick + 1) % SAMPLE_EVERY == 0
             w.step(self.observe if sample else None)
             if after_step is not None:

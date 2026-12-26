@@ -41,6 +41,12 @@ b{color:#97edae}.link{color:#68defc}
 #meal{color:#b8f5d5}
 #breach{color:#ffd28d}
 #pulse{color:#ffbc86}
+#catch,#hindered{color:#ffb3a0}
+#helped,#offspring{color:#99eed0}
+#huntnote,.huntview{font-size:14px;color:#b7cdd6;margin-top:12px}
+.huntview strong{color:#ffd2ae}
+.huntview canvas{margin:6px 0}
+.huntview canvas[hidden]{display:none}
 #hazardnote{font-size:14px;line-height:1.5;color:#b7cdd6;margin-top:12px}
 .doseview{margin:10px 0;color:#c0d5d8;font-size:13px}
 .doseview canvas{margin:6px 0}
@@ -67,6 +73,10 @@ b{color:#97edae}.link{color:#68defc}
 </header>
 <div class="controls">
   <button id="play">Play</button>
+  <button id="catch" hidden>Next capture</button>
+  <button id="helped" hidden>Bonds helped prey</button>
+  <button id="hindered" hidden>Bonds helped hunter</button>
+  <button id="offspring" hidden>Next hunter birth</button>
   <button id="pulse" hidden>Next pulse</button>
   <button id="breach" hidden>Next opening</button>
   <button id="zoom" hidden>Zoom to shell</button>
@@ -90,6 +100,7 @@ b{color:#97edae}.link{color:#68defc}
   <span id="events"></span>
 </div>
 <p id="feeding" hidden></p>
+<p id="huntnote" hidden></p>
 <p id="hazardnote" hidden></p>
 <div id="shellnote" hidden><strong>Gold squares</strong> guard patch centres. Each contact removes one unit of protection. An idle tick repairs a quarter unit. Mint squares are open. <span id="shellstatus"></span></div>
 <div id="decision" hidden><strong id="reason"></strong><p id="limits"></p></div>
@@ -108,6 +119,11 @@ b{color:#97edae}.link{color:#68defc}
   <section>
     <div class="heading"><h2></h2><span></span></div>
     <canvas width="1152" height="1152"></canvas>
+    <div class="huntview" hidden>
+      <strong></strong>
+      <canvas width="880" height="310" aria-label="Actual cell position and a one-tick comparison without bond forces"></canvas>
+      <p></p>
+    </div>
     <dl></dl>
     <div class="doseview" hidden>
       <strong></strong>
@@ -137,6 +153,8 @@ if (run.barriers) Object.assign(metrics, {openings:"Shells opened",solo:"Opened 
                                         harvest:"Core energy",intake:"Total intake"});
 if (run.hazards) Object.assign(metrics, {pulses:"Pulses",sheltered:"Sheltered hits",
                                         spared:"Above zero¹",pulse_deaths:"Deaths on pulses"});
+if (run.predation) Object.assign(metrics, {predators:"Live hunters",predator_births:"Hunter births",
+                                          captures:"Captures",escapes:"Escapes"});
 if (sharing) {
   delete metrics.max_depth;
   delete metrics.largest_group;
@@ -173,7 +191,8 @@ function addPanel(frames, title) {
   }
   get("panels").append(section);
   panels.push({frames,stats,canvas,ctx:canvas.getContext("2d"),info:section.querySelector("span"),
-               doseview:section.querySelector(".doseview"),hits:run.hazards ? frames.filter(f=>f.pulse) : []});
+               doseview:section.querySelector(".doseview"),hits:run.hazards ? frames.filter(f=>f.pulse) : [],
+               huntview:run.predation ? section.querySelector(".huntview") : null});
 }
 const rateTitle = run.evolving ? "Mutable rate" : percent(run.sharing_rate);
 const ruleTitle = run.evolving_limit === "reserve" ? "Reserve only" :
@@ -295,6 +314,86 @@ if (run.hazards) {
     "¹ Counts hits where shelter kept a cell above zero before sharing. Deaths on pulse ticks include all causes.";
 }
 const shortest = d => d - size * Math.round(d / size);
+const hunts = {}, actions = {
+  catch:e=>e.eaten>0, helped:e=>!e.fits && e.free_fits, hindered:e=>e.eaten>0 && !e.free_fits
+};
+let huntFocus=null;
+if (run.predation) {
+  document.title = "Project Genesis · Predation";
+  get("title").textContent="Can Bob escape?";
+  get("huntnote").hidden=false;
+  get("huntnote").textContent="Hunters arrive at tick "+run.predation.first+
+    ". Coral rings hunt, grey rings digest. The entire cell must fit inside a mouth. "+
+    "The two close-ups replay one movement with the same pull, with and without spring forces. "+
+    "Only the actual outcome changes the world.";
+  for (const [key,filter] of Object.entries(actions)) {
+    hunts[key]=timeline.filter(({tick})=>panels.some(p=>p.frames[tick]?.attempts.some(filter)));
+  }
+  hunts.offspring=timeline.filter(({tick})=>tick>0 && panels.some(p=>
+    p.frames[tick]?.predator_births>p.frames[tick-1]?.predator_births));
+  for (const key of Object.keys(hunts)) {
+    get(key).hidden=false;
+    get(key).onclick=()=>{huntFocus=key; jumpTo(hunts[key]);huntFocus=null;};
+  }
+}
+function drawHunt(panel, f) {
+  const {ctx,huntview:view}=panel, mouth=run.predation.mouth;
+  const newborns=f.predator_births-(panel.frames[f.tick-1]?.predator_births || 0);
+  const born=newborns ? f.hunters.filter(h=>h.id>=f.introduced+f.predator_births-newborns) : [];
+  for(const h of f.hunters){
+    const x=h.x*scale,y=h.y*scale,r=scale*mouth;
+    ctx.strokeStyle=born.includes(h)?"#fff9b2":h.digest?"#ac9fba":"#ff806f";
+    ctx.lineWidth=3.5;
+    ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(x-r*Math.cos(h.angle),y-r*Math.sin(h.angle));
+    ctx.lineTo(x-1.65*r*Math.cos(h.angle),y-1.65*r*Math.sin(h.angle));ctx.stroke();
+  }
+  const events=f.attempts;
+  const e=events.find(actions[huntFocus] || (()=>false)) ||
+          events.find(a=>a.fits!==a.free_fits) || events.find(actions.catch) || events[0];
+  const canvas=view.querySelector("canvas"),label=view.querySelector("strong"),note=view.querySelector("p");
+  view.hidden=false;
+  canvas.hidden=!e;
+  label.textContent=!f.introduced ? (f.population ? "Waiting for hunters" : "Prey extinct before arrival") :
+    f.predators ? f.predators+" hunters · "+f.predator_families+" families · deepest generation "+f.predator_depth :
+    "Hunters extinct";
+  note.textContent=f.predators ? "Mean speed "+f.mean_speed.toFixed(2)+" · turn limit "+f.mean_turn.toFixed(2)+
+    " · grip "+f.mean_force.toFixed(2) : "";
+  if(e) {
+    const [mx,my]=e.mouth;
+    const far=Math.max(Math.abs(shortest(e.x-mx)),Math.abs(shortest(e.y-my)),
+                       Math.abs(shortest(e.free[0]-mx)),Math.abs(shortest(e.free[1]-my)));
+    const g=canvas.getContext("2d"), zoom=97/Math.max(mouth,far+run.radius);
+    ctx.strokeStyle="#fff";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(mx*scale,my*scale,mouth*scale+8,0,2*Math.PI);ctx.stroke();
+    g.fillStyle="#0b1c24";g.fillRect(0,0,880,310);
+    g.fillStyle="#324851";g.fillRect(439,20,2,270);
+    const drawGrip=(mid,x,y,fit,title)=>{
+      const u=shortest(x-mx)*zoom,v=shortest(y-my)*zoom;
+      g.save();g.beginPath();g.rect(mid-218,40,436,222);g.clip();
+      g.fillStyle="#371f25";g.strokeStyle="#ff8e7e";g.lineWidth=4;
+      g.beginPath();g.arc(mid,151,zoom*mouth,0,2*Math.PI);g.fill();g.stroke();
+      g.fillStyle=fit?"#ffc18b":"#91ead1";g.strokeStyle="#071419";
+      g.beginPath();g.arc(mid+u,151+v,zoom*run.radius,0,2*Math.PI);g.fill();g.stroke();
+      g.restore();g.textAlign="center";g.font="600 24px system-ui";g.fillStyle="#e0edf0";
+      g.fillText(title,mid,30);g.fillStyle=fit?"#ffc18b":"#91ead1";
+      g.fillText(fit?"Inside":"Outside",mid,292);
+    };
+    drawGrip(220,e.x,e.y,e.fits,"Actual position");
+    drawGrip(660,e.free[0],e.free[1],e.free_fits,"Without springs");
+    label.textContent="Hunter #"+e.hunter+" · Cell #"+e.cell+" · "+
+      (e.eaten>0 ? "Caught" : e.fits ? "Depleted before capture" : "Escaped");
+    note.textContent=(e.linked?"Attached at contact. ":"Unattached at contact. ")+
+      (e.ruptures?e.ruptures+" incident bonds broke. ":"")+
+      (e.eaten>0?"Hunter gained "+(e.eaten*run.predation.efficiency).toFixed(2)+" energy. ":"")+
+      (e.fits===e.free_fits?"The fit was unchanged.":e.fits?"Spring forces brought the cell inside.":"Spring forces kept the cell outside.");
+  }
+  if (born.length) {
+    const h=born[0];
+    note.textContent+=" New hunter #"+h.id+" · family "+h.family+" · generation "+h.depth+
+      " · speed "+h.speed.toFixed(2)+" · turn limit "+h.turn.toFixed(2)+" · grip "+h.force.toFixed(2);
+  }
+}
 function drawPulse(panel,tick) {
   const view=panel.doseview;
   const hit=panel.hits.filter(f=>f.tick<=tick).at(-1);
@@ -355,7 +454,7 @@ function draw(panel, i) {
                      ["transferred","harvest","intake"].includes(key) ? f[key].toFixed(1) :
                      key === "oldest_bond" ? (f.active_bonds ? f[key] + " ticks" : "—") : f[key];
   }
-  info.textContent = f.population ? f.bonded_cells + " attached · " + f.groups + " groups" : "Extinct at " + f.tick;
+  info.textContent = f.population ? f.bonded_cells + " attached · " + f.groups + " groups" : "Extinct at " + (f.prey_extinction || f.tick);
   ctx.clearRect(0,0,1152,1152);
   for (const [x,y,n] of f.food) {
     ctx.fillStyle = "rgba(129,224,136," + (.1+.78*Math.min(1,n/5)) + ")";
@@ -438,6 +537,7 @@ function draw(panel, i) {
     ctx.beginPath(); ctx.arc(r*.49,0,r*.25,0,2*Math.PI); ctx.fill();
     ctx.restore();
   }
+  if (run.predation) drawHunt(panel,f);
   if (sharing && frames === run.frames) {
     // Prefer an actual rescue. Otherwise highlight the largest transfer.
     const flows = f.tick === i ? f.flows : [];
@@ -503,6 +603,7 @@ function render(i) {
     get("season").disabled = !next;
   }
   for (const panel of panels) draw(panel,i);
+  for (const [key,list] of Object.entries(hunts)) get(key).disabled=!list.some(f=>f.tick>i);
   if (run.hazards) {
     get("pulse").disabled=!flashes.some(f=>f.tick>i);
     for(const panel of panels) drawPulse(panel,i);

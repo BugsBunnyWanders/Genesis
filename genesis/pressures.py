@@ -16,9 +16,9 @@ RARE = "rare_adhesion"
 CONDITIONS = (*REPRODUCTION_CONDITIONS, RARE)
 
 
-def start(seed, condition, *, hard_shells=False, hazards="off"):
+def start(seed, condition, *, hard_shells=False, hazards="off", predation=False):
     trial = Trial(seed, "adhesion" if condition == RARE else condition,
-                  hard_shells=hard_shells, hazards=hazards)
+                  hard_shells=hard_shells, hazards=hazards, predation=predation)
     w = trial.world
     # Reproduce the founder lottery with a separate generator. This gives
     # exactly the same six labelled families in the neutral control.
@@ -50,8 +50,7 @@ def follow(trial, minority, condition, ticks):
                          formed=w.formed, transferred=w.transferred,
                          colonies=len(tracker.colonies), successful=colonies["successful"],
                          repeated=colonies["repeated"], longest=colonies["longest"],
-                         **(w.shells.stats() if w.shells else {}),
-                         **(w.hazards.stats() if w.hazards else {})))
+                         **w.pressure_stats()))
     return rows
 
 

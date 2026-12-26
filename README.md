@@ -3,7 +3,7 @@
 When a cell divides, does its family do better if the two cells stay together? Genesis is a 2D artificial-life simulation built with Python and NumPy. Each cell steers using two chemical readings, an energy level and a small recurrent controller.
 
 [Project plan](PLAN.md) · [Adhesion](experiments/README.md) · [Fixed sharing](experiments/SHARING.md) · [Evolving permeability](experiments/PERMEABILITY.md)
-· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Sharing with stronger bonds](experiments/STRONG-BONDS.md) · [Conditional sharing](experiments/CONDITIONAL.md) · [Reserve vs threshold](experiments/LIMITS.md) · [Colony reproduction](experiments/REPRODUCTION.md) · [Hard-shell food](experiments/HARD-FOOD.md) · [Physical shielding](experiments/SHIELDING.md) · [Genesis Prime](PLAN.md#genesis-prime)
+· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Sharing with stronger bonds](experiments/STRONG-BONDS.md) · [Conditional sharing](experiments/CONDITIONAL.md) · [Reserve vs threshold](experiments/LIMITS.md) · [Colony reproduction](experiments/REPRODUCTION.md) · [Hard-shell food](experiments/HARD-FOOD.md) · [Physical shielding](experiments/SHIELDING.md) · [Physical predation](experiments/PREDATION.md) · [Genesis Prime](PLAN.md#genesis-prime)
 
 ## Run the first experiment
 
@@ -109,10 +109,21 @@ Choose **Next pulse**. The left panel shows independent cells. The right panel a
 
 Add `--sharing` to compare adhesion alone with passive 10% sharing. Use `--hazards uniform` for the same schedule with no shadows. You can also combine `--hard-shells` and `--hazards` for exploration. The [Phase 2F-B experiment](experiments/SHIELDING.md) leaves shells off to isolate the effect of the pulses.
 
+## Watch a predator hunt
+
+```sh
+python -m genesis --seed 42 --ticks 2000 --cycling-food --colony-bonds --predators --compare --replay runs/hunters.html
+```
+
+Open the replay and choose **Next capture**. Hunters arrive at tick 1,001. Coral rings are active mouths and grey rings are digesting. On contact, the close-ups show the cell's actual position and a one-tick comparison with the same grip but no bond forces. The entire cell must fit inside the mouth. This is possible even when it is attached.
+
+In the right panel of seed 42, **Bonds helped hunter** jumps from the start to tick 1,011. **Bonds helped prey** finds the opposite outcome at tick 1,423. Choose **Next hunter birth** to see inherited hunting traits. Use `--sharing` to compare adhesion alone with passive 10% transfers. The [predation experiment](experiments/PREDATION.md) leaves shells and directional pulses off to isolate this pressure. You can enable them together for exploration.
+
 ## Options
 
 | Option | Behaviour |
 | --- | --- |
+| `--predators` | Introduce four foragers once, at tick 1,001 if prey remain. A hunter can starve or reproduce. Its offspring inherit speed, maximum turn and grip strength with mutations. |
 | `--hazards [shielded\|uniform]` | Pulse at tick 251 and every 149 ticks thereafter. Defaults to geometric shielding when this option is present. Omit it to disable hazards. |
 | `--hard-shells` | Protect each patch centre while leaving surrounding food available. A shell opens with six units of contact and stays open for 12 ticks including the breach. |
 | Default | Phase 2B with physical contacts and heritable adhesion |
@@ -213,6 +224,13 @@ python -m genesis.shielding --summarize experiments/shielding.csv --baseline exp
 python -m genesis.shielding --seeds 128 --workers 4 --csv runs/shielding.csv --baseline experiments/reproduction.csv
 ```
 
+For [Phase 2F-C](experiments/PREDATION.md), each of 128 seeds generates six separate worlds. The first command reads the saved censuses and the second regenerates the populations. The baseline supplies the five comparable populations without predators.
+
+```sh
+python -m genesis.predation --summarize experiments/predation.csv --baseline experiments/reproduction.csv
+python -m genesis.predation --seeds 128 --workers 4 --csv runs/predation.csv --baseline experiments/reproduction.csv
+```
+
 The experiments print paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches founders. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.
 
 To reproduce the [Phase 1 comparison](PLAN.md#first-experiment), run these commands.
@@ -233,5 +251,6 @@ python -m genesis --point-cells --seed 42 --ticks 500 --no-learning
 - [Lineages](genesis/lineages.py) tracks colony identities. [Reproduction](genesis/reproduction.py) runs the matched experiments and records genealogies. [Competition](genesis/competition.py) assigns two inherited strategies within the same world.
 - [CLI](genesis/__main__.py) records frames for the [offline replay](genesis/replay.html).
 - [Shells](genesis/shells.py) controls access to patch centres. [Hard-shell experiments](genesis/hard_food.py) measure colony formation and performance against independent cells.
-- [Hazards](genesis/hazards.py) calculates exposure from cell positions. [Shielding experiments](genesis/shielding.py) compare the effect of shadows and bonding. Both Phase 2F experiments use [the same founder labels and paired analysis](genesis/pressures.py).
+- [Hazards](genesis/hazards.py) calculates exposure from cell positions. [Shielding experiments](genesis/shielding.py) compare the effect of shadows and bonding.
+- [Predators](genesis/predators.py) models pursuit, contact, feeding, reproduction and starvation. [Predation experiments](genesis/predation.py) compare prey survival and reproductive success. All three Phase 2F experiments use [the same founder labels and paired analysis](genesis/pressures.py).
 - [Tests](tests/) cover simulation invariants, contacts, inheritance, paired controls and recording.
