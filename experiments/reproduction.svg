@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 688" width="1000" height="688" role="img" aria-label="Worlds with successive generations of colony reproduction by rule and follow-up window">
+<rect x="0" y="0" width="1000" height="688" rx="16" fill="#0f202d"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="32" y="43" fill="#f1f6fa" font-size="25" font-weight="700" text-anchor="start">Can a daughter colony reproduce again?</text>
+<text x="968" y="43" fill="#86e3be" font-size="16" font-weight="600" text-anchor="end">Tick 20,000  /  100-tick test</text>
+<text x="32" y="76" fill="#a8bdce" font-size="16" font-weight="500" text-anchor="start">Worlds with consecutive successful splits on a single line of descent, out of 128 per rule.</text>
+<rect x="34" y="99" width="12" height="12" rx="4" fill="#3b5265"/>
+<text x="54" y="111" fill="#f1f6fa" font-size="15" font-weight="500" text-anchor="start">One or more</text>
+<rect x="190" y="99" width="12" height="12" rx="4" fill="#81ecc7"/>
+<text x="211" y="111" fill="#f1f6fa" font-size="15" font-weight="500" text-anchor="start">Two or more</text>
+<rect x="350" y="99" width="12" height="12" rx="4" fill="#ffcd93"/>
+<text x="371" y="111" fill="#f1f6fa" font-size="15" font-weight="500" text-anchor="start">Three or more</text>
+<text x="687" y="111" fill="#a8bdce" font-size="15" font-weight="600" text-anchor="end">1+</text>
+<text x="770" y="111" fill="#a8bdce" font-size="15" font-weight="600" text-anchor="end">2+</text>
+<text x="853" y="111" fill="#a8bdce" font-size="15" font-weight="600" text-anchor="end">3+</text>
+<text x="965" y="111" fill="#a8bdce" font-size="15" font-weight="600" text-anchor="end">Longest</text>
+<path d="M32 129 L968 129" stroke="#2d4554" stroke-width="1" fill="none"/>
+<text x="32" y="163" fill="#a6b8c9" font-size="16" font-weight="600" text-anchor="start">Independent cells</text>
+<rect x="285" y="149" width="320" height="18" rx="4" fill="#1a3240"/>
+<text x="687" y="164" fill="#f1f6fa" font-size="18" font-weight="650" text-anchor="end">0</text>
+<text x="770" y="164" fill="#81ecc7" font-size="18" font-weight="650" text-anchor="end">0</text>
+<text x="853" y="164" fill="#ffcd93" font-size="18" font-weight="650" text-anchor="end">0</text>
+<text x="965" y="164" fill="#f1f6fa" font-size="18" font-weight="650" text-anchor="end">0</text>
+<text x="32" y="206" fill="#84d5ff" font-size="16" font-weight="600" text-anchor="start">Adhesion alone</text>
+<rect x="285" y="192" width="320" height="18" rx="4" fill="#1a3240"/>
+<rect x="285" y="192" width="222.5" height="18" rx="4" fill="#3b5265"/>
+<rect x="285" y="192" width="35" height="18" rx="4" fill="#81ecc7"/>
+<rect x="285" y="192" width="7.5" height="18" rx="3.515625" fill="#ffcd93"/>
+<text x="687" y="207" fill="#f1f6fa" font-size="18" font-weight="650" text-anchor="end">89</text>
+<text x="770" y="207" fill="#81ecc7" font-size="18" font-weight="650" text-anchor="end">14</text>
+<text x="853" y="207" fill="#ffcd93" font-size="18" font-weight="650" text-anchor="end">3</text>
+<text x="965" y="207" fill="#f1f6fa" font-size="18" font-weight="650" text-anchor="end">3</text>
+<text x="32" y="249" fill="#ffcd93" font-size="16" font-weight="600" text-anchor="start">Fixed 10%</text>
+<rect x="285" y="235" width="320" height="18" rx="4" fill="#1a3240"/>
+<rect x="285" y="235" width="200" height="18" rx="4" fill="#3b5265"/>
+<rect x="285" y="235" width="47.5" height="18" rx="4" fill="#81ecc7"/>
+<text x="687" y="250" fill="#f1f6fa" font-size="18" font-weight="650" text-anchor="end">80</text>
+<text x="770" y="250" fill="#81ecc7" font-size="18" font-weight="650" text-anchor="end">19</text>
+<text x="853" y="250" fill="#ffcd93" font-size="18" font-weight="650" text-anchor="end">0</text>
+<text x="965" y="250" fill="#f1f6fa" font-size="18" font-weight="650" text-anchor="end">2</text>
+<text x="32" y="292" fill="#81ecc7" font-size="16" font-weight="600" text-anchor="start">10% with reserve</text>
+<rect x="285" y="278" width="320" height="18" rx="4" fill="#1a3240"/>
+<rect x="285" y="278" width="210" height="18" rx="4" fill="#3b5265"/>
+<rect x="285" y="278" width="20" height="18" rx="4" fill="#81ecc7"/>
+<text x="687" y="293" fill="#f1f6fa" font-size="18" font-weight="650" text-anchor="end">84</text>
+<text x="770" y="293" fill="#81ecc7" font-size="18" font-weight="650" text-anchor="end">8</text>
+<text x="853" y="293" fill="#ffcd93" font-size="18" font-weight="650" text-anchor="end">0</text>
+<text x="965" y="293" fill="#f1f6fa" font-size="18" font-weight="650" text-anchor="end">2</text>
+<text x="32" y="335" fill="#c2b6fa" font-size="16" font-weight="600" text-anchor="start">Mutable rate + both limits</text>
+<rect x="285" y="321" width="320" height="18" rx="4" fill="#1a3240"/>
+<rect x="285" y="321" width="200" height="18" rx="4" fill="#3b5265"/>
+<rect x="285" y="321" width="30" height="18" rx="4" fill="#81ecc7"/>
+<rect x="285" y="321" width="5" height="18" rx="2.34375" fill="#ffcd93"/>
+<text x="687" y="336" fill="#f1f6fa" font-size="18" font-weight="650" text-anchor="end">80</text>
+<text x="770" y="336" fill="#81ecc7" font-size="18" font-weight="650" text-anchor="end">12</text>
+<text x="853" y="336" fill="#ffcd93" font-size="18" font-weight="650" text-anchor="end">2</text>
+<text x="965" y="336" fill="#f1f6fa" font-size="18" font-weight="650" text-anchor="end">3</text>
+<path d="M32 361 L968 361" stroke="#2d4554" stroke-width="1" fill="none"/>
+<text x="32" y="398" fill="#f1f6fa" font-size="21" font-weight="700" text-anchor="start">How much does the follow-up period matter?</text>
+<text x="32" y="427" fill="#a8bdce" font-size="15" font-weight="500" text-anchor="start">All 512 bond-enabled worlds. The four treatments share the same 128 seeds.</text>
+<text x="34" y="465" fill="#a8bdce" font-size="15" font-weight="600" text-anchor="start">Follow-up</text>
+<text x="354" y="465" fill="#a8bdce" font-size="15" font-weight="600" text-anchor="end">1+ split</text>
+<text x="500" y="465" fill="#a8bdce" font-size="15" font-weight="600" text-anchor="end">2+ splits</text>
+<text x="640" y="465" fill="#a8bdce" font-size="15" font-weight="600" text-anchor="end">3+ splits</text>
+<text x="791" y="465" fill="#a8bdce" font-size="15" font-weight="600" text-anchor="end">Both repeat</text>
+<text x="959" y="465" fill="#a8bdce" font-size="15" font-weight="600" text-anchor="end">Longest</text>
+<text x="34" y="502" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="start">10 ticks</text>
+<text x="354" y="502" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="end">45</text>
+<text x="500" y="502" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="end">1</text>
+<text x="640" y="502" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="end">0</text>
+<text x="791" y="502" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="end">0</text>
+<text x="959" y="502" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="end">2</text>
+<rect x="25" y="516" width="950" height="33" rx="6" fill="#1c3943"/>
+<text x="34" y="539" fill="#81ecc7" font-size="16" font-weight="700" text-anchor="start">100 ticks</text>
+<text x="354" y="539" fill="#81ecc7" font-size="16" font-weight="700" text-anchor="end">333</text>
+<text x="500" y="539" fill="#81ecc7" font-size="16" font-weight="700" text-anchor="end">53</text>
+<text x="640" y="539" fill="#81ecc7" font-size="16" font-weight="700" text-anchor="end">5</text>
+<text x="791" y="539" fill="#81ecc7" font-size="16" font-weight="700" text-anchor="end">1</text>
+<text x="959" y="539" fill="#81ecc7" font-size="16" font-weight="700" text-anchor="end">3</text>
+<text x="34" y="576" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="start">400 ticks</text>
+<text x="354" y="576" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="end">347</text>
+<text x="500" y="576" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="end">48</text>
+<text x="640" y="576" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="end">5</text>
+<text x="791" y="576" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="end">2</text>
+<text x="959" y="576" fill="#f1f6fa" font-size="16" font-weight="500" text-anchor="end">3</text>
+<path d="M32 604 L968 604" stroke="#2d4554" stroke-width="1" fill="none"/>
+<text x="32" y="635" fill="#a8bdce" font-size="15" font-weight="500" text-anchor="start">A split qualifies when at least two bonded fragments each grow and remain distinct for the full follow-up.</text>
+<text x="32" y="661" fill="#a8bdce" font-size="15" font-weight="500" text-anchor="start">“Both repeat” counts worlds where two daughters from the same split each reproduce successfully.</text>
+</g>
+</svg>

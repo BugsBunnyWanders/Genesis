@@ -13,4 +13,4 @@ dependencies = ["numpy>=1.24,<3"]
 packages = ["genesis"]
 
 [tool.setuptools.package-data]
-genesis = ["replay.html"]
+genesis = ["replay.html", "colony_replay.html"]
