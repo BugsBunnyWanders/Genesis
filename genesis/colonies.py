@@ -58,10 +58,10 @@ _RULES = {**CONDITIONS, **SHARING_CONDITIONS, **CONDITIONAL, **SINGLE_LIMITS,
 class Trial:
     """A single world. Feeding observations never affect the simulation."""
 
-    def __init__(self, seed, condition, *, hard_shells=False):
+    def __init__(self, seed, condition, *, hard_shells=False, hazards="off"):
         self.seed = seed
         self.condition = condition
-        self.world = World(seed, replace(_RULES[condition], hard_shells=hard_shells))
+        self.world = World(seed, replace(_RULES[condition], hard_shells=hard_shells, hazards=hazards))
         self.peak = self.peak_tick = self.colony_samples = self.mixed_samples = 0
         self.colony_cell_samples = self.cell_samples = self.descendant_ticks = 0
 

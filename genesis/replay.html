@@ -40,6 +40,11 @@ b{color:#97edae}.link{color:#68defc}
 #season{color:#ffb394}
 #meal{color:#b8f5d5}
 #breach{color:#ffd28d}
+#pulse{color:#ffbc86}
+#hazardnote{font-size:14px;line-height:1.5;color:#b7cdd6;margin-top:12px}
+.doseview{margin:10px 0;color:#c0d5d8;font-size:13px}
+.doseview canvas{margin:6px 0}
+.doseview strong{color:#fecc95}
 #shellnote{color:#d6e7e1;margin-top:12px;font-size:14px}
 #shellnote strong{color:#ffd28d}
 #shellstatus{color:#9de2bb;display:block;margin-top:4px}
@@ -62,6 +67,7 @@ b{color:#97edae}.link{color:#68defc}
 </header>
 <div class="controls">
   <button id="play">Play</button>
+  <button id="pulse" hidden>Next pulse</button>
   <button id="breach" hidden>Next opening</button>
   <button id="zoom" hidden>Zoom to shell</button>
   <button id="season" hidden>Next shortage</button>
@@ -84,6 +90,7 @@ b{color:#97edae}.link{color:#68defc}
   <span id="events"></span>
 </div>
 <p id="feeding" hidden></p>
+<p id="hazardnote" hidden></p>
 <div id="shellnote" hidden><strong>Gold squares</strong> guard patch centres. Each contact removes one unit of protection. An idle tick repairs a quarter unit. Mint squares are open. <span id="shellstatus"></span></div>
 <div id="decision" hidden><strong id="reason"></strong><p id="limits"></p></div>
 <div id="panels"></div>
@@ -102,6 +109,11 @@ b{color:#97edae}.link{color:#68defc}
     <div class="heading"><h2></h2><span></span></div>
     <canvas width="1152" height="1152"></canvas>
     <dl></dl>
+    <div class="doseview" hidden>
+      <strong></strong>
+      <canvas width="920" height="340" aria-label="Close-up of the latest pulse before energy sharing"></canvas>
+      <p></p>
+    </div>
   </section>
 </template>
 <footer>
@@ -123,6 +135,8 @@ const metrics = {population:"Living cells", births:"Births", deaths:"Deaths", li
                  max_depth:"Max depth", active_bonds:"Bonds", largest_group:"Largest group", oldest_bond:"Oldest bond"};
 if (run.barriers) Object.assign(metrics, {openings:"Shells opened",solo:"Opened solo",
                                         harvest:"Core energy",intake:"Total intake"});
+if (run.hazards) Object.assign(metrics, {pulses:"Pulses",sheltered:"Sheltered hits",
+                                        spared:"Above zero¹",pulse_deaths:"Deaths on pulses"});
 if (sharing) {
   delete metrics.max_depth;
   delete metrics.largest_group;
@@ -158,7 +172,8 @@ function addPanel(frames, title) {
     section.querySelector("dl").append(item);
   }
   get("panels").append(section);
-  panels.push({frames,stats,canvas,ctx:canvas.getContext("2d"),info:section.querySelector("span")});
+  panels.push({frames,stats,canvas,ctx:canvas.getContext("2d"),info:section.querySelector("span"),
+               doseview:section.querySelector(".doseview"),hits:run.hazards ? frames.filter(f=>f.pulse) : []});
 }
 const rateTitle = run.evolving ? "Mutable rate" : percent(run.sharing_rate);
 const ruleTitle = run.evolving_limit === "reserve" ? "Reserve only" :
@@ -270,7 +285,68 @@ function magnify(panel) {
   }
   ctx.restore();
 }
+const flashes = run.hazards ? timeline.filter(f=>f.pulse) : [];
+if (run.hazards) {
+  document.title = "Project Genesis · Directional pulses";
+  get("title").textContent = run.hazards.mode==="uniform" ? "Uniform exposure" : "Who gets shelter?";
+  get("pulse").hidden = get("hazardnote").hidden = false;
+  get("hazardnote").textContent = "Each pulse costs up to "+run.hazards.dose+" energy per cell. "+
+    (run.hazards.mode==="uniform" ? "Every cell takes the full dose. " : "Nearby cells can block the pulse even without bonds. ")+
+    "¹ Counts hits where shelter kept a cell above zero before sharing. Deaths on pulse ticks include all causes.";
+}
 const shortest = d => d - size * Math.round(d / size);
+function drawPulse(panel,tick) {
+  const view=panel.doseview;
+  const hit=panel.hits.filter(f=>f.tick<=tick).at(-1);
+  view.hidden=!hit;
+  if (!hit || panel.shown===hit) return;
+  panel.shown=hit;
+  const {angle,cells,bonds}=hit.pulse, full=run.hazards.dose;
+  if (!run.radius) {
+    view.querySelector("canvas").hidden=true;
+    view.querySelector("strong").textContent="Pulse at tick "+hit.tick;
+    view.querySelector("p").textContent="All "+cells.length+" point cells lost "+full+" energy each.";
+    return;
+  }
+  const target=cells.reduce((a,b)=>b[3]<a[3]?b:a);
+  const g=view.querySelector("canvas").getContext("2d"),r=52;
+  const coords=new Map();
+  // Rotate the local picture so the incident direction always points right.
+  for(const [id,x,y,d] of cells) {
+    const u=shortest(x-target[1])*r/run.radius, v=shortest(y-target[2])*r/run.radius;
+    coords.set(id,[610+u*Math.cos(angle)+v*Math.sin(angle),
+                    170+v*Math.cos(angle)-u*Math.sin(angle),d]);
+  }
+  g.fillStyle="#0b1b22"; g.fillRect(0,0,920,340);
+  for(let y=30;y<340;y+=35) {
+    g.fillStyle="#483931"; g.fillRect(0,y,920,2);
+    g.strokeStyle="#ffb77f"; g.lineWidth=3;g.beginPath();g.moveTo(16,y);g.lineTo(78,y);
+    g.moveTo(68,y-7);g.lineTo(78,y);g.lineTo(68,y+7);g.stroke();
+  }
+  if (run.hazards.mode==="shielded") {
+    g.fillStyle="rgba(74,201,170,.22)";
+    for(const [x,y] of coords.values()) g.fillRect(x,y-r,6*r,2*r);
+  }
+  g.strokeStyle="#70ccff";g.lineWidth=5;
+  for(const [a,b] of bonds){
+    const [x,y]=coords.get(a), [u,v]=coords.get(b);
+    if (Math.hypot(x-u,y-v)>size*r/run.radius/2) continue;
+    g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();
+  }
+  for(const [id,[x,y,d]] of coords) {
+    if(x < -r || y < -r || x>920+r || y>340+r) continue;
+    g.fillStyle=d<full?"#83ebc6":"#ffbb87";g.strokeStyle="#071115";g.lineWidth=4;
+    g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();g.stroke();
+    if(id===target[0]){
+      g.strokeStyle="#fff";g.beginPath();g.arc(x,y,r+7,0,2*Math.PI);g.stroke();
+    }
+    g.fillStyle="#071115";g.textAlign="center";g.font="bold 27px system-ui";g.fillText(d.toFixed(2),x,y+9);
+  }
+  view.querySelector("strong").textContent="Pulse at tick "+hit.tick+" · "+cells.filter(c=>c[3]<full).length+
+    " of "+cells.length+" cells sheltered";
+  view.querySelector("p").textContent="Pulse travels left to right in this rotated view. Numbers show energy lost before sharing. "+
+    "Cell #"+target[0]+" (white ring) avoided "+(100*(1-target[3]/full)).toFixed(1)+"% of the dose.";
+}
 function draw(panel, i) {
   const {frames,stats,ctx,info} = panel;
   const f = frames[Math.min(i,frames.length - 1)];
@@ -427,6 +503,10 @@ function render(i) {
     get("season").disabled = !next;
   }
   for (const panel of panels) draw(panel,i);
+  if (run.hazards) {
+    get("pulse").disabled=!flashes.some(f=>f.tick>i);
+    for(const panel of panels) drawPulse(panel,i);
+  }
   if (run.barriers) {
     if (zoomed) for (const panel of panels) magnify(panel);
     get("zoom").textContent = zoomed ? "Whole world" : "Zoom to shell";
@@ -484,6 +564,7 @@ function jumpTo(frames) {
 }
 get("jump").onclick = () => jumpTo(jumps);
 get("season").onclick = () => jumpTo(changes);
+get("pulse").onclick = () => jumpTo(flashes);
 get("breach").onclick = () => {
   const next = breaches.find(b => b.tick > index);
   if (next) { focusSite = next.site; zoomed = true; render(next.tick); }

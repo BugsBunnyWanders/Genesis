@@ -6,6 +6,7 @@ import numpy as np
 
 from . import brain, physics
 from .shells import Shells
+from .hazards import Pulses
 
 
 def parse_sharing_rate(value):
@@ -44,12 +45,17 @@ class Rules:
     sharing_limit_sd: float = 0.05
     evolving_limit: str = "both"
     hard_shells: bool = False
+    hazards: str = "off"
 
     @property
     def patch_count(self):
         return (self.food_sites + 1) // 2 if self.rich_patches else self.food_sites
 
     def __post_init__(self):
+        if self.hazards not in ("off", "shielded", "uniform"):
+            raise ValueError("Expected off, shielded or uniform hazards")
+        if self.hazards == "shielded" and self.radius <= 0:
+            raise ValueError("Physical shielding requires cells with positive radius")
         if self.size < 4 or self.founders < 1 or self.divide_at <= 0:
             raise ValueError("Use size >= 4, at least one founder and positive division energy")
         if not 1 <= self.food_sites <= self.size ** 2:
@@ -207,6 +213,7 @@ class World:
         self.sources = diffuse(self.sources, 0.18, 0)
         self.food_cycle = FoodCycle(sites, self.sources, weight) if rules.cycling_food else None
         self.shells = Shells(sites, size) if rules.hard_shells else None
+        self.hazards = Pulses(seed, rules.hazards == "shielded") if rules.hazards != "off" else None
         self.food[:] = self.sources * 8
         self.signal = np.zeros_like(self.food)
         self.pos = self.rng.uniform(0, size, (n, 2))
@@ -292,10 +299,14 @@ class World:
         # Local policy-gradient update. Recent actions receive some delayed credit.
         self.trace = 0.8 * self.trace + gradient
         self.learned += r.learning_rate * reward[:, None, None] * self.trace
+        if self.hazards:
+            self.hazards.apply(self)
         # Only still-intact links participate. A newborn's first exchange
         # happens next tick. The controller is rewarded for its own foraging.
         if (r.sharing_rate or r.evolve_permeability) and self.bonds:
             self._share()
+        if self.hazards:
+            self.hazards.finish(self)
         self._renew()
 
     def _regulate(self, available, edges, proposed):

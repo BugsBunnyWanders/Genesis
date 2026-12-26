@@ -3,7 +3,7 @@
 When a cell divides, does its family do better if the two cells stay together? Genesis is a 2D artificial-life simulation built with Python and NumPy. Each cell steers using two chemical readings, an energy level and a small recurrent controller.
 
 [Project plan](PLAN.md) · [Adhesion](experiments/README.md) · [Fixed sharing](experiments/SHARING.md) · [Evolving permeability](experiments/PERMEABILITY.md)
-· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Sharing with stronger bonds](experiments/STRONG-BONDS.md) · [Conditional sharing](experiments/CONDITIONAL.md) · [Reserve vs threshold](experiments/LIMITS.md) · [Colony reproduction](experiments/REPRODUCTION.md) · [Hard-shell food](experiments/HARD-FOOD.md) · [Genesis Prime](PLAN.md#genesis-prime)
+· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Sharing with stronger bonds](experiments/STRONG-BONDS.md) · [Conditional sharing](experiments/CONDITIONAL.md) · [Reserve vs threshold](experiments/LIMITS.md) · [Colony reproduction](experiments/REPRODUCTION.md) · [Hard-shell food](experiments/HARD-FOOD.md) · [Physical shielding](experiments/SHIELDING.md) · [Genesis Prime](PLAN.md#genesis-prime)
 
 ## Run the first experiment
 
@@ -99,10 +99,21 @@ Select **Next opening** to zoom both worlds onto the same food patch. Scrub back
 
 Seed 3 compares independent cells on the left with adhesion alone on the right. At tick 84 the right population opens a shell at patch 10. Four distinct cells contributed since the last complete repair. They need not be present at the same time. Add `--sharing` to compare adhesion alone with passive 10% sharing instead.
 
+## Watch a hazard pulse
+
+```sh
+python -m genesis --seed 42 --ticks 1000 --cycling-food --colony-bonds --hazards --compare --replay runs/pulses.html
+```
+
+Choose **Next pulse**. The left panel shows independent cells. The right panel allows bonds. Below each map the latest pulse appears in a rotated close-up, travelling from left to right. A white ring marks a cell that received the smallest dose in that world. The two close-ups may show different places. Orange cells take the full dose and green cells receive some shelter. Numbers show the energy lost before transfers, death and division. The map above shows positions after the step.
+
+Add `--sharing` to compare adhesion alone with passive 10% sharing. Use `--hazards uniform` for the same schedule with no shadows. You can also combine `--hard-shells` and `--hazards` for exploration. The [Phase 2F-B experiment](experiments/SHIELDING.md) leaves shells off to isolate the effect of the pulses.
+
 ## Options
 
 | Option | Behaviour |
 | --- | --- |
+| `--hazards [shielded\|uniform]` | Pulse at tick 251 and every 149 ticks thereafter. Defaults to geometric shielding when this option is present. Omit it to disable hazards. |
 | `--hard-shells` | Protect each patch centre while leaving surrounding food available. A shell opens with six units of contact and stays open for 12 ticks including the breach. |
 | Default | Phase 2B with physical contacts and heritable adhesion |
 | `--no-adhesion` | Phase 2A with identical contact physics and the bond mechanism disabled |
@@ -195,6 +206,13 @@ python -m genesis.hard_food --summarize experiments/hard-food.csv --baseline exp
 python -m genesis.hard_food --seeds 128 --workers 4 --csv runs/hard-food.csv --baseline experiments/reproduction.csv
 ```
 
+For [Phase 2F-B](experiments/SHIELDING.md), read the eight populations per seed or regenerate the entire comparison. The optional baseline supplies the corresponding five worlds per seed without hazards or shells.
+
+```sh
+python -m genesis.shielding --summarize experiments/shielding.csv --baseline experiments/reproduction.csv
+python -m genesis.shielding --seeds 128 --workers 4 --csv runs/shielding.csv --baseline experiments/reproduction.csv
+```
+
 The experiments print paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches founders. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.
 
 To reproduce the [Phase 1 comparison](PLAN.md#first-experiment), run these commands.
@@ -215,4 +233,5 @@ python -m genesis --point-cells --seed 42 --ticks 500 --no-learning
 - [Lineages](genesis/lineages.py) tracks colony identities. [Reproduction](genesis/reproduction.py) runs the matched experiments and records genealogies. [Competition](genesis/competition.py) assigns two inherited strategies within the same world.
 - [CLI](genesis/__main__.py) records frames for the [offline replay](genesis/replay.html).
 - [Shells](genesis/shells.py) controls access to patch centres. [Hard-shell experiments](genesis/hard_food.py) measure colony formation and performance against independent cells.
+- [Hazards](genesis/hazards.py) calculates exposure from cell positions. [Shielding experiments](genesis/shielding.py) compare the effect of shadows and bonding. Both Phase 2F experiments use [the same founder labels and paired analysis](genesis/pressures.py).
 - [Tests](tests/) cover simulation invariants, contacts, inheritance, paired controls and recording.

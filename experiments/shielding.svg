@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1036" height="479" viewBox="0 0 1036 479" role="img" aria-label="Mean differences in living descendants with paired 95% bootstrap intervals">
+<rect width="1036" height="479" rx="16" fill="#10232e"/>
+<g font-family="DejaVu Sans, Arial, sans-serif">
+<text x="32" y="46" fill="#f3f6f8" font-weight="700" font-size="25" text-anchor="start">Which rule helps Bob leave more descendants?</text>
+<text x="1004" y="46" fill="#94efc8" font-weight="700" font-size="15" text-anchor="end">TICK 20,000</text>
+<text x="32" y="78" fill="#a4bac5" font-weight="500" font-size="16" text-anchor="start">Each row shows the average difference from independent cells over 128 matched seeds.</text>
+<path d="M32 103 L1004 103" stroke="#314553" stroke-width="1" stroke-linecap="round" fill="none"/>
+<text x="32" y="137" fill="#f3f6f8" font-weight="600" font-size="15" text-anchor="start">Pulse world</text>
+<text x="332" y="137" fill="#f3f6f8" font-weight="600" font-size="15" text-anchor="end">Mean</text>
+<text x="1004" y="137" fill="#f3f6f8" font-weight="600" font-size="15" text-anchor="end">Gap  [95% interval]</text>
+<text x="395" y="137" fill="#a4bac5" font-weight="600" font-size="14" text-anchor="middle">−30</text>
+<path d="M395 155 L395 379" stroke="#314553" stroke-width="1" stroke-linecap="round" fill="none"/>
+<text x="477.5" y="137" fill="#a4bac5" font-weight="600" font-size="14" text-anchor="middle">−15</text>
+<path d="M477.5 155 L477.5 379" stroke="#314553" stroke-width="1" stroke-linecap="round" fill="none"/>
+<text x="560" y="137" fill="#f3f6f8" font-weight="600" font-size="14" text-anchor="middle">0</text>
+<path d="M560 155 L560 379" stroke="#aeccd6" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+<text x="642.5" y="137" fill="#a4bac5" font-weight="600" font-size="14" text-anchor="middle">+15</text>
+<path d="M642.5 155 L642.5 379" stroke="#314553" stroke-width="1" stroke-linecap="round" fill="none"/>
+<text x="725" y="137" fill="#a4bac5" font-weight="600" font-size="14" text-anchor="middle">+30</text>
+<path d="M725 155 L725 379" stroke="#314553" stroke-width="1" stroke-linecap="round" fill="none"/>
+<text x="32" y="188" fill="#f3f6f8" font-weight="600" font-size="16" text-anchor="start">Adhesion alone</text>
+<text x="332" y="188" fill="#f3f6f8" font-weight="600" font-size="17" text-anchor="end">67.71</text>
+<path d="M497.99609375 183 L602.49609375 183" stroke="#ffc48f" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M497.99609375 177 L497.99609375 189" stroke="#ffc48f" stroke-width="2" stroke-linecap="round" fill="none"/>
+<path d="M602.49609375 177 L602.49609375 189" stroke="#ffc48f" stroke-width="2" stroke-linecap="round" fill="none"/>
+<circle cx="549.81640625" cy="183" r="7.5" fill="#ffc48f" stroke="#10232e" stroke-width="2"/>
+<text x="858" y="188" fill="#ffc48f" font-weight="650" font-size="16" text-anchor="end">−1.85</text>
+<text x="1004" y="188" fill="#f3f6f8" font-weight="500" font-size="14" text-anchor="end">[−11.27, +7.73]</text>
+<text x="32" y="244" fill="#f3f6f8" font-weight="600" font-size="16" text-anchor="start">Passive 10%</text>
+<text x="332" y="244" fill="#f3f6f8" font-weight="600" font-size="17" text-anchor="end">51.84</text>
+<path d="M409.43642578125 239 L518.96591796875 239" stroke="#ffc48f" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M409.43642578125 233 L409.43642578125 245" stroke="#ffc48f" stroke-width="2" stroke-linecap="round" fill="none"/>
+<path d="M518.96591796875 233 L518.96591796875 245" stroke="#ffc48f" stroke-width="2" stroke-linecap="round" fill="none"/>
+<circle cx="462.50390625" cy="239" r="7.5" fill="#ffc48f" stroke="#10232e" stroke-width="2"/>
+<text x="858" y="244" fill="#ffc48f" font-weight="650" font-size="16" text-anchor="end">−17.73</text>
+<text x="1004" y="244" fill="#f3f6f8" font-weight="500" font-size="14" text-anchor="end">[−27.38, −7.46]</text>
+<text x="32" y="300" fill="#f3f6f8" font-weight="600" font-size="16" text-anchor="start">10% + reserve</text>
+<text x="332" y="300" fill="#f3f6f8" font-weight="600" font-size="17" text-anchor="end">60.42</text>
+<path d="M453.953125 295 L566.66123046875 295" stroke="#ffc48f" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M453.953125 289 L453.953125 301" stroke="#ffc48f" stroke-width="2" stroke-linecap="round" fill="none"/>
+<path d="M566.66123046875 289 L566.66123046875 301" stroke="#ffc48f" stroke-width="2" stroke-linecap="round" fill="none"/>
+<circle cx="509.7265625" cy="295" r="7.5" fill="#ffc48f" stroke="#10232e" stroke-width="2"/>
+<text x="858" y="300" fill="#ffc48f" font-weight="650" font-size="16" text-anchor="end">−9.14</text>
+<text x="1004" y="300" fill="#f3f6f8" font-weight="500" font-size="14" text-anchor="end">[−19.28, +1.21]</text>
+<text x="32" y="356" fill="#f3f6f8" font-weight="600" font-size="16" text-anchor="start">Rate + both limits</text>
+<text x="332" y="356" fill="#f3f6f8" font-weight="600" font-size="17" text-anchor="end">62.68</text>
+<path d="M468.8611328125 351 L574.13671875 351" stroke="#ffc48f" stroke-width="3" stroke-linecap="round" fill="none"/>
+<path d="M468.8611328125 345 L468.8611328125 357" stroke="#ffc48f" stroke-width="2" stroke-linecap="round" fill="none"/>
+<path d="M574.13671875 345 L574.13671875 357" stroke="#ffc48f" stroke-width="2" stroke-linecap="round" fill="none"/>
+<circle cx="522.14453125" cy="351" r="7.5" fill="#ffc48f" stroke="#10232e" stroke-width="2"/>
+<text x="858" y="356" fill="#ffc48f" font-weight="650" font-size="16" text-anchor="end">−6.88</text>
+<text x="1004" y="356" fill="#f3f6f8" font-weight="500" font-size="14" text-anchor="end">[−16.57, +2.57]</text>
+<path d="M32 385 L1004 385" stroke="#314553" stroke-width="1" stroke-linecap="round" fill="none"/>
+<text x="32" y="420" fill="#f3f6f8" font-weight="550" font-size="16" text-anchor="start">Independent cells averaged 69.56 living descendants. Extinct populations count as zero.</text>
+<text x="32" y="449" fill="#a4bac5" font-weight="500" font-size="15" text-anchor="start">Right of zero favours the row. A line touching or crossing zero leaves the direction uncertain.</text>
+</g>
+</svg>
