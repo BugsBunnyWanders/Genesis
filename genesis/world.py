@@ -5,6 +5,7 @@ from math import ceil, sqrt
 import numpy as np
 
 from . import brain, physics
+from .shells import Shells
 
 
 def parse_sharing_rate(value):
@@ -42,6 +43,7 @@ class Rules:
     conditional_sharing: bool = False
     sharing_limit_sd: float = 0.05
     evolving_limit: str = "both"
+    hard_shells: bool = False
 
     @property
     def patch_count(self):
@@ -139,13 +141,21 @@ class FoodCycle:
         return self.refills[group]
 
 
-def feed(food, positions):
+def feed(food, positions, shells=None, ids=None):
     """Allocate at most one energy unit per cell, with equal shares on contention."""
     x, y = positions.astype(int).T
     sites = y * food.shape[1] + x
     demand = np.bincount(sites, minlength=food.size).reshape(food.shape)
+    if shells is not None:
+        # Keep the original head counts for fair division, including on
+        # closed tiles where zero food is taken.
+        consumers = demand[y, x]
+        shells.filter_demand(food.ravel(), demand.ravel(), sites, ids)
     taken = np.minimum(food, demand)
     food -= taken
+    if shells is not None:
+        shells.record(taken.ravel())
+        return taken[y, x] / consumers
     return taken[y, x] / demand[y, x]
 
 
@@ -196,6 +206,7 @@ class World:
         self.sources.flat[sites] = weight
         self.sources = diffuse(self.sources, 0.18, 0)
         self.food_cycle = FoodCycle(sites, self.sources, weight) if rules.cycling_food else None
+        self.shells = Shells(sites, size) if rules.hard_shells else None
         self.food[:] = self.sources * 8
         self.signal = np.zeros_like(self.food)
         self.pos = self.rng.uniform(0, size, (n, 2))
@@ -273,7 +284,7 @@ class World:
                 self._drop_bonds(broken)
         else:
             self.pos = (self.pos + drive) % r.size
-        intake = feed(self.food, self.pos)
+        intake = feed(self.food, self.pos, self.shells, self.ids)
         if observe_feeding is not None:
             observe_feeding(self, intake)
         reward = intake - r.cost

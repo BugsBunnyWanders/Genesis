@@ -3,7 +3,7 @@
 When a cell divides, does its family do better if the two cells stay together? Genesis is a 2D artificial-life simulation built with Python and NumPy. Each cell steers using two chemical readings, an energy level and a small recurrent controller.
 
 [Project plan](PLAN.md) · [Adhesion](experiments/README.md) · [Fixed sharing](experiments/SHARING.md) · [Evolving permeability](experiments/PERMEABILITY.md)
-· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Sharing with stronger bonds](experiments/STRONG-BONDS.md) · [Conditional sharing](experiments/CONDITIONAL.md) · [Reserve vs threshold](experiments/LIMITS.md) · [Colony reproduction](experiments/REPRODUCTION.md) · [Genesis Prime](PLAN.md#genesis-prime)
+· [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Sharing with stronger bonds](experiments/STRONG-BONDS.md) · [Conditional sharing](experiments/CONDITIONAL.md) · [Reserve vs threshold](experiments/LIMITS.md) · [Colony reproduction](experiments/REPRODUCTION.md) · [Hard-shell food](experiments/HARD-FOOD.md) · [Genesis Prime](PLAN.md#genesis-prime)
 
 ## Run the first experiment
 
@@ -89,10 +89,21 @@ Open the replay in a browser. Select each split to see the parent and its daught
 
 Seed 36 shows both daughters of colony #88 reproducing. The replay follows all successful branches of the family containing the longest chain. The JSON file includes every colony in the selected world, its founding cell IDs, size changes, parent, daughters and end tick. The IDs in the replay refer to that same genealogy. A connected pair counts as a tracking unit. Each reproducing parent must have at least four cells to leave two bonded pieces.
 
+## Watch a shell open
+
+```sh
+python -m genesis --seed 3 --ticks 1000 --cycling-food --colony-bonds --hard-shells --compare --replay runs/shells.html
+```
+
+Select **Next opening** to zoom both worlds onto the same food patch. Scrub back a few ticks to see how cells wore down the barrier. A gold square marks a protected centre. Its bar shows remaining protection. A mint square shows how long the food will stay accessible. **Whole world** returns to the map.
+
+Seed 3 compares independent cells on the left with adhesion alone on the right. At tick 84 the right population opens a shell at patch 10. Four distinct cells contributed since the last complete repair. They need not be present at the same time. Add `--sharing` to compare adhesion alone with passive 10% sharing instead.
+
 ## Options
 
 | Option | Behaviour |
 | --- | --- |
+| `--hard-shells` | Protect each patch centre while leaving surrounding food available. A shell opens with six units of contact and stays open for 12 ticks including the breach. |
 | Default | Phase 2B with physical contacts and heritable adhesion |
 | `--no-adhesion` | Phase 2A with identical contact physics and the bond mechanism disabled |
 | `--sharing [RATE]` | Enable Phase 2C. A single bond transfers 10% of the difference in available reserves per tick by default. Use a rate above 0 and at most 0.5. |
@@ -177,6 +188,13 @@ python -m genesis.reproduction --seeds 128 --workers 4 --csv runs/reproduction.c
 python -m genesis.competition --seeds 128 --workers 4 --csv runs/competition.csv
 ```
 
+For [Phase 2F-A](experiments/HARD-FOOD.md), the first command reads the six hard-shell populations per seed. The second regenerates them. The optional `--baseline` argument measures how relative performance changed from the corresponding five [Phase 2E](experiments/REPRODUCTION.md) populations with exposed food.
+
+```sh
+python -m genesis.hard_food --summarize experiments/hard-food.csv --baseline experiments/reproduction.csv
+python -m genesis.hard_food --seeds 128 --workers 4 --csv runs/hard-food.csv --baseline experiments/reproduction.csv
+```
+
 The experiments print paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches founders. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions when checking repeatability.
 
 To reproduce the [Phase 1 comparison](PLAN.md#first-experiment), run these commands.
@@ -196,4 +214,5 @@ python -m genesis --point-cells --seed 42 --ticks 500 --no-learning
 - [Colonies](genesis/colonies.py) measures connected groups, uneven feeding and living descendants across patch layouts, bond limits and sharing rules.
 - [Lineages](genesis/lineages.py) tracks colony identities. [Reproduction](genesis/reproduction.py) runs the matched experiments and records genealogies. [Competition](genesis/competition.py) assigns two inherited strategies within the same world.
 - [CLI](genesis/__main__.py) records frames for the [offline replay](genesis/replay.html).
+- [Shells](genesis/shells.py) controls access to patch centres. [Hard-shell experiments](genesis/hard_food.py) measure colony formation and performance against independent cells.
 - [Tests](tests/) cover simulation invariants, contacts, inheritance, paired controls and recording.

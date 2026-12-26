@@ -9,6 +9,7 @@ import numpy as np
 
 from .colonies import MIN_COLONY, TOLERANCE
 from .physics import components
+from .shells import Shells
 from .world import FoodCycle, Rules, World, parse_sharing_rate
 
 
@@ -17,7 +18,9 @@ def summary(world, membranes):
     stats.update(world.sharing_stats())
     if membranes:
         stats.update(world.membrane_stats())
-    if membranes or world.rules.rich_patches or world.rules.bond_tolerance != 1:
+    if world.shells:
+        stats.update(world.shells.stats())
+    if membranes or world.rules.rich_patches or world.rules.bond_tolerance != 1 or world.shells:
         stats["descendants"] = int(np.count_nonzero(world.parent >= 0))
     return stats
 
@@ -38,6 +41,12 @@ def frame(world, membranes=False):
         data["dry_sites"] = [] if group is None else world.food_cycle.groups[group].tolist()
     if world.rules.conditional_sharing:
         data["limit"] = world.last_limit
+    if world.shells:
+        s = world.shells
+        if not world.tick:
+            data["sites"] = s.sites.tolist()
+        data["shells"] = [[int(d) / s.QUARTERS, int(left), s.last_opened.get(i, 0)]
+                          for i, (d, left) in enumerate(zip(s.damage, s.remaining))]
     return data
 
 
@@ -71,6 +80,8 @@ def main():
     cli.add_argument("--no-learning", action="store_true", help="keep inherited behaviour only")
     cli.add_argument("--cycling-food", action="store_true",
                      help="periodically deplete and restore groups of food patches")
+    cli.add_argument("--hard-shells", action="store_true",
+                     help="protect the centre of each patch with a renewable shell")
     cli.add_argument("--rich-patches", action="store_true",
                      help="concentrate the same food budget in eight separated patches")
     cli.add_argument("--colony-bonds", action="store_true",
@@ -110,6 +121,7 @@ def main():
         cli.error("colony bonds require adhesion")
 
     rules = Rules(adhesion=not (args.no_adhesion or args.point_cells),
+                  hard_shells=args.hard_shells,
                   cycling_food=args.cycling_food,
                   rich_patches=args.rich_patches,
                   bond_tolerance=TOLERANCE if args.colony_bonds else 1.0,
@@ -155,6 +167,9 @@ def main():
         if rules.cycling_food:
             data["cycle"] = dict(patches=rules.patch_count, warmup=FoodCycle.WARMUP,
                                  dry=FoodCycle.DRY, slot=FoodCycle.SLOT)
+        if rules.hard_shells:
+            data["barriers"] = dict(sites=recording[0]["sites"],
+                                    strength=Shells.STRENGTH, duration=Shells.OPEN_TICKS)
         if rules.rich_patches or args.colony_bonds:
             data["colonies"] = dict(patches=rules.patch_count, tolerance=rules.bond_tolerance,
                                     minimum=MIN_COLONY)
