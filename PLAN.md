@@ -23,7 +23,7 @@ We will introduce capabilities in stages. Each stage asks whether evolution and 
 | Stage | Capability | Question |
 | --- | --- | --- |
 | 1 · Single-cell survival | **Implemented.** Renewable food, chemical sensing, movement, energy use, learning, division, mutation and death. | Can cells forage using local information? How much does lifetime learning help? |
-| 2 · Division, adhesion and energy sharing | **Phases 2A–2D implemented.** Cells collide, inherit adhesion and membrane permeability, and can exchange stored energy along breakable bonds. Donors can also inherit limits on when to share. | Do connected families leave more descendants? How does sharing change their success? |
+| 2 · Division, adhesion and energy sharing | **Phases 2A–2E implemented.** Cells can form breakable bonds and exchange energy subject to inherited limits. An observer follows colony ancestry through splits. | Do connected families leave more descendants? Can fragments grow and split again across generations? |
 | 3 · Intercellular signalling | Let neighbouring cells send and receive local signals without assigning meanings to them. | Does one cell's signal change another's behaviour in a way that helps the group? |
 | 4 · Specialisation | Let cells develop different sensitivities, conductivity, contractility, rigidity and energy storage. | Can division of labour emerge and recur in descendants? |
 | 5 · Light and occlusion | Add light propagation, shadows, opacity and mutable receptor sensitivity and placement. | Can a lineage progress from detecting brightness to distinguishing direction or spatial patterns? |
@@ -87,13 +87,16 @@ In this baseline cells can overlap, so a dense cluster of one colour may simply 
 - **Energy sharing in larger colonies.** [Compare adhesion alone, fixed 10% sharing and mutable sharing](experiments/STRONG-BONDS.md). Keep the original 16 patches, rotating shortages and 2.5× extension limit in all three worlds. Count living descendants and check survival separately across 128 matched seeds.
 - **Conditional sharing.** [Test whether donors benefit from regulating transfers](experiments/CONDITIONAL.md). Let newborns inherit and mutate a protected energy reserve and a threshold for helping a neighbour. Compare each version with passive sharing under the same permeability rule, then with adhesion alone. Track how often cells limit transfers and how that affects rescues, division delays and living descendants.
 - **Separate sharing limits.** [Let one limit evolve at a time](experiments/LIMITS.md). Compare protecting the donor's own reserve with checking the neighbour's energy. Run both rules on the same 128 seeds at fixed 10% and with mutable permeability. Use the passive and joint runs to measure what each limit adds, and check survival separately from living descendants.
-- **Deferred.** New food types, signalling and group-level reproduction are outside these comparisons. Keep each treatment available as a control for future experiments.
+- **2E-A · Colony tracking.** Follow connected groups of at least two cells at tick boundaries. Keep the colony ID through growth and partial loss while one bonded piece continues. Track original members, size, lifetime, parent and daughters separately from a cell's founding family.
+- **2E-B · Natural fragmentation.** Trace a split when two or more pieces each retain a bond from the parent. Only count reproduction when at least two pieces grow and remain distinct through the next 100 ticks. Also evaluate 10 and 400 ticks. No colony receives a growth or survival bonus.
+- **2E-C · Recurrence.** [Compare colony reproduction](experiments/REPRODUCTION.md) in five matched worlds per seed. Check whether one or several daughters can reproduce again. Separately, put families with and without reserve-limited sharing in the same world to compare living descendants directly.
+- **Deferred.** New food types, signalling and any explicit group-level reproductive machinery remain outside these comparisons. Preserve the existing treatments as controls.
 
 ### Evidence for the milestone
 
 The first question is whether descendants of adhesive founders have a reproducible advantage. The [matched runs](experiments/README.md) count living descendants per original founder, including families that died out, and measure how long bonds persist. The simulation counts individual cell divisions as births.
 
-A connected group lasting ten ticks is a useful diagnostic. Establishing a stable multicellular lineage also requires a definition of group reproduction, evidence that groups persist or recur across generations and a reproducible fitness advantage. Those questions remain open.
+Phase 2E distinguishes repeated group reproduction from one founder's descendants simply remaining alive. Repeated fragmentation is one test of continuity. Establishing a stable multicellular lineage also requires sustained replacement of groups and evidence of a reproducible fitness advantage.
 
 ## Genesis Prime
 

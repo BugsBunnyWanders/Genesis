@@ -44,7 +44,15 @@ SINGLE_LIMITS = {
     f"{trait}_{rate}": replace(CONDITIONAL[f"conditional_{rate}"], evolving_limit=trait)
     for rate in PASSIVE_BY_RATE for trait in ("reserve", "threshold")
 }
-_RULES = {**CONDITIONS, **SHARING_CONDITIONS, **CONDITIONAL, **SINGLE_LIMITS}
+REPRODUCTION_CONDITIONS = {
+    "independent": replace(SHARING_CONDITIONS["adhesion"], adhesion=False),
+    "adhesion": SHARING_CONDITIONS["adhesion"],
+    "fixed": SHARING_CONDITIONS["fixed"],
+    "reserve_fixed": SINGLE_LIMITS["reserve_fixed"],
+    "conditional_mutable": CONDITIONAL["conditional_mutable"],
+}
+_RULES = {**CONDITIONS, **SHARING_CONDITIONS, **CONDITIONAL, **SINGLE_LIMITS,
+          **REPRODUCTION_CONDITIONS}
 
 
 class Trial:
@@ -76,11 +84,13 @@ class Trial:
         self.colony_samples += int(large)
         self.mixed_samples += int(mixed)
 
-    def advance(self, checkpoint):
+    def advance(self, checkpoint, after_step=None):
         w = self.world
         while w.tick < checkpoint and len(w.energy):
             sample = (w.tick + 1) % SAMPLE_EVERY == 0
             w.step(self.observe if sample else None)
+            if after_step is not None:
+                after_step(w)
             self.descendant_ticks += int(np.count_nonzero(w.parent >= 0))
         return dict(seed=self.seed, condition=self.condition, checkpoint=checkpoint,
                     tick=w.tick, population=len(w.energy),
