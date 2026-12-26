@@ -24,6 +24,7 @@ We will introduce capabilities in stages. Each stage asks whether evolution and 
 | --- | --- | --- |
 | 1 · Single-cell survival | **Implemented.** Renewable food, chemical sensing, movement, energy use, learning, division, mutation and death. | Can cells forage using local information? How much does lifetime learning help? |
 | 2 · Division, adhesion and energy sharing | **Phases 2A–2E implemented.** Cells can form breakable bonds and exchange energy subject to inherited limits. An observer follows colony ancestry through splits. | Do connected families leave more descendants? Can fragments grow and split again across generations? |
+| 2F · Environmental pressures | **2F-A through 2F-C implemented.** Hard-shell food, directional hazards and evolving predators can be enabled separately or together. | When do the benefits of staying attached outweigh the costs? Can a rare adhesive family spread? |
 | 3 · Intercellular signalling | Let neighbouring cells send and receive local signals without assigning meanings to them. | Does one cell's signal change another's behaviour in a way that helps the group? |
 | 4 · Specialisation | Let cells develop different sensitivities, conductivity, contractility, rigidity and energy storage. | Can division of labour emerge and recur in descendants? |
 | 5 · Light and occlusion | Add light propagation, shadows, opacity and mutable receptor sensitivity and placement. | Can a lineage progress from detecting brightness to distinguishing direction or spatial patterns? |
@@ -90,13 +91,23 @@ In this baseline cells can overlap, so a dense cluster of one colour may simply 
 - **2E-A · Colony tracking.** Follow connected groups of at least two cells at tick boundaries. Keep the colony ID through growth and partial loss while one bonded piece continues. Track original members, size, lifetime, parent and daughters separately from a cell's founding family.
 - **2E-B · Natural fragmentation.** Trace a split when two or more pieces each retain a bond from the parent. Only count reproduction when at least two pieces grow and remain distinct through the next 100 ticks. Also evaluate 10 and 400 ticks. No colony receives a growth or survival bonus.
 - **2E-C · Recurrence.** [Compare colony reproduction](experiments/REPRODUCTION.md) in five matched worlds per seed. Check whether one or several daughters can reproduce again. Separately, put families with and without reserve-limited sharing in the same world to compare living descendants directly.
-- **Deferred.** New food types, signalling and any explicit group-level reproductive machinery remain outside these comparisons. Preserve the existing treatments as controls.
+- **Controls.** Preserve these worlds as a baseline for testing changes to the environment. Signalling and any explicit group-level reproductive machinery remain outside these comparisons.
 
 ### Evidence for the milestone
 
 The first question is whether descendants of adhesive founders have a reproducible advantage. The [matched runs](experiments/README.md) count living descendants per original founder, including families that died out, and measure how long bonds persist. The simulation counts individual cell divisions as births.
 
 Phase 2E distinguishes repeated group reproduction from one founder's descendants simply remaining alive. Repeated fragmentation is one test of continuity. Establishing a stable multicellular lineage also requires sustained replacement of groups and evidence of a reproducible fitness advantage.
+
+## Phase 2F · Environmental pressures
+
+Change one feature of the environment at a time. A cell's location, contacts and physical properties determine what happens to it. The environment never checks colony size, family identity or a strategy label to decide who earns food or survives.
+
+- **2F-A · Hard-shell food.** [Test protected patch centres](experiments/HARD-FOOD.md). Keep the original food budget, chemical signal mechanism, patch layout and rotating shortages. Contact wears a barrier down. A solitary cell can open it, several cells can contribute, and any visitor can feed while it is open. Compare independent cells, adhesion alone, passive 10% sharing, 10% with an evolving reserve and a mutable rate with both limits. Also start adhesion at low frequency and follow the same labelled founders in a control.
+- **2F-B · Environmental hazards.** [Test local shielding against directional pulses](experiments/SHIELDING.md). Each cell blocks some exposure according to its projected overlap with those behind it. Bonded and unbonded neighbours obey identical rules. Compare all six starting populations with uncovered food and rotating shortages, plus independent and adhesion-only populations with uniform exposure. Use the Phase 2E runs as the hazard-free baseline. Track damage, survival, descendant counts, rare founder families and colony reproduction.
+- **2F-C · Physical predation.** [Test evolving foragers](experiments/PREDATION.md) with a fixed mouth opening and a bounded grip. Hunters spend energy to survive and pursue prey. Captures finance survival and division. Offspring inherit speed, turning ability and grip strength with mutations. Match the starting hunters across populations and let their numbers diverge. Replay each contact without spring forces for one tick to measure when bonds prevent or enable a fit. Track hunter and prey extinction separately.
+
+For each pressure, use the same seeds with the pressure absent and present. Count living descendants including extinct families, check survival separately, and trace repeated colony reproduction. Compare sharing with adhesion alone as well as with independent cells. Preserve negative results. Move on to Phase 3 after the comparisons even if no rule consistently favours bonding. Signals may change which strategies work.
 
 ## Genesis Prime
 
@@ -113,6 +124,12 @@ Phase 2E distinguishes repeated group reproduction from one founder's descendant
 | Extinction | Count it in the results | Preserve the final state and history. Any reseeded world starts a separate branch. |
 
 If a discovery in Prime suggests a new experiment, fork a checkpoint. Keep Prime's timeline intact. A crash recovery continues the same lineage. Changing the rules or rolling back an unfavourable evolutionary outcome creates a new history.
+
+### Combining pressures in Prime
+
+The aim is one ecosystem in which all compatible, tested mechanics can interact. Ordinary and protected food, rotating shortages, local hazards and predation can coexist. Their intensity can vary across places and seasons, so a sheltered patch might support solitary cells while a different habitat rewards a connected group. Test those combinations in experimental worlds before launch. Preserve the ability of lineages to evolve different responses without assigning a preferred strategy or prescribing a fixed sharing rate to every cell.
+
+Freeze the selected laws and schedules in the launch version. Save the state of each active process, including shell damage and open timers, at checkpoints. New rules after launch belong in a separate branch. Prime has no scheduled end and no automatic reseeding.
 
 ### Running a persistent world
 

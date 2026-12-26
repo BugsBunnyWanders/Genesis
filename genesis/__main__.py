@@ -8,7 +8,10 @@ from pathlib import Path
 import numpy as np
 
 from .colonies import MIN_COLONY, TOLERANCE
+from .hazards import Pulses
 from .physics import components
+from .predators import Predators
+from .shells import Shells
 from .world import FoodCycle, Rules, World, parse_sharing_rate
 
 
@@ -17,7 +20,9 @@ def summary(world, membranes):
     stats.update(world.sharing_stats())
     if membranes:
         stats.update(world.membrane_stats())
-    if membranes or world.rules.rich_patches or world.rules.bond_tolerance != 1:
+    stats.update(world.pressure_stats())
+    if (membranes or world.rules.rich_patches or world.rules.bond_tolerance != 1
+            or world.shells or world.hazards or world.predators):
         stats["descendants"] = int(np.count_nonzero(world.parent >= 0))
     return stats
 
@@ -38,6 +43,19 @@ def frame(world, membranes=False):
         data["dry_sites"] = [] if group is None else world.food_cycle.groups[group].tolist()
     if world.rules.conditional_sharing:
         data["limit"] = world.last_limit
+    if world.predators:
+        data["hunters"] = [vars(h).copy() for h in world.predators.hunters]
+        data["attempts"] = world.predators.events
+    if world.hazards and world.hazards.last is not None:
+        angle, ids, positions, dose, bonds = world.hazards.last
+        data["pulse"] = dict(angle=angle, cells=np.column_stack((ids, positions, dose)).tolist(),
+                             bonds=[[b.parent, b.child] for b in bonds])
+    if world.shells:
+        s = world.shells
+        if not world.tick:
+            data["sites"] = s.sites.tolist()
+        data["shells"] = [[int(d) / s.QUARTERS, int(left), s.last_opened.get(i, 0)]
+                          for i, (d, left) in enumerate(zip(s.damage, s.remaining))]
     return data
 
 
@@ -59,7 +77,7 @@ def simulate(seed, rules, ticks, record, membranes=False):
         world.step(observer)
         if record:
             recording.append({**frame(world, membranes), **feeding})
-        if not len(world.energy):
+        if not world.populated():
             break
     return summary(world, membranes), recording
 
@@ -71,6 +89,13 @@ def main():
     cli.add_argument("--no-learning", action="store_true", help="keep inherited behaviour only")
     cli.add_argument("--cycling-food", action="store_true",
                      help="periodically deplete and restore groups of food patches")
+    cli.add_argument("--hard-shells", action="store_true",
+                     help="protect the centre of each patch with a renewable shell")
+    cli.add_argument("--predators", action="store_true",
+                     help="introduce four evolving foragers at tick 1001")
+    cli.add_argument("--hazards", nargs="?", choices=("shielded", "uniform"),
+                     const="shielded", default="off",
+                     help="directional pulses with geometric shadows or a uniform dose")
     cli.add_argument("--rich-patches", action="store_true",
                      help="concentrate the same food budget in eight separated patches")
     cli.add_argument("--colony-bonds", action="store_true",
@@ -108,8 +133,15 @@ def main():
         cli.error("sharing requires adhesion")
     if args.colony_bonds and (args.point_cells or args.no_adhesion):
         cli.error("colony bonds require adhesion")
+    if args.hazards == "shielded" and args.point_cells:
+        cli.error("shielding requires a positive cell radius")
+    if args.predators and args.point_cells:
+        cli.error("predation requires a positive cell radius")
 
     rules = Rules(adhesion=not (args.no_adhesion or args.point_cells),
+                  hard_shells=args.hard_shells,
+                  predation=args.predators,
+                  hazards=args.hazards,
                   cycling_food=args.cycling_food,
                   rich_patches=args.rich_patches,
                   bond_tolerance=TOLERANCE if args.colony_bonds else 1.0,
@@ -155,6 +187,15 @@ def main():
         if rules.cycling_food:
             data["cycle"] = dict(patches=rules.patch_count, warmup=FoodCycle.WARMUP,
                                  dry=FoodCycle.DRY, slot=FoodCycle.SLOT)
+        if rules.hard_shells:
+            data["barriers"] = dict(sites=recording[0]["sites"],
+                                    strength=Shells.STRENGTH, duration=Shells.OPEN_TICKS)
+        if rules.hazards != "off":
+            data["hazards"] = dict(mode=rules.hazards, first=Pulses.FIRST, period=Pulses.PERIOD,
+                                   dose=Pulses.DOSE)
+        if rules.predation:
+            data["predation"] = dict(first=Predators.FIRST, mouth=Predators.MOUTH,
+                                     efficiency=Predators.YIELD)
         if rules.rich_patches or args.colony_bonds:
             data["colonies"] = dict(patches=rules.patch_count, tolerance=rules.bond_tolerance,
                                     minimum=MIN_COLONY)

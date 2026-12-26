@@ -5,6 +5,9 @@ from math import ceil, sqrt
 import numpy as np
 
 from . import brain, physics
+from .shells import Shells
+from .hazards import Pulses
+from .predators import Predators
 
 
 def parse_sharing_rate(value):
@@ -42,12 +45,21 @@ class Rules:
     conditional_sharing: bool = False
     sharing_limit_sd: float = 0.05
     evolving_limit: str = "both"
+    hard_shells: bool = False
+    hazards: str = "off"
+    predation: bool = False
 
     @property
     def patch_count(self):
         return (self.food_sites + 1) // 2 if self.rich_patches else self.food_sites
 
     def __post_init__(self):
+        if self.predation and self.radius <= 0:
+            raise ValueError("Predation requires a positive cell radius")
+        if self.hazards not in ("off", "shielded", "uniform"):
+            raise ValueError("Expected off, shielded or uniform hazards")
+        if self.hazards == "shielded" and self.radius <= 0:
+            raise ValueError("Physical shielding requires cells with positive radius")
         if self.size < 4 or self.founders < 1 or self.divide_at <= 0:
             raise ValueError("Use size >= 4, at least one founder and positive division energy")
         if not 1 <= self.food_sites <= self.size ** 2:
@@ -139,13 +151,21 @@ class FoodCycle:
         return self.refills[group]
 
 
-def feed(food, positions):
+def feed(food, positions, shells=None, ids=None):
     """Allocate at most one energy unit per cell, with equal shares on contention."""
     x, y = positions.astype(int).T
     sites = y * food.shape[1] + x
     demand = np.bincount(sites, minlength=food.size).reshape(food.shape)
+    if shells is not None:
+        # Keep the original head counts for fair division, including on
+        # closed tiles where zero food is taken.
+        consumers = demand[y, x]
+        shells.filter_demand(food.ravel(), demand.ravel(), sites, ids)
     taken = np.minimum(food, demand)
     food -= taken
+    if shells is not None:
+        shells.record(taken.ravel())
+        return taken[y, x] / consumers
     return taken[y, x] / demand[y, x]
 
 
@@ -196,6 +216,9 @@ class World:
         self.sources.flat[sites] = weight
         self.sources = diffuse(self.sources, 0.18, 0)
         self.food_cycle = FoodCycle(sites, self.sources, weight) if rules.cycling_food else None
+        self.shells = Shells(sites, size) if rules.hard_shells else None
+        self.hazards = Pulses(seed, rules.hazards == "shielded") if rules.hazards != "off" else None
+        self.predators = Predators(seed) if rules.predation else None
         self.food[:] = self.sources * 8
         self.signal = np.zeros_like(self.food)
         self.pos = self.rng.uniform(0, size, (n, 2))
@@ -240,6 +263,20 @@ class World:
         self.flows = []
         self.rescued_ids = []
 
+    def populated(self):
+        """Surviving hunters can starve after prey extinction."""
+        return bool(len(self.energy) or (self.predators and self.predators.hunters))
+
+    def pressure_stats(self):
+        stats = self.shells.stats() if self.shells else {}
+        if self.hazards:
+            stats.update(self.hazards.stats())
+        if self.predators:
+            if self.shells:
+                stats["shell_contacts"] = stats.pop("contacts")
+            stats.update(self.predators.stats())
+        return stats
+
     def sense(self):
         """Only two local samples and the cell's own energy reach the brain."""
         def sample(offset):
@@ -260,6 +297,9 @@ class World:
         self.food = np.minimum(self.food + r.supply * sources, 5.0)
         self.signal = diffuse(self.signal, r.diffusion, r.decay) + self.food * 0.08
         if not len(self.energy):
+            if self.predators:
+                self.predators.prepare(self, None)
+                self.predators.finish(self)
             return
 
         turns, self.memory, gradient = brain.decide(
@@ -267,13 +307,17 @@ class World:
         )
         self.angle = (self.angle + 0.62 * turns) % (2 * np.pi)
         drive = r.speed * heading(self.angle)
+        if self.predators:
+            self.predators.prepare(self, drive)
         if r.radius:
             broken = physics.advance(self.pos, self.velocity, drive, self.ids, self.bonds, r)
+            if self.predators and self.predators.attempts:
+                self.predators.resolve(self, broken)
             if broken.any():
                 self._drop_bonds(broken)
         else:
             self.pos = (self.pos + drive) % r.size
-        intake = feed(self.food, self.pos)
+        intake = feed(self.food, self.pos, self.shells, self.ids)
         if observe_feeding is not None:
             observe_feeding(self, intake)
         reward = intake - r.cost
@@ -281,11 +325,19 @@ class World:
         # Local policy-gradient update. Recent actions receive some delayed credit.
         self.trace = 0.8 * self.trace + gradient
         self.learned += r.learning_rate * reward[:, None, None] * self.trace
+        if self.hazards:
+            self.hazards.apply(self)
         # Only still-intact links participate. A newborn's first exchange
         # happens next tick. The controller is rewarded for its own foraging.
         if (r.sharing_rate or r.evolve_permeability) and self.bonds:
             self._share()
+        if self.hazards:
+            self.hazards.finish(self)
+        if self.predators:
+            self.predators.finish(self)
         self._renew()
+        if self.predators and not len(self.energy):
+            self.predators.prey_extinction = self.tick
 
     def _regulate(self, available, edges, proposed):
         """Use the actual donor's two inherited limits, before any energy moves."""
