@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 568" width="1060" height="568" role="img" aria-labelledby="t d">
+<title id="t">Effect of switching signalling on at tick 20,000</title>
+<desc id="d">Differences in mean living descendants across 128 seed pairs per condition. 4 units · Baseline -3.27, 3A · 8 units -1.55, 3A · 16 units -4.32, 3B · Injury -15.04, 3C · Recurrent learning +11.04, 3B + 3C · Both +6.33. Intervals use paired bootstrap samples.</desc>
+<rect width="1060" height="568" rx="14" fill="#0f202d"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="30" y="47" font-size="28" font-weight="700" fill="#f0f7fa" text-anchor="start">Did signalling leave more descendants?</text>
+<text x="1025" y="45" font-size="17" font-weight="650" fill="#76e0bb" text-anchor="end">Tick 20,000</text>
+<text x="30" y="81" font-size="16" font-weight="400" fill="#b7cbd6" text-anchor="start">Mean living descendants per world, including zero after extinction. Each comparison uses 128 matched seeds.</text>
+<text x="30" y="131" font-size="15" font-weight="600" fill="#b7cbd6" text-anchor="start">Experiment</text>
+<text x="330" y="131" font-size="15" font-weight="650" fill="#76e0bb" text-anchor="end">Off</text>
+<text x="410" y="131" font-size="15" font-weight="650" fill="#c4b0ff" text-anchor="end">On</text>
+<text x="1025" y="131" font-size="15" font-weight="650" fill="#b7cbd6" text-anchor="end">On − off  [95% interval]</text>
+<line x1="459.0" y1="149" x2="459.0" y2="479" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="459.0" y="131" font-size="14" font-weight="500" fill="#b7cbd6" text-anchor="middle">−30</text>
+<line x1="543.0" y1="149" x2="543.0" y2="479" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="543.0" y="131" font-size="14" font-weight="500" fill="#b7cbd6" text-anchor="middle">−15</text>
+<line x1="627.0" y1="149" x2="627.0" y2="479" stroke="#859dac" stroke-width="1.7" stroke-linecap="round"/>
+<text x="627.0" y="131" font-size="14" font-weight="500" fill="#b7cbd6" text-anchor="middle">0</text>
+<line x1="711.0" y1="149" x2="711.0" y2="479" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="711.0" y="131" font-size="14" font-weight="500" fill="#b7cbd6" text-anchor="middle">+15</text>
+<line x1="795.0" y1="149" x2="795.0" y2="479" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="795.0" y="131" font-size="14" font-weight="500" fill="#b7cbd6" text-anchor="middle">+30</text>
+<line x1="30" y1="149" x2="1025" y2="149" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="30" y="183" font-size="17" font-weight="550" fill="#f0f7fa" text-anchor="start">4 units · Baseline</text>
+<text x="330" y="183" font-size="17" font-weight="550" fill="#76e0bb" text-anchor="end">47.69</text>
+<text x="410" y="183" font-size="17" font-weight="550" fill="#c4b0ff" text-anchor="end">44.41</text>
+<line x1="530.84" y1="177" x2="685.02" y2="177" stroke="#c4b0ff" stroke-width="3" stroke-linecap="round"/>
+<line x1="530.84" y1="172" x2="530.84" y2="182" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round"/>
+<line x1="685.02" y1="172" x2="685.02" y2="182" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round"/>
+<circle cx="608.67" cy="177" r="6.5" fill="#c4b0ff" stroke="#0f202d" stroke-width="2"/>
+<text x="1025" y="182" font-size="15" font-weight="550" fill="#c4b0ff" text-anchor="end">−3.27  [−17.17, +10.36]</text>
+<line x1="30" y1="204" x2="1025" y2="204" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="30" y="238" font-size="17" font-weight="550" fill="#f0f7fa" text-anchor="start">3A · 8 units</text>
+<text x="330" y="238" font-size="17" font-weight="550" fill="#76e0bb" text-anchor="end">48.39</text>
+<text x="410" y="238" font-size="17" font-weight="550" fill="#c4b0ff" text-anchor="end">46.84</text>
+<line x1="549.21" y1="232" x2="686.72" y2="232" stroke="#c4b0ff" stroke-width="3" stroke-linecap="round"/>
+<line x1="549.21" y1="227" x2="549.21" y2="237" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round"/>
+<line x1="686.72" y1="227" x2="686.72" y2="237" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round"/>
+<circle cx="618.34" cy="232" r="6.5" fill="#c4b0ff" stroke="#0f202d" stroke-width="2"/>
+<text x="1025" y="237" font-size="15" font-weight="550" fill="#c4b0ff" text-anchor="end">−1.55  [−13.89, +10.66]</text>
+<line x1="30" y1="259" x2="1025" y2="259" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="30" y="293" font-size="17" font-weight="550" fill="#f0f7fa" text-anchor="start">3A · 16 units</text>
+<text x="330" y="293" font-size="17" font-weight="550" fill="#76e0bb" text-anchor="end">55.56</text>
+<text x="410" y="293" font-size="17" font-weight="550" fill="#c4b0ff" text-anchor="end">51.24</text>
+<line x1="532.23" y1="287" x2="673.59" y2="287" stroke="#c4b0ff" stroke-width="3" stroke-linecap="round"/>
+<line x1="532.23" y1="282" x2="532.23" y2="292" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round"/>
+<line x1="673.59" y1="282" x2="673.59" y2="292" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round"/>
+<circle cx="602.81" cy="287" r="6.5" fill="#c4b0ff" stroke="#0f202d" stroke-width="2"/>
+<text x="1025" y="292" font-size="15" font-weight="550" fill="#c4b0ff" text-anchor="end">−4.32  [−16.92, +8.32]</text>
+<line x1="30" y1="314" x2="1025" y2="314" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="30" y="348" font-size="17" font-weight="550" fill="#f0f7fa" text-anchor="start">3B · Injury</text>
+<text x="330" y="348" font-size="17" font-weight="550" fill="#76e0bb" text-anchor="end">88.61</text>
+<text x="410" y="348" font-size="17" font-weight="550" fill="#c4b0ff" text-anchor="end">73.57</text>
+<line x1="470.16" y1="342" x2="617.16" y2="342" stroke="#ffad96" stroke-width="3" stroke-linecap="round"/>
+<line x1="470.16" y1="337" x2="470.16" y2="347" stroke="#ffad96" stroke-width="2" stroke-linecap="round"/>
+<line x1="617.16" y1="337" x2="617.16" y2="347" stroke="#ffad96" stroke-width="2" stroke-linecap="round"/>
+<circle cx="542.78" cy="342" r="6.5" fill="#ffad96" stroke="#0f202d" stroke-width="2"/>
+<text x="1025" y="347" font-size="15" font-weight="550" fill="#ffad96" text-anchor="end">−15.04  [−28.01, −1.76]</text>
+<line x1="30" y1="369" x2="1025" y2="369" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="30" y="403" font-size="17" font-weight="550" fill="#f0f7fa" text-anchor="start">3C · Recurrent learning</text>
+<text x="330" y="403" font-size="17" font-weight="550" fill="#76e0bb" text-anchor="end">41.70</text>
+<text x="410" y="403" font-size="17" font-weight="550" fill="#c4b0ff" text-anchor="end">52.73</text>
+<line x1="608.62" y1="397" x2="765.86" y2="397" stroke="#c4b0ff" stroke-width="3" stroke-linecap="round"/>
+<line x1="608.62" y1="392" x2="608.62" y2="402" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round"/>
+<line x1="765.86" y1="392" x2="765.86" y2="402" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round"/>
+<circle cx="688.82" cy="397" r="6.5" fill="#c4b0ff" stroke="#0f202d" stroke-width="2"/>
+<text x="1025" y="402" font-size="15" font-weight="550" fill="#c4b0ff" text-anchor="end">+11.04  [−3.28, +24.80]</text>
+<line x1="30" y1="424" x2="1025" y2="424" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="30" y="458" font-size="17" font-weight="550" fill="#f0f7fa" text-anchor="start">3B + 3C · Both</text>
+<text x="330" y="458" font-size="17" font-weight="550" fill="#76e0bb" text-anchor="end">83.18</text>
+<text x="410" y="458" font-size="17" font-weight="550" fill="#c4b0ff" text-anchor="end">89.51</text>
+<line x1="590.34" y1="452" x2="735.76" y2="452" stroke="#c4b0ff" stroke-width="3" stroke-linecap="round"/>
+<line x1="590.34" y1="447" x2="590.34" y2="457" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round"/>
+<line x1="735.76" y1="447" x2="735.76" y2="457" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round"/>
+<circle cx="662.44" cy="452" r="6.5" fill="#c4b0ff" stroke="#0f202d" stroke-width="2"/>
+<text x="1025" y="457" font-size="15" font-weight="550" fill="#c4b0ff" text-anchor="end">+6.33  [−6.55, +19.42]</text>
+<line x1="30" y1="479" x2="1025" y2="479" stroke="#304758" stroke-width="1" stroke-linecap="round"/>
+<text x="30" y="514" font-size="16" font-weight="550" fill="#f0f7fa" text-anchor="start">Left of zero favours silent populations. Right of zero favours signalling.</text>
+<text x="30" y="542" font-size="15" font-weight="400" fill="#b7cbd6" text-anchor="start">The intervals reflect uncertainty across worlds. A line crossing zero leaves the direction uncertain.</text>
+</g>
+</svg>

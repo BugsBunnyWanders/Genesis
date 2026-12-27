@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 654" width="1000" height="654" role="img" aria-labelledby="title description">
+<title id="title">Intercellular signalling in 128 pairs of worlds</title>
+<desc id="description">At 20,000 ticks there were −5.48 living descendants per world with signalling relative to adhesion alone. The 95% interval was −16.59 to +5.88. Muting the current input changed 3.40% of turns with nonzero input across the full experiment.</desc>
+<rect width="1000" height="654" rx="16" fill="#0f202d"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="32" y="44" fill="#eef5f9" font-size="25" font-weight="700" text-anchor="start">What changed when neighbours could signal?</text>
+<text x="965" y="43" fill="#85e4be" font-size="16" font-weight="600" text-anchor="end">128 matched seeds</text>
+<path d="M32 64L968 64" stroke="#304653" stroke-width="1"/>
+<text x="32" y="100" fill="#eef5f9" font-size="19" font-weight="600" text-anchor="start">Living descendants per world</text>
+<text x="32" y="121" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="start">Signalling minus adhesion alone. Shading shows the 95% paired interval.</text>
+<path d="M78 318L718 318" stroke="#304653" stroke-width="1"/>
+<text x="63" y="323" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="end">−20</text>
+<path d="M78 272.5L718 272.5" stroke="#304653" stroke-width="1"/>
+<text x="63" y="277.5" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="end">−10</text>
+<path d="M78 227L718 227" stroke="#afcad7" stroke-width="1" stroke-dasharray="5 5"/>
+<text x="63" y="232" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="end">0</text>
+<path d="M78 181.5L718 181.5" stroke="#304653" stroke-width="1"/>
+<text x="63" y="186.5" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="end">+10</text>
+<path d="M78 136L718 136" stroke="#304653" stroke-width="1"/>
+<text x="63" y="141" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="end">+20</text>
+<polygon points="84.4,232.01 94,237.38 110,248.4 142,265.53 206,280.39 270,290.74 334,297.74 398,297.03 462,301.05 526,305.13 590,306.95 654,306.84 718,302.47 718,200.23 654,204.68 590,204.71 526,201.48 462,199.52 398,196.18 334,198.53 270,193.41 206,186.97 142,187.69 110,189.04 94,208.34 84.4,217.72" fill="#85e4be" opacity=".18"/>
+<polyline points="84.4,224.69 94,222.84 110,218.82 142,226.11 206,233.65 270,241.79 334,248.11 398,246.87 462,250.71 526,253.59 590,255.65 654,256.04 718,251.92" fill="none" stroke="#85e4be" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="84.4" cy="224.69" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="94" cy="222.84" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="110" cy="218.82" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="142" cy="226.11" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="206" cy="233.65" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="270" cy="241.79" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="334" cy="248.11" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="398" cy="246.87" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="462" cy="250.71" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="526" cy="253.59" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="590" cy="255.65" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="654" cy="256.04" r="3.2" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<circle cx="718" cy="251.92" r="5" fill="#85e4be" stroke="#0f202d" stroke-width="1"/>
+<text x="78" y="341" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<text x="206" y="341" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">4k</text>
+<text x="334" y="341" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">8k</text>
+<text x="462" y="341" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">12k</text>
+<text x="590" y="341" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">16k</text>
+<text x="718" y="341" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">20k</text>
+<rect x="753" y="130" width="215" height="193" rx="10" fill="#172f3d"/>
+<text x="771" y="158" fill="#85e4be" font-size="13" font-weight="700" text-anchor="start">AT TICK 20,000</text>
+<text x="771" y="199" fill="#eef5f9" font-size="32" font-weight="700" text-anchor="start">−5.48</text>
+<text x="771" y="227" fill="#85e4be" font-size="16" font-weight="500" text-anchor="start">−16.59 to +5.88</text>
+<path d="M771 244L950 244" stroke="#395363" stroke-width="1"/>
+<text x="771" y="272" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="start">Signals off</text>
+<text x="950" y="272" fill="#eef5f9" font-size="15" font-weight="600" text-anchor="end">101.55</text>
+<text x="771" y="301" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="start">Signals on</text>
+<text x="950" y="301" fill="#eef5f9" font-size="15" font-weight="600" text-anchor="end">96.08</text>
+<path d="M32 364L968 364" stroke="#304653" stroke-width="1"/>
+<text x="32" y="398" fill="#eef5f9" font-size="19" font-weight="600" text-anchor="start">Turns changed by a neighbour’s signal</text>
+<text x="32" y="421" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="start">Share of decisions with nonzero input that changed when muted, per 2,000 ticks.</text>
+<path d="M78 566L718 566" stroke="#304653" stroke-width="1"/>
+<text x="63" y="570" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="end">0%</text>
+<path d="M78 497L718 497" stroke="#304653" stroke-width="1"/>
+<text x="63" y="501" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="end">3%</text>
+<path d="M78 451L718 451" stroke="#304653" stroke-width="1"/>
+<text x="63" y="455" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="end">5%</text>
+<rect x="86" y="495.26" width="48" height="70.74" rx="3" fill="#c4afff"/>
+<text x="110" y="487.26" fill="#eef5f9" font-size="13" font-weight="500" text-anchor="middle">3.08</text>
+<rect x="150" y="492.08" width="48" height="73.92" rx="3" fill="#c4afff"/>
+<text x="174" y="484.08" fill="#eef5f9" font-size="13" font-weight="500" text-anchor="middle">3.21</text>
+<rect x="214" y="488.78" width="48" height="77.22" rx="3" fill="#c4afff"/>
+<text x="238" y="480.78" fill="#eef5f9" font-size="13" font-weight="500" text-anchor="middle">3.36</text>
+<rect x="278" y="489.05" width="48" height="76.95" rx="3" fill="#c4afff"/>
+<text x="302" y="481.05" fill="#eef5f9" font-size="13" font-weight="500" text-anchor="middle">3.35</text>
+<rect x="342" y="493.71" width="48" height="72.29" rx="3" fill="#c4afff"/>
+<text x="366" y="485.71" fill="#eef5f9" font-size="13" font-weight="500" text-anchor="middle">3.14</text>
+<rect x="406" y="491.95" width="48" height="74.05" rx="3" fill="#c4afff"/>
+<text x="430" y="483.95" fill="#eef5f9" font-size="13" font-weight="500" text-anchor="middle">3.22</text>
+<rect x="470" y="489.67" width="48" height="76.33" rx="3" fill="#c4afff"/>
+<text x="494" y="481.67" fill="#eef5f9" font-size="13" font-weight="500" text-anchor="middle">3.32</text>
+<rect x="534" y="485.64" width="48" height="80.36" rx="3" fill="#c4afff"/>
+<text x="558" y="477.64" fill="#eef5f9" font-size="13" font-weight="500" text-anchor="middle">3.49</text>
+<rect x="598" y="481.09" width="48" height="84.91" rx="3" fill="#c4afff"/>
+<text x="622" y="473.09" fill="#eef5f9" font-size="13" font-weight="500" text-anchor="middle">3.69</text>
+<rect x="662" y="478.81" width="48" height="87.19" rx="3" fill="#c4afff"/>
+<text x="686" y="470.81" fill="#eef5f9" font-size="13" font-weight="500" text-anchor="middle">3.79</text>
+<text x="78" y="590" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">0</text>
+<text x="206" y="590" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">4k</text>
+<text x="334" y="590" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">8k</text>
+<text x="462" y="590" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">12k</text>
+<text x="590" y="590" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">16k</text>
+<text x="718" y="590" fill="#aec6d1" font-size="13" font-weight="400" text-anchor="middle">20k</text>
+<rect x="753" y="441" width="215" height="139" rx="10" fill="#172f3d"/>
+<text x="771" y="467" fill="#c4afff" font-size="13" font-weight="700" text-anchor="start">ALL 20,000 TICKS</text>
+<text x="771" y="505" fill="#eef5f9" font-size="30" font-weight="700" text-anchor="start">3.40%</text>
+<text x="771" y="535" fill="#c4afff" font-size="15" font-weight="400" text-anchor="start">5,743,540 changes</text>
+<text x="771" y="559" fill="#aec6d1" font-size="15" font-weight="400" text-anchor="start">168,789,334 inputs</text>
+<text x="32" y="632" fill="#aec6d1" font-size="14" font-weight="400" text-anchor="start">Time in ticks  ·  Each seed contributes one pair. Extinct populations count as zero descendants.</text>
+</g>
+</svg>

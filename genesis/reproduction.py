@@ -6,7 +6,8 @@ from dataclasses import asdict
 import json
 from pathlib import Path
 
-from .colonies import CHECKPOINTS, REPRODUCTION_CONDITIONS, Trial, load_trials
+from .colonies import (CHECKPOINTS, REPRODUCTION_CONDITIONS, SIGNALLING_CONDITIONS,
+                       Trial, load_trials)
 from .colony_replay import Recording
 from .lineages import Tracker
 from .permeability import distribution
@@ -115,7 +116,8 @@ def main():
     mode.add_argument("--history", type=Path, help="save one world's full colony genealogy as JSON")
     mode.add_argument("--replay", type=Path, help="replay one world's longest successful chain")
     cli.add_argument("--seed", type=int, help="world seed for --history or --replay")
-    cli.add_argument("--condition", choices=REPRODUCTION_CONDITIONS, help="rule for --history or --replay")
+    cli.add_argument("--condition", choices=REPRODUCTION_CONDITIONS | SIGNALLING_CONDITIONS,
+                     help="rule for --history or --replay")
     args = cli.parse_args()
     if min(*args.ticks, args.workers, args.seeds) <= 0:
         cli.error("ticks, seeds and workers must be positive")

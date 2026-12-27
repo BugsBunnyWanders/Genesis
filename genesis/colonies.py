@@ -51,18 +51,29 @@ REPRODUCTION_CONDITIONS = {
     "reserve_fixed": SINGLE_LIMITS["reserve_fixed"],
     "conditional_mutable": CONDITIONAL["conditional_mutable"],
 }
+SIGNALLING_CONDITIONS = {
+    "adhesion": SHARING_CONDITIONS["adhesion"],
+    "signalling": replace(SHARING_CONDITIONS["adhesion"], signalling=True),
+}
 _RULES = {**CONDITIONS, **SHARING_CONDITIONS, **CONDITIONAL, **SINGLE_LIMITS,
-          **REPRODUCTION_CONDITIONS}
+          **REPRODUCTION_CONDITIONS, **SIGNALLING_CONDITIONS}
 
 
 class Trial:
     """A single world. Feeding observations never affect the simulation."""
 
-    def __init__(self, seed, condition, *, hard_shells=False, hazards="off", predation=False):
+    def __init__(self, seed, condition, *, hard_shells=False, hazards="off", predation=False,
+                 motion_sensing=False, hidden=Rules.hidden, injury=False, full_learning=False,
+                 physical_ingestion=False, mouth_radius=Rules.mouth_radius, signalling=None):
         self.seed = seed
         self.condition = condition
-        self.world = World(seed, replace(_RULES[condition], hard_shells=hard_shells,
-                                         hazards=hazards, predation=predation))
+        rules = _RULES[condition]
+        self.world = World(seed, replace(rules, hard_shells=hard_shells,
+                                         signalling=rules.signalling if signalling is None else signalling,
+                                         physical_ingestion=physical_ingestion, mouth_radius=mouth_radius,
+                                         hazards=hazards, predation=predation,
+                                         motion_sensing=motion_sensing, hidden=hidden,
+                                         injury=injury, full_learning=full_learning))
         self.peak = self.peak_tick = self.colony_samples = self.mixed_samples = 0
         self.colony_cell_samples = self.cell_samples = self.descendant_ticks = 0
 

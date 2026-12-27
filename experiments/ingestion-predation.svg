@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 644" role="img" aria-labelledby="title desc">
+<title id="title">Does a physical mouth change the effect of adhesion?</title>
+<desc id="desc">Paired mean differences in living descendants with 95% bootstrap intervals, by radius and mouth rule. Values to the right of zero favour enabling adhesion.</desc>
+<rect width="1080" height="644" rx="15" fill="#0b1b22"/>
+<g font-family="system-ui,sans-serif">
+<text x="35" y="36" fill="#74e4bc" font-size="13" font-weight="700" text-anchor="start">GENESIS    /    PHASE 3D</text>
+<text x="35" y="77" fill="#f0f7f6" font-size="28" font-weight="620" text-anchor="start">Does physical ingestion change the benefit of adhesion?</text>
+<text x="35" y="108" fill="#bad0d7" font-size="16" font-weight="450" text-anchor="start">Living descendants at tick 20,000   ·   30 initially adhesive founders   ·   128 matched seeds per comparison</text>
+<text x="36" y="155" fill="#bad0d7" font-size="14" font-weight="450" text-anchor="start">Mouth radius</text>
+<text x="166" y="155" fill="#bad0d7" font-size="14" font-weight="450" text-anchor="start">Feeding rule</text>
+<text x="550" y="155" fill="#bad0d7" font-size="15" font-weight="450" text-anchor="middle">Adhesion minus independent cells</text>
+<text x="1040" y="155" fill="#bad0d7" font-size="14" font-weight="450" text-anchor="end">Mean gap [95% interval]</text>
+<rect x="20" y="173" width="1040" height="116" rx="9" fill="#132932"/>
+<rect x="20" y="299" width="1040" height="116" rx="9" fill="#132932"/>
+<rect x="20" y="425" width="1040" height="116" rx="9" fill="#132932"/>
+<path d="M328.00 174 L328.00 541" stroke="#28454e" stroke-width="1" stroke-linecap="round"/>
+<text x="328.0" y="566" fill="#bad0d7" font-size="14" font-weight="450" text-anchor="middle">−40</text>
+<path d="M404.00 174 L404.00 541" stroke="#28454e" stroke-width="1" stroke-linecap="round"/>
+<text x="404.0" y="566" fill="#bad0d7" font-size="14" font-weight="450" text-anchor="middle">−20</text>
+<path d="M480.00 174 L480.00 541" stroke="#8ba9af" stroke-width="1.5" stroke-linecap="round"/>
+<text x="480.0" y="566" fill="#bad0d7" font-size="14" font-weight="450" text-anchor="middle">0</text>
+<path d="M556.00 174 L556.00 541" stroke="#28454e" stroke-width="1" stroke-linecap="round"/>
+<text x="556.0" y="566" fill="#bad0d7" font-size="14" font-weight="450" text-anchor="middle">+20</text>
+<path d="M632.00 174 L632.00 541" stroke="#28454e" stroke-width="1" stroke-linecap="round"/>
+<text x="632.0" y="566" fill="#bad0d7" font-size="14" font-weight="450" text-anchor="middle">+40</text>
+<path d="M708.00 174 L708.00 541" stroke="#28454e" stroke-width="1" stroke-linecap="round"/>
+<text x="708.0" y="566" fill="#bad0d7" font-size="14" font-weight="450" text-anchor="middle">+60</text>
+<path d="M784.00 174 L784.00 541" stroke="#28454e" stroke-width="1" stroke-linecap="round"/>
+<text x="784.0" y="566" fill="#bad0d7" font-size="14" font-weight="450" text-anchor="middle">+80</text>
+<text x="36" y="219" fill="#f2f9fa" font-size="18" font-weight="600" text-anchor="start">Narrow</text>
+<text x="36" y="243" fill="#bad0d7" font-size="16" font-weight="450" text-anchor="start">0.45</text>
+<text x="166" y="202" fill="#bca8ff" font-size="16" font-weight="550" text-anchor="start">Original</text>
+<text x="1040" y="202" fill="#ebf3f5" font-size="16" font-weight="550" text-anchor="end">−23.38  [−32.56, −14.62]</text>
+<path d="M356.26 197 L424.46 197" stroke="#bca8ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M356.26 192 L356.26 202" stroke="#bca8ff" stroke-width="2" stroke-linecap="round"/>
+<path d="M424.46 192 L424.46 202" stroke="#bca8ff" stroke-width="2" stroke-linecap="round"/>
+<circle cx="391.18" cy="197" r="6" fill="#bca8ff" stroke="#0c1b22" stroke-width="2"/>
+<text x="166" y="236" fill="#74e4bc" font-size="16" font-weight="550" text-anchor="start">Physical</text>
+<text x="1040" y="236" fill="#ebf3f5" font-size="16" font-weight="550" text-anchor="end">−21.59  [−30.52, −13.17]</text>
+<path d="M364.01 231 L429.95 231" stroke="#74e4bc" stroke-width="3" stroke-linecap="round"/>
+<path d="M364.01 226 L364.01 236" stroke="#74e4bc" stroke-width="2" stroke-linecap="round"/>
+<path d="M429.95 226 L429.95 236" stroke="#74e4bc" stroke-width="2" stroke-linecap="round"/>
+<circle cx="397.94" cy="231" r="6" fill="#74e4bc" stroke="#0c1b22" stroke-width="2"/>
+<text x="166" y="270" fill="#ffb18d" font-size="16" font-weight="550" text-anchor="start">Change in gap</text>
+<text x="1040" y="270" fill="#ebf3f5" font-size="16" font-weight="550" text-anchor="end">+1.78  [−3.05, +6.57]</text>
+<path d="M468.42 265 L504.97 265" stroke="#ffb18d" stroke-width="3" stroke-linecap="round"/>
+<path d="M468.42 260 L468.42 270" stroke="#ffb18d" stroke-width="2" stroke-linecap="round"/>
+<path d="M504.97 260 L504.97 270" stroke="#ffb18d" stroke-width="2" stroke-linecap="round"/>
+<circle cx="486.77" cy="265" r="6" fill="#ffb18d" stroke="#0c1b22" stroke-width="2"/>
+<text x="36" y="345" fill="#f2f9fa" font-size="18" font-weight="600" text-anchor="start">Standard</text>
+<text x="36" y="369" fill="#bad0d7" font-size="16" font-weight="450" text-anchor="start">0.56</text>
+<text x="166" y="328" fill="#bca8ff" font-size="16" font-weight="550" text-anchor="start">Original</text>
+<text x="1040" y="328" fill="#ebf3f5" font-size="16" font-weight="550" text-anchor="end">+4.37  [−8.47, +17.14]</text>
+<path d="M447.82 323 L545.14 323" stroke="#bca8ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M447.82 318 L447.82 328" stroke="#bca8ff" stroke-width="2" stroke-linecap="round"/>
+<path d="M545.14 318 L545.14 328" stroke="#bca8ff" stroke-width="2" stroke-linecap="round"/>
+<circle cx="496.60" cy="323" r="6" fill="#bca8ff" stroke="#0c1b22" stroke-width="2"/>
+<text x="166" y="362" fill="#74e4bc" font-size="16" font-weight="550" text-anchor="start">Physical</text>
+<text x="1040" y="362" fill="#ebf3f5" font-size="16" font-weight="550" text-anchor="end">+2.65  [−8.62, +14.01]</text>
+<path d="M447.25 357 L533.23 357" stroke="#74e4bc" stroke-width="3" stroke-linecap="round"/>
+<path d="M447.25 352 L447.25 362" stroke="#74e4bc" stroke-width="2" stroke-linecap="round"/>
+<path d="M533.23 352 L533.23 362" stroke="#74e4bc" stroke-width="2" stroke-linecap="round"/>
+<circle cx="490.06" cy="357" r="6" fill="#74e4bc" stroke="#0c1b22" stroke-width="2"/>
+<text x="166" y="396" fill="#ffb18d" font-size="16" font-weight="550" text-anchor="start">Change in gap</text>
+<text x="1040" y="396" fill="#ebf3f5" font-size="16" font-weight="550" text-anchor="end">−1.72  [−15.35, +12.02]</text>
+<path d="M421.66 391 L525.66 391" stroke="#ffb18d" stroke-width="3" stroke-linecap="round"/>
+<path d="M421.66 386 L421.66 396" stroke="#ffb18d" stroke-width="2" stroke-linecap="round"/>
+<path d="M525.66 386 L525.66 396" stroke="#ffb18d" stroke-width="2" stroke-linecap="round"/>
+<circle cx="473.47" cy="391" r="6" fill="#ffb18d" stroke="#0c1b22" stroke-width="2"/>
+<text x="36" y="471" fill="#f2f9fa" font-size="18" font-weight="600" text-anchor="start">Wide</text>
+<text x="36" y="495" fill="#bad0d7" font-size="16" font-weight="450" text-anchor="start">0.75</text>
+<text x="166" y="454" fill="#bca8ff" font-size="16" font-weight="550" text-anchor="start">Original</text>
+<text x="1040" y="454" fill="#ebf3f5" font-size="16" font-weight="550" text-anchor="end">−1.54  [−13.27, +10.60]</text>
+<path d="M429.56 449 L520.29 449" stroke="#bca8ff" stroke-width="3" stroke-linecap="round"/>
+<path d="M429.56 444 L429.56 454" stroke="#bca8ff" stroke-width="2" stroke-linecap="round"/>
+<path d="M520.29 444 L520.29 454" stroke="#bca8ff" stroke-width="2" stroke-linecap="round"/>
+<circle cx="474.15" cy="449" r="6" fill="#bca8ff" stroke="#0c1b22" stroke-width="2"/>
+<text x="166" y="488" fill="#74e4bc" font-size="16" font-weight="550" text-anchor="start">Physical</text>
+<text x="1040" y="488" fill="#ebf3f5" font-size="16" font-weight="550" text-anchor="end">+57.15  [+42.83, +71.10]</text>
+<path d="M642.74 483 L750.19 483" stroke="#74e4bc" stroke-width="3" stroke-linecap="round"/>
+<path d="M642.74 478 L642.74 488" stroke="#74e4bc" stroke-width="2" stroke-linecap="round"/>
+<path d="M750.19 478 L750.19 488" stroke="#74e4bc" stroke-width="2" stroke-linecap="round"/>
+<circle cx="697.16" cy="483" r="6" fill="#74e4bc" stroke="#0c1b22" stroke-width="2"/>
+<text x="166" y="522" fill="#ffb18d" font-size="16" font-weight="550" text-anchor="start">Change in gap</text>
+<text x="1040" y="522" fill="#ebf3f5" font-size="16" font-weight="550" text-anchor="end">+58.69  [+44.88, +71.94]</text>
+<path d="M650.52 517 L753.36 517" stroke="#ffb18d" stroke-width="3" stroke-linecap="round"/>
+<path d="M650.52 512 L650.52 522" stroke="#ffb18d" stroke-width="2" stroke-linecap="round"/>
+<path d="M753.36 512 L753.36 522" stroke="#ffb18d" stroke-width="2" stroke-linecap="round"/>
+<circle cx="703.01" cy="517" r="6" fill="#ffb18d" stroke="#0c1b22" stroke-width="2"/>
+<text x="35" y="603" fill="#bad0d7" font-size="15" font-weight="450" text-anchor="start">Positive gaps favour adhesion. The change in gap subtracts the original gap from the physical gap for each seed.</text>
+<text x="35" y="625" fill="#bad0d7" font-size="15" font-weight="450" text-anchor="start">Whiskers show 95% bootstrap intervals. Each extinct world contributes zero living descendants.</text>
+</g></svg>
