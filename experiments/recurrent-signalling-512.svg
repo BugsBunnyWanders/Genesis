@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 616" width="1080" height="616" role="img" aria-labelledby="title detail">
+<title id="title">Phase 3C replication with 512 fresh seeds</title>
+<desc id="detail">Mean living descendants in paired worlds with and without signalling. The estimated change with signalling at the final checkpoint was -2.38 in the replication, versus +11.04 in the original sample.</desc>
+<rect width="1080" height="616" fill="#0e202c" rx="14"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="32" y="44" font-size="27" font-weight="700" fill="#f2f7fa" text-anchor="start">Phase 3C · Signalling under predation</text>
+<text x="1048" y="43" font-size="17" font-weight="650" fill="#76e0bb" text-anchor="end">512 fresh pairs</text>
+<text x="32" y="77" font-size="16" font-weight="400" fill="#b4c9d3" text-anchor="start">Living descendants per world, including zeros after extinction. Each seed contributes equally.</text>
+<line x1="32" y1="100" x2="1048" y2="100" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="32" y="136" font-size="19" font-weight="650" fill="#f2f7fa" text-anchor="start">Fresh worlds through time</text>
+<text x="575" y="136" font-size="19" font-weight="650" fill="#f2f7fa" text-anchor="start">Effect of signalling at tick 20,000</text>
+<circle cx="48.00" cy="168.00" r="5" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<text x="62" y="173" font-size="15" font-weight="400" fill="#76e0bb" text-anchor="start">Signals off</text>
+<circle cx="183.00" cy="168.00" r="5" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<text x="197" y="173" font-size="15" font-weight="400" fill="#c4b0ff" text-anchor="start">Signals on</text>
+<line x1="318" y1="160" x2="318" y2="174" stroke="#ff9e89" stroke-width="2" stroke-linecap="round" stroke-dasharray="3,3"/>
+<text x="328" y="173" font-size="15" font-weight="400" fill="#ff9e89" text-anchor="start">Hunters enter</text>
+<text x="575" y="173" font-size="15" font-weight="400" fill="#b4c9d3" text-anchor="start">Signals on minus off, with paired 95% intervals</text>
+<line x1="76" y1="411.0" x2="514" y2="411.0" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="64" y="416.0" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="end">0</text>
+<line x1="76" y1="361.0" x2="514" y2="361.0" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="64" y="366.0" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="end">20</text>
+<line x1="76" y1="311.0" x2="514" y2="311.0" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="64" y="316.0" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="end">40</text>
+<line x1="76" y1="261.0" x2="514" y2="261.0" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="64" y="266.0" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="end">60</text>
+<line x1="76" y1="211.0" x2="514" y2="211.0" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="64" y="216.0" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="end">80</text>
+<text x="76.0" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">0</text>
+<text x="163.6" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">4k</text>
+<text x="251.2" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">8k</text>
+<text x="338.8" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">12k</text>
+<text x="426.4" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">16k</text>
+<text x="514.0" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">20k</text>
+<line x1="97.9219" y1="202" x2="97.9219" y2="411" stroke="#ff9e89" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="5,4"/>
+<polyline fill="none" stroke="#76e0bb" stroke-width="2.7" stroke-linejoin="round" points="80.38,351.64 86.95,331.40 97.90,298.09 119.80,262.57 163.60,219.30 207.40,213.09 251.20,230.55 295.00,250.50 338.80,263.50 382.60,271.46 426.40,277.06 470.20,282.68 514.00,286.99"/>
+<circle cx="80.38" cy="351.64" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="86.95" cy="331.40" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="97.90" cy="298.09" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="119.80" cy="262.57" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="163.60" cy="219.30" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="207.40" cy="213.09" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="251.20" cy="230.55" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="295.00" cy="250.50" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="338.80" cy="263.50" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="382.60" cy="271.46" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="426.40" cy="277.06" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="470.20" cy="282.68" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="514.00" cy="286.99" r="4" fill="#76e0bb" stroke="#0e202c" stroke-width="1.3"/>
+<polyline fill="none" stroke="#c4b0ff" stroke-width="2.7" stroke-linejoin="round" points="80.38,351.41 86.95,333.40 97.90,301.61 119.80,264.17 163.60,222.85 207.40,219.50 251.20,236.98 295.00,260.29 338.80,267.77 382.60,274.74 426.40,283.99 470.20,289.02 514.00,292.95"/>
+<circle cx="80.38" cy="351.41" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="86.95" cy="333.40" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="97.90" cy="301.61" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="119.80" cy="264.17" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="163.60" cy="222.85" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="207.40" cy="219.50" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="251.20" cy="236.98" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="295.00" cy="260.29" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="338.80" cy="267.77" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="382.60" cy="274.74" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="426.40" cy="283.99" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="470.20" cy="289.02" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<circle cx="514.00" cy="292.95" r="4" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<line x1="548" y1="124" x2="548" y2="449" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<line x1="635.0" y1="207" x2="635.0" y2="410" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="635.0" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">−10</text>
+<line x1="730.0" y1="207" x2="730.0" y2="410" stroke="#829ca7" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="730.0" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">0</text>
+<line x1="825.0" y1="207" x2="825.0" y2="410" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="825.0" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">+10</text>
+<line x1="920.0" y1="207" x2="920.0" y2="410" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="920.0" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">+20</text>
+<line x1="1015.0" y1="207" x2="1015.0" y2="410" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="1015.0" y="440" font-size="14" font-weight="400" fill="#b4c9d3" text-anchor="middle">+30</text>
+<text x="575" y="219" font-size="16" font-weight="600" fill="#b4c9d3" text-anchor="start">Original 128</text>
+<text x="1044" y="219" font-size="16" font-weight="600" fill="#b4c9d3" text-anchor="end">+11.04  [−3.28, +24.80]</text>
+<line x1="698.82626953125" y1="265" x2="965.5721679687499" y2="265" stroke="#b4c9d3" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<line x1="698.82626953125" y1="259" x2="698.82626953125" y2="271" stroke="#b4c9d3" stroke-width="2" stroke-linecap="round" stroke-dasharray="none"/>
+<line x1="965.5721679687499" y1="259" x2="965.5721679687499" y2="271" stroke="#b4c9d3" stroke-width="2" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="834.87" cy="265.00" r="7" fill="#b4c9d3" stroke="#0e202c" stroke-width="1.3"/>
+<text x="575" y="327" font-size="16" font-weight="600" fill="#c4b0ff" text-anchor="start">Fresh 512</text>
+<text x="1044" y="327" font-size="16" font-weight="600" fill="#c4b0ff" text-anchor="end">−2.38  [−9.22, +3.95]</text>
+<line x1="642.4214111328125" y1="373" x2="767.55654296875" y2="373" stroke="#c4b0ff" stroke-width="3" stroke-linecap="round" stroke-dasharray="none"/>
+<line x1="642.4214111328125" y1="367" x2="642.4214111328125" y2="379" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round" stroke-dasharray="none"/>
+<line x1="767.55654296875" y1="367" x2="767.55654296875" y2="379" stroke="#c4b0ff" stroke-width="2" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="707.36" cy="373.00" r="7" fill="#c4b0ff" stroke="#0e202c" stroke-width="1.3"/>
+<line x1="32" y1="469" x2="1048" y2="469" stroke="#2e4857" stroke-width="1" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="32" y="504" font-size="18" font-weight="650" fill="#f2f7fa" text-anchor="start">At tick 20,000 in the 512 fresh pairs</text>
+<text x="32" y="540" font-size="15" font-weight="400" fill="#b4c9d3" text-anchor="start">Signals off</text>
+<text x="32" y="580" font-size="26" font-weight="650" fill="#76e0bb" text-anchor="start">49.60</text>
+<text x="234" y="540" font-size="15" font-weight="400" fill="#b4c9d3" text-anchor="start">Signals on</text>
+<text x="234" y="580" font-size="26" font-weight="650" fill="#c4b0ff" text-anchor="start">47.22</text>
+<text x="461" y="540" font-size="15" font-weight="400" fill="#b4c9d3" text-anchor="start">More with signals</text>
+<text x="461" y="580" font-size="26" font-weight="650" fill="#f2f7fa" text-anchor="start">173</text>
+<text x="689" y="540" font-size="15" font-weight="400" fill="#b4c9d3" text-anchor="start">Tied</text>
+<text x="689" y="580" font-size="26" font-weight="650" fill="#f2f7fa" text-anchor="start">167</text>
+<text x="838" y="540" font-size="15" font-weight="400" fill="#b4c9d3" text-anchor="start">Fewer with signals</text>
+<text x="838" y="580" font-size="26" font-weight="650" fill="#f2f7fa" text-anchor="start">172</text>
+</g>
+</svg>

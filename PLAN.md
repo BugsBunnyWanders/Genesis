@@ -25,7 +25,7 @@ We will introduce capabilities in stages. Each stage asks whether evolution and 
 | 1 · Single-cell survival | **Implemented.** Renewable food, chemical sensing, movement, energy use, learning, division, mutation and death. | Can cells forage using local information? How much does lifetime learning help? |
 | 2 · Division, adhesion and energy sharing | **Phases 2A–2E implemented.** Cells can form breakable bonds and exchange energy subject to inherited limits. An observer follows colony ancestry through splits. | Do connected families leave more descendants? Can fragments grow and split again across generations? |
 | 2F · Environmental pressures | **2F-A through 2F-C implemented.** Hard-shell food, directional hazards and evolving predators can be enabled separately or together. | When do the benefits of staying attached outweigh the costs? Can a rare adhesive family spread? |
-| 3 · Intercellular signalling | Let neighbouring cells send and receive local signals without assigning meanings to them. | Does one cell's signal change another's behaviour in a way that helps the group? |
+| 3 · Intercellular signalling | **Implemented.** Neighbours exchange a signed value using inherited sender and receiver weights. | Does one cell's signal change another's behaviour in a way that helps the group? |
 | 4 · Specialisation | Let cells develop different sensitivities, conductivity, contractility, rigidity and energy storage. | Can division of labour emerge and recur in descendants? |
 | 5 · Light and occlusion | Add light propagation, shadows, opacity and mutable receptor sensitivity and placement. | Can a lineage progress from detecting brightness to distinguishing direction or spatial patterns? |
 | 6 · Deformable bodies | Let connected cells exert forces, contract and change the shape of a body. | Can coordinated changes in shape produce useful movement? |
@@ -108,6 +108,28 @@ Change one feature of the environment at a time. A cell's location, contacts and
 - **2F-C · Physical predation.** [Test evolving foragers](experiments/PREDATION.md) with a fixed mouth opening and a bounded grip. Hunters spend energy to survive and pursue prey. Captures finance survival and division. Offspring inherit speed, turning ability and grip strength with mutations. Match the starting hunters across populations and let their numbers diverge. Replay each contact without spring forces for one tick to measure when bonds prevent or enable a fit. Track hunter and prey extinction separately.
 
 For each pressure, use the same seeds with the pressure absent and present. Count living descendants including extinct families, check survival separately, and trace repeated colony reproduction. Compare sharing with adhesion alone as well as with independent cells. Preserve negative results. Move on to Phase 3 after the comparisons even if no rule consistently favours bonding. Signals may change which strategies work.
+
+## Phase 3 · Intercellular signalling
+
+Give each cell one local channel without assigning a message to food, danger, kinship or any action. A cell emits from its previous recurrent state. Neighbours within 1.5 units can receive it whether or not they are attached. The simulation gives no reward for sending, receiving or responding.
+
+The [matched experiment](experiments/SIGNALLING.md) separates the immediate effect on a turn from the longer-term effects on living descendants, population survival and recurring colony reproduction. A muted replay measures one decision. A separate world with signalling disabled provides the population control. A change in behaviour alone does not establish that a useful convention evolved.
+
+The [predation comparison](experiments/SIGNALLING-PREDATION.md) adds evolving hunters. The [motion-sensing follow-up](experiments/MOTION-PREDATION.md) gives both prey populations two local readings of nearby movement. Inherited weights determine how the readings influence the controller. No input identifies a hunter or prescribes a response.
+
+The [controller experiments](experiments/CONTROLLER-PREDATION.md) keep signalling optional in every comparison.
+
+- **3A · Capacity.** Increase the number of recurrent units from four to eight or sixteen, keeping the learning rule fixed.
+- **3B · Injury.** Let an unsuccessful grip cost a surviving cell energy. Its existing learning rule can then respond to the loss.
+- **3C · Recurrent learning.** Let each cell adjust its sensory, recurrent and action weights during life. Test this both with and without injury. Newborns start with inherited weights and no learned adjustments.
+
+Measure the effect of signalling in matched worlds. Replay individual contacts to see how often removing one input changes a capture. Either result can change independently of the other.
+
+### 3D · Physical ingestion
+
+Keep the signalling, motion and recurrent learning settings from 3C fixed. Let neighbouring disks obstruct a closing mouth, make crossing bonds resist closure and allow a sufficiently wide opening to engulf several cells together. A hunter has no access to colony identity, family or group size.
+
+In the [matched comparison](experiments/INGESTION-PREDATION.md), measure the fitness effect of enabling adhesion under each mouth rule. Test whether changing the mouth changes that effect. Follow initially adhesive families from both common and rare starts and track successful splits down the same colony branch. A blocked meal alone cannot establish an evolutionary advantage.
 
 ## Genesis Prime
 

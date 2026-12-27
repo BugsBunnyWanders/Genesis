@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 648" width="1000" height="648" role="img" aria-labelledby="t d">
+<title id="t">Does signalling help prey that sense motion?</title>
+<desc id="d">At tick 20,000, the paired difference in living descendants was −3.27 with motion sensing and −10.84 without motion sensing, averaged over 128 seeds.</desc>
+<rect width="1000" height="648" rx="14" fill="#0f202d"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+<text x="32" y="44" font-size="26" font-weight="700" fill="#f0f7fa" text-anchor="start">Does signalling help prey that sense motion?</text>
+<text x="966" y="43" font-size="16" font-weight="650" fill="#76e0bb" text-anchor="end">128 matched seeds</text>
+<path d="M32 63L968 63" fill="none" stroke="#344e5b" stroke-width="1"/>
+<text x="32" y="94" font-size="18" font-weight="650" fill="#f0f7fa" text-anchor="start">Mean living descendants with motion sensing</text>
+<text x="966" y="94" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="end">Extinct worlds count as zero</text>
+<path d="M78 317L702 317" fill="none" stroke="#344e5b" stroke-width="1"/>
+<text x="62" y="322" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="end">0</text>
+<path d="M78 269.5L702 269.5" fill="none" stroke="#344e5b" stroke-width="1"/>
+<text x="62" y="274.5" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="end">25</text>
+<path d="M78 222L702 222" fill="none" stroke="#344e5b" stroke-width="1"/>
+<text x="62" y="227" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="end">50</text>
+<path d="M78 174.5L702 174.5" fill="none" stroke="#344e5b" stroke-width="1"/>
+<text x="62" y="179.5" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="end">75</text>
+<path d="M78 127L702 127" fill="none" stroke="#344e5b" stroke-width="1"/>
+<text x="62" y="132" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="end">100</text>
+<text x="78" y="341" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">0</text>
+<text x="202.8" y="341" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">4k</text>
+<text x="327.6" y="341" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">8k</text>
+<text x="452.4" y="341" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">12k</text>
+<text x="577.2" y="341" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">16k</text>
+<text x="702" y="341" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">20k</text>
+<path d="M109.23 118L109.23 317" fill="none" stroke="#ff9c89" stroke-width="1.5" stroke-dasharray="4 4"/>
+<text x="118.23" y="120" font-size="13" font-weight="400" fill="#ff9c89" text-anchor="start">Hunters enter</text>
+<polyline points="84.24,274.5 93.6,263.65 109.2,233.74 140.4,199.48 202.8,167.38 265.2,164.96 327.6,189.45 390,205.03 452.4,209.78 514.8,214.74 577.2,221.58 639.6,225.31 702,226.39" fill="none" stroke="#76e0bb" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="84.24" cy="274.5" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="93.6" cy="263.65" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="109.2" cy="233.74" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="140.4" cy="199.48" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="202.8" cy="167.38" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="265.2" cy="164.96" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="327.6" cy="189.45" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="390" cy="205.03" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="452.4" cy="209.78" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="514.8" cy="214.74" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="577.2" cy="221.58" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="639.6" cy="225.31" r="3.6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="702" cy="226.39" r="5" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<polyline points="84.24,277.98 93.6,267.93 109.2,241.89 140.4,210.27 202.8,179.16 265.2,178.88 327.6,191.63 390,206.3 452.4,218.7 514.8,226.62 577.2,228.87 639.6,234.91 702,232.61" fill="none" stroke="#c4b0ff" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="84.24" cy="277.98" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="93.6" cy="267.93" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="109.2" cy="241.89" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="140.4" cy="210.27" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="202.8" cy="179.16" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="265.2" cy="178.88" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="327.6" cy="191.63" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="390" cy="206.3" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="452.4" cy="218.7" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="514.8" cy="226.62" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="577.2" cy="228.87" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="639.6" cy="234.91" r="3.6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<circle cx="702" cy="232.61" r="5" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<rect x="742" y="120" width="226" height="200" rx="12" fill="#18313d"/>
+<text x="759" y="149" font-size="13" font-weight="650" fill="#f0f7fa" text-anchor="start">AT TICK 20,000</text>
+<circle cx="766" cy="182" r="5" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<text x="780" y="187" font-size="15" font-weight="600" fill="#76e0bb" text-anchor="start">Signals off</text>
+<text x="951" y="187" font-size="18" font-weight="650" fill="#76e0bb" text-anchor="end">47.69</text>
+<text x="760" y="213" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="start">62 of 128 worlds survived</text>
+<circle cx="766" cy="258" r="5" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<text x="780" y="263" font-size="15" font-weight="600" fill="#c4b0ff" text-anchor="start">Signals on</text>
+<text x="951" y="263" font-size="18" font-weight="650" fill="#c4b0ff" text-anchor="end">44.41</text>
+<text x="760" y="289" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="start">54 of 128 worlds survived</text>
+<path d="M760 228L950 228" fill="none" stroke="#344e5b" stroke-width="1"/>
+<path d="M32 367L968 367" fill="none" stroke="#344e5b" stroke-width="1"/>
+<text x="32" y="402" font-size="18" font-weight="650" fill="#f0f7fa" text-anchor="start">Effect of signalling at tick 20,000</text>
+<text x="968" y="402" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="end">Mean and 95% paired interval</text>
+<path d="M239 424L239 558" fill="none" stroke="#344e5b" stroke-width="1.2"/>
+<text x="239" y="582" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">−30</text>
+<path d="M359.5 424L359.5 558" fill="none" stroke="#344e5b" stroke-width="1.2"/>
+<text x="359.5" y="582" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">−15</text>
+<path d="M480 424L480 558" fill="none" stroke="#a4c6d5" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="480" y="582" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">0</text>
+<path d="M600.5 424L600.5 558" fill="none" stroke="#344e5b" stroke-width="1.2"/>
+<text x="600.5" y="582" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">+15</text>
+<path d="M721 424L721 558" fill="none" stroke="#344e5b" stroke-width="1.2"/>
+<text x="721" y="582" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="middle">+30</text>
+<text x="32" y="447" font-size="15" font-weight="550" fill="#c4b0ff" text-anchor="start">Sensor on</text>
+<path d="M342.05 442L563.23 442" fill="none" stroke="#c4b0ff" stroke-width="3"/>
+<circle cx="453.7" cy="442" r="6" fill="#c4b0ff" stroke="#0f202d" stroke-width="1.5"/>
+<path d="M342.05 436L342.05 448" fill="none" stroke="#c4b0ff" stroke-width="2"/>
+<path d="M563.23 436L563.23 448" fill="none" stroke="#c4b0ff" stroke-width="2"/>
+<text x="820" y="447" font-size="16" font-weight="650" fill="#c4b0ff" text-anchor="end">−3.27</text>
+<text x="966" y="447" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="end">[−17.17, +10.36]</text>
+<text x="32" y="496" font-size="15" font-weight="550" fill="#76e0bb" text-anchor="start">Sensor off</text>
+<path d="M277.03 491L510.06 491" fill="none" stroke="#76e0bb" stroke-width="3"/>
+<circle cx="392.95" cy="491" r="6" fill="#76e0bb" stroke="#0f202d" stroke-width="1.5"/>
+<path d="M277.03 485L277.03 497" fill="none" stroke="#76e0bb" stroke-width="2"/>
+<path d="M510.06 485L510.06 497" fill="none" stroke="#76e0bb" stroke-width="2"/>
+<text x="820" y="496" font-size="16" font-weight="650" fill="#76e0bb" text-anchor="end">−10.84</text>
+<text x="966" y="496" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="end">[−25.27, +3.74]</text>
+<text x="32" y="545" font-size="15" font-weight="550" fill="#f0f7fa" text-anchor="start">Change in effect</text>
+<path d="M374.68 540L701.36 540" fill="none" stroke="#f0f7fa" stroke-width="3"/>
+<circle cx="540.75" cy="540" r="6" fill="#f0f7fa" stroke="#0f202d" stroke-width="1.5"/>
+<path d="M374.68 534L374.68 546" fill="none" stroke="#f0f7fa" stroke-width="2"/>
+<path d="M701.36 534L701.36 546" fill="none" stroke="#f0f7fa" stroke-width="2"/>
+<text x="820" y="545" font-size="16" font-weight="650" fill="#f0f7fa" text-anchor="end">+7.56</text>
+<text x="966" y="545" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="end">[−13.11, +27.55]</text>
+<text x="32" y="621" font-size="14" font-weight="400" fill="#b3c9d2" text-anchor="start">Predators are present in both experiments. The last row shows how sensing changed the signalling effect.</text>
+</g>
+</svg>
