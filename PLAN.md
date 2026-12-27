@@ -26,7 +26,7 @@ We will introduce capabilities in stages. Each stage asks whether evolution and 
 | 2 · Division, adhesion and energy sharing | **Phases 2A–2E implemented.** Cells can form breakable bonds and exchange energy subject to inherited limits. An observer follows colony ancestry through splits. | Do connected families leave more descendants? Can fragments grow and split again across generations? |
 | 2F · Environmental pressures | **2F-A through 2F-C implemented.** Hard-shell food, directional hazards and evolving predators can be enabled separately or together. | When do the benefits of staying attached outweigh the costs? Can a rare adhesive family spread? |
 | 3 · Intercellular signalling | **Implemented.** Neighbours exchange a signed value using inherited sender and receiver weights. | Does one cell's signal change another's behaviour in a way that helps the group? |
-| 4 · Specialisation | Let cells develop different sensitivities, conductivity, contractility, rigidity and energy storage. | Can division of labour emerge and recur in descendants? |
+| 4 · Specialisation | **First implementation.** Cells inherit a limited allocation across five functions and can regulate it using local memory. | Can division of labour emerge and recur in descendants? |
 | 5 · Light and occlusion | Add light propagation, shadows, opacity and mutable receptor sensitivity and placement. | Can a lineage progress from detecting brightness to distinguishing direction or spatial patterns? |
 | 6 · Deformable bodies | Let connected cells exert forces, contract and change the shape of a body. | Can coordinated changes in shape produce useful movement? |
 | 7 · Neural evolution | Let inherited developmental rules vary connections among sensory, signalling and motor cells. | Can a distributed controller evolve into a more capable nervous system? |
@@ -130,6 +130,14 @@ Measure the effect of signalling in matched worlds. Replay individual contacts t
 Keep the signalling, motion and recurrent learning settings from 3C fixed. Let neighbouring disks obstruct a closing mouth, make crossing bonds resist closure and allow a sufficiently wide opening to engulf several cells together. A hunter has no access to colony identity, family or group size.
 
 In the [matched comparison](experiments/INGESTION-PREDATION.md), measure the fitness effect of enabling adhesion under each mouth rule. Test whether changing the mouth changes that effect. Follow initially adhesive families from both common and rare starts and track successful splits down the same colony branch. A blocked meal alone cannot establish an evolutionary advantage.
+
+## Phase 4 · Cell specialisation
+
+Every cell starts with access to the same five functions. Founders allocate equal shares. The genes that divide a fixed capacity among the functions can mutate at birth. In the regulated treatment the same genes can produce different allocations as the cell's recurrent state changes. A cell has no explicit profession, colony position or group objective.
+
+The [first comparison](experiments/SPECIALISATION.md) uses wide physical mouths from 3D. Compare balanced, inherited and regulated allocations both with bonds enabled and with independent cells. Measure the change in the value of adhesion, the variation among connected cells, survival, energy and repeated colony reproduction. The first pilot checks that the mechanisms work.
+
+Evidence of division of labour would require complementary contributions that improve collective performance and recur after fragmentation. A difference in trait expression on its own only demonstrates differentiation. Testing those contributions and following their recurrence are open questions.
 
 ## Genesis Prime
 

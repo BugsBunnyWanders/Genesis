@@ -161,10 +161,21 @@ The [Phase 3A–C comparison](experiments/CONTROLLER-PREDATION.md) tests wider n
 python -m genesis --seed 0 --ticks 2000 --predators --cycling-food --colony-bonds --signalling --motion-sensing --full-learning --compare-ingestion --replay runs/ingestion.html
 ```
 
+## Watch cells specialise
+
+In [Phase 4](experiments/SPECIALISATION.md), cells divide a fixed capacity among sensing, signal transmission, contraction, rigidity and energy storage. The left panel keeps equal shares. The right panel lets inherited rules respond to the cell’s recent local experience. Both use the same wide-mouth predation settings.
+
+```sh
+python -m genesis --seed 6 --ticks 2000 --predators --physical-ingestion --mouth-radius .75 --signalling --motion-sensing --full-learning --cycling-food --colony-bonds --specialisation regulated --compare --replay runs/specialisation.html
+```
+
+Use **Cell capacity** to inspect the most different bonded pair on the right or switch to the population mean. The two rings on the map match the two sets of bars. Each white mark shows the initial 20% share. A different pair may be selected on the next tick.
+
 ## Options
 
 | Option | Behaviour |
 | --- | --- |
+| `--specialisation [MODE]` | Enable inherited capacity allocation. Choose `inherited` for shares fixed during a lifetime or `regulated` (default when the flag is present) to use the cell’s previous recurrent state. Omit the flag for balanced cells. |
 | `--signalling` | Enable inherited signal production and reception within 1.5 units. Off by default. Works with or without adhesion, and with the Phase 2F pressures. |
 | `--motion-sensing` | Sense movement over the previous tick within 2.5 units. Cells and hunters contribute by the same rule. Off by default. |
 | `--hidden N` | Use 4 (default), 8 or 16 recurrent units per cell. Width stays fixed within a world. |
@@ -185,7 +196,7 @@ python -m genesis --seed 0 --ticks 2000 --predators --cycling-food --colony-bond
 | `--cycling-food` | Rotate local shortages after 200 ticks. The default remains steady food. |
 | `--rich-patches` | Place the same scheduled food supply in eight separated patches, doubling the refill per patch. |
 | `--colony-bonds` | Multiply the extension a bond can withstand by 2.5. Requires adhesion. |
-| `--compare` | Use the same seed for both worlds. With `--signalling`, disable only signalling in the control. With `--motion-sensing` alone, disable only motion sensing. Otherwise conditional sharing uses passive sharing at the same rate, `--evolve-permeability` uses fixed 10%, `--sharing` uses adhesion alone, and the default uses collisions alone. |
+| `--compare` | Use the same seed for both worlds. With `--specialisation`, keep the control balanced and retain its other settings. Otherwise `--signalling` uses a silent control, `--motion-sensing` uses a control without motion sensing, conditional sharing uses passive sharing at the same rate, `--evolve-permeability` uses fixed 10%, `--sharing` uses adhesion alone, and the default uses collisions alone. |
 | `--point-cells` | Original Phase 1 movement, with no collisions or bonds |
 | `--no-learning` | Disable lifetime weight updates while retaining memory, inheritance and mutation |
 
@@ -198,7 +209,7 @@ Choose one movement mode. The learning switch works with any mode. Omit `--repla
 3. Cells that land on the same tile divide the available food equally, up to one unit each. Each cell pays a fixed cost of 0.065 energy.
 4. Food intake minus metabolism and any injury supplies each cell's reward. A policy gradient adjusts the controller's output weights using a decaying trace of recent decisions. With `--full-learning`, the same reward also adjusts how the cell interprets its inputs and memory. Inherited weights remain separate.
 5. When sharing is enabled, energy moves simultaneously along intact bonds. The less permeable endpoint limits each exchange. Cells with several neighbours have a cap on total outflow. With conditional sharing, a donor checks the neighbour's energy and protects its own reserve across all transfers. Exchange conserves energy and leaves the learning reward unchanged.
-6. Depleted cells die. At 12 units a cell divides, retaining half its energy and giving half to a newborn. The child receives a mutated starting controller and adhesion trait, with fresh memory and zero learned offsets. Enabled motion and signalling weights also pass to the child with mutation. With adhesion enabled, a new bond can form at division. It first participates in exchange on the next tick.
+6. Depleted cells die. A cell divides at its storage threshold (12 units by default), retaining half its energy and giving half to a newborn. The child receives a mutated starting controller and adhesion trait, with fresh memory and zero learned offsets. Enabled motion, signalling and allocation weights also pass to the child with mutation. With adhesion enabled, a new bond can form at division. It first participates in exchange on the next tick.
 
 The summary counts births, deaths, living cells, surviving founder families and the greatest parent-to-child depth among living cells. Founders have depth zero. Connected groups exclude solitary cells. The oldest bond age is measured in ticks. Mean ended lifetime excludes still-active links.
 
@@ -317,6 +328,13 @@ python -m genesis.ingestion_predation --summarize experiments/ingestion-predatio
 python -m genesis.ingestion_predation --seeds 128 --workers 4 --csv runs/ingestion-predation.csv
 ```
 
+The [Phase 4 pilot](experiments/SPECIALISATION.md) runs six worlds per seed. To reproduce its 48 worlds or read the saved checkpoints, run either command below.
+
+```sh
+python -m genesis.specialisation --seeds 8 --workers 4 --ticks 200 500 1000 2000 4000 6000 --csv runs/specialisation-pilot.csv
+python -m genesis.specialisation --summarize experiments/specialisation-pilot.csv
+```
+
 The experiments print paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches founders. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions and platform when checking repeatability.
 
 To reproduce the [Phase 1 comparison](PLAN.md#first-experiment), run these commands.
@@ -342,4 +360,5 @@ python -m genesis --point-cells --seed 42 --ticks 500 --no-learning
 - [Hazards](genesis/hazards.py) calculates exposure from cell positions. [Shielding experiments](genesis/shielding.py) compare the effect of shadows and bonding.
 - [Predators](genesis/predators.py) models pursuit, contact, feeding, reproduction and starvation. [Predation experiments](genesis/predation.py) compare prey survival and reproductive success. All three Phase 2F experiments use [the same founder labels and paired analysis](genesis/pressures.py).
 - [Ingestion experiments](genesis/ingestion_predation.py) measure physical closure, founder success and repeated colony reproduction under matched mouth rules.
+- [Traits](genesis/traits.py) expresses inherited allocation rules. The [specialisation experiment](genesis/specialisation.py) measures the effects of regulation with and without bonds.
 - [Tests](tests/) cover simulation invariants, contacts, inheritance, paired controls and recording.

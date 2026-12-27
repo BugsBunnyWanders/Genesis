@@ -348,5 +348,8 @@ def crossing_bonds(world, broken, inside, delta, radius):
                 continue
         crossing.append(k)
         limit = 2 * rules.radius * (1 + world.bonds[k].strength * rules.bond_tolerance)
-        required += rules.stiffness * max(0., limit - hypot(dx, dy))
+        stiffness = rules.stiffness
+        if world.specialisation:
+            stiffness = world.specialisation.stiffness(stiffness, a, b)
+        required += stiffness * max(0., limit - hypot(dx, dy))
     return crossing, required

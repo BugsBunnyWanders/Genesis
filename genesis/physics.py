@@ -71,7 +71,7 @@ def bond_rows(ids, bonds):
     return np.searchsorted(ids, np.asarray(pairs, dtype=int).reshape(-1, 2))
 
 
-def advance(pos, velocity, drive, ids, bonds, rules):
+def advance(pos, velocity, drive, ids, bonds, rules, specialisation=None):
     """Integrate one tick. Return a mask of ruptured bonds in original order."""
     size, radius = rules.size, rules.radius
     diameter = 2 * radius
@@ -82,6 +82,10 @@ def advance(pos, velocity, drive, ids, bonds, rules):
     if bonds:
         i, j = bond_rows(ids, bonds).T
         limit = diameter * np.array([b.strength * rules.bond_tolerance for b in bonds])
+        stiffness, rest = rules.stiffness, diameter
+        if specialisation:
+            stiffness = specialisation.stiffness(stiffness, i, j)
+            rest = specialisation.rest_length(diameter, i, j)
 
     for _ in range(steps):
         force = rules.drag * (drive - velocity)
@@ -92,7 +96,7 @@ def advance(pos, velocity, drive, ids, bonds, rules):
             broken |= extension > limit
             direction = delta / np.maximum(distance[:, None], 1e-12)
             rate = np.sum((velocity[j] - velocity[i]) * direction, axis=1)
-            tension = rules.stiffness * extension + rules.damping * rate
+            tension = stiffness * (distance - rest) + rules.damping * rate
             pull = np.where(broken, 0.0, tension)[:, None] * direction
             np.add.at(force, i, pull)
             np.add.at(force, j, -pull)
