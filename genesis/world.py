@@ -8,6 +8,8 @@ from . import brain, physics
 from .shells import Shells
 from .hazards import Pulses
 from .predators import Predators
+from .signals import Signals
+from .motion import Motion
 
 
 def parse_sharing_rate(value):
@@ -48,12 +50,27 @@ class Rules:
     hard_shells: bool = False
     hazards: str = "off"
     predation: bool = False
+    signalling: bool = False
+    motion_sensing: bool = False
+    hidden: int = brain.HIDDEN
+    injury: bool = False
+    full_learning: bool = False
+    physical_ingestion: bool = False
+    mouth_radius: float = Predators.MOUTH
 
     @property
     def patch_count(self):
         return (self.food_sites + 1) // 2 if self.rich_patches else self.food_sites
 
     def __post_init__(self):
+        if (self.physical_ingestion or self.mouth_radius != Predators.MOUTH) and not self.predation:
+            raise ValueError("Mouth settings require predation")
+        if self.predation and not 0 < self.mouth_radius < self.size / 2 - self.radius:
+            raise ValueError("Use a positive mouth radius smaller than half the world minus cell radius")
+        if self.injury and not self.predation:
+            raise ValueError("Injury requires predation")
+        if self.hidden not in (4, 8, 16) or not isinstance(self.hidden, int):
+            raise ValueError("Use 4, 8 or 16 hidden units")
         if self.predation and self.radius <= 0:
             raise ValueError("Predation requires a positive cell radius")
         if self.hazards not in ("off", "shielded", "uniform"):
@@ -218,18 +235,23 @@ class World:
         self.food_cycle = FoodCycle(sites, self.sources, weight) if rules.cycling_food else None
         self.shells = Shells(sites, size) if rules.hard_shells else None
         self.hazards = Pulses(seed, rules.hazards == "shielded") if rules.hazards != "off" else None
-        self.predators = Predators(seed) if rules.predation else None
+        self.predators = (Predators(seed, rules.mouth_radius, rules.physical_ingestion)
+                          if rules.predation else None)
+        self.signals = Signals(seed, n, rules.hidden) if rules.signalling else None
+        self.motion = Motion(seed, n, rules.hidden) if rules.motion_sensing else None
         self.food[:] = self.sources * 8
         self.signal = np.zeros_like(self.food)
         self.pos = self.rng.uniform(0, size, (n, 2))
         self.angle = self.rng.uniform(0, 2 * np.pi, n)
         self.energy = np.full(n, rules.divide_at * 0.65)
-        self.genome = self.rng.normal(0, 0.5, (n, brain.GENES))
+        self.extra_rng = np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(10,)))
+        self.genome = brain.draw_genome(self.rng, self.extra_rng, n, rules.hidden, .5)
         self.lineage = np.arange(n)
         self.depth = np.zeros(n, dtype=int)
-        self.memory = np.zeros((n, brain.HIDDEN))
-        self.learned = np.zeros((n, brain.ACTIONS, brain.HIDDEN + 1))
+        self.memory = np.zeros((n, rules.hidden))
+        self.learned = np.zeros((n, brain.ACTIONS, rules.hidden + 1))
         self.trace = np.zeros_like(self.learned)
+        self.plasticity = brain.Plasticity(n, rules.hidden) if rules.full_learning else None
         self.ids = np.arange(n)
         self.parent = np.full(n, -1, dtype=int)
         self.velocity = rules.speed * heading(self.angle)
@@ -275,10 +297,12 @@ class World:
             if self.shells:
                 stats["shell_contacts"] = stats.pop("contacts")
             stats.update(self.predators.stats())
+            if self.rules.injury:
+                stats.update(injuries=self.predators.injuries, injury_energy=self.predators.injury_energy)
         return stats
 
     def sense(self):
-        """Only two local samples and the cell's own energy reach the brain."""
+        """Food and energy inputs. Neighbour signals enter the controller separately."""
         def sample(offset):
             tip = (self.pos + 1.5 * heading(self.angle + offset)) % self.rules.size
             x, y = tip.astype(int).T
@@ -290,6 +314,10 @@ class World:
     def step(self, observe_feeding=None):
         r = self.rules
         self.tick += 1
+        if self.signals:
+            self.signals.last = None
+        if self.motion:
+            self.motion.last = None
         self.last_limit = None
         self.flows = []
         self.rescued_ids = []
@@ -302,9 +330,18 @@ class World:
                 self.predators.finish(self)
             return
 
-        turns, self.memory, gradient = brain.decide(
-            self.genome, self.memory, self.learned, self.sense(), self.rng
-        )
+        signal = self.signals.modulation(self) if self.signals else None
+        motion = self.motion.modulation(self) if self.motion else None
+        turns, self.memory, gradient, muted, blind = brain.decide_with_controls(
+            self.genome, self.memory, self.learned, self.sense(), self.rng,
+            signal, motion, plasticity=self.plasticity,
+            incoming=self.signals.incoming if self.signals else None,
+            motion_inputs=self.motion.inputs if self.motion and self.plasticity else None)
+        if self.signals:
+            self.signals.observe(self, turns, muted)
+        if self.motion:
+            self.motion.observe(self, turns, blind)
+            start = self.pos.copy()
         self.angle = (self.angle + 0.62 * turns) % (2 * np.pi)
         drive = r.speed * heading(self.angle)
         if self.predators:
@@ -317,14 +354,22 @@ class World:
                 self._drop_bonds(broken)
         else:
             self.pos = (self.pos + drive) % r.size
+        if self.motion:
+            # Exclude placement and separation at birth from the movement cue.
+            self.motion.speed = np.hypot(*physics.displacement(self.pos - start, r.size).T)
         intake = feed(self.food, self.pos, self.shells, self.ids)
         if observe_feeding is not None:
             observe_feeding(self, intake)
         reward = intake - r.cost
         self.energy += reward
+        if r.injury:
+            self.predators.injure(self, reward)
         # Local policy-gradient update. Recent actions receive some delayed credit.
         self.trace = 0.8 * self.trace + gradient
-        self.learned += r.learning_rate * reward[:, None, None] * self.trace
+        scale = r.learning_rate * reward[:, None, None]
+        self.learned += scale * self.trace
+        if self.plasticity:
+            self.plasticity.offset += scale * self.plasticity.trace
         if self.hazards:
             self.hazards.apply(self)
         # Only still-intact links participate. A newborn's first exchange
@@ -430,6 +475,12 @@ class World:
             setattr(self, attr, getattr(self, attr)[index])
         if r.conditional_sharing:
             self.sharing_limits = self.sharing_limits[index]
+        if self.signals:
+            self.signals.renew(index, count, r.mutation)
+        if self.motion:
+            self.motion.renew(index, count, r.mutation)
+        if self.plasticity:
+            self.plasticity.renew(alive, count)
         for attr in ("memory", "learned", "trace"):
             previous = getattr(self, attr)
             fresh = np.zeros((count, *previous.shape[1:]))
@@ -444,7 +495,7 @@ class World:
         self.parent[child] = self.ids[child]
         self.ids[child] = np.arange(first_id, first_id + count)
         self.depth[child] += 1
-        self.genome[child] += self.rng.normal(0, r.mutation, (count, brain.GENES))
+        self.genome[child] += brain.draw_genome(self.rng, self.extra_rng, count, r.hidden, r.mutation)
         self.angle[child] = self.rng.uniform(0, 2 * np.pi, count)
         direction = heading(self.angle[child])
         self.velocity[child] = r.speed * direction

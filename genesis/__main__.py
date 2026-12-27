@@ -9,21 +9,25 @@ import numpy as np
 
 from .colonies import MIN_COLONY, TOLERANCE
 from .hazards import Pulses
+from .motion import RANGE as MOTION_RANGE
 from .physics import components
 from .predators import Predators
 from .shells import Shells
+from .signals import RANGE as SIGNAL_RANGE
 from .world import FoodCycle, Rules, World, parse_sharing_rate
 
 
 def summary(world, membranes):
     stats = world.stats()
+    if world.signals:
+        stats.update(world.signals.stats())
+    if world.motion:
+        stats.update(world.motion.stats())
     stats.update(world.sharing_stats())
     if membranes:
         stats.update(world.membrane_stats())
     stats.update(world.pressure_stats())
-    if (membranes or world.rules.rich_patches or world.rules.bond_tolerance != 1
-            or world.shells or world.hazards or world.predators):
-        stats["descendants"] = int(np.count_nonzero(world.parent >= 0))
+    stats["descendants"] = int(np.count_nonzero(world.parent >= 0))
     return stats
 
 
@@ -43,6 +47,10 @@ def frame(world, membranes=False):
         data["dry_sites"] = [] if group is None else world.food_cycle.groups[group].tolist()
     if world.rules.conditional_sharing:
         data["limit"] = world.last_limit
+    if world.signals:
+        data["signal_event"] = world.signals.last
+    if world.motion:
+        data["motion_event"] = world.motion.last
     if world.predators:
         data["hunters"] = [vars(h).copy() for h in world.predators.hunters]
         data["attempts"] = world.predators.events
@@ -61,6 +69,10 @@ def frame(world, membranes=False):
 
 def simulate(seed, rules, ticks, record, membranes=False):
     world = World(seed, rules)
+    if world.predators:
+        world.predators.record = bool(record)
+    if world.motion:
+        world.motion.record = bool(record)
     recording = [frame(world, membranes)] if record else []
     feeding = {}
 
@@ -87,12 +99,26 @@ def main():
     cli.add_argument("--ticks", type=int, default=500)
     cli.add_argument("--seed", type=int, default=42)
     cli.add_argument("--no-learning", action="store_true", help="keep inherited behaviour only")
+    cli.add_argument("--hidden", type=int, choices=(4, 8, 16), default=Rules.hidden,
+                     help="recurrent units per cell (default 4)")
+    cli.add_argument("--full-learning", action="store_true",
+                     help="also learn sensory and recurrent weights during life")
+    cli.add_argument("--injury", action="store_true",
+                     help="lose energy on an escaped grip (requires --predators)")
     cli.add_argument("--cycling-food", action="store_true",
                      help="periodically deplete and restore groups of food patches")
     cli.add_argument("--hard-shells", action="store_true",
                      help="protect the centre of each patch with a renewable shell")
     cli.add_argument("--predators", action="store_true",
                      help="introduce four evolving foragers at tick 1001")
+    cli.add_argument("--physical-ingestion", action="store_true",
+                     help="close the whole mouth against disks and tethers (requires --predators)")
+    cli.add_argument("--mouth-radius", type=float, default=None,
+                     help="feeding aperture radius for either feeding rule (default 0.56)")
+    cli.add_argument("--signalling", action="store_true",
+                     help="enable heritable local signals. With --compare, mute only this channel")
+    cli.add_argument("--motion-sensing", action="store_true",
+                     help="sense nearby movement. With --signalling --compare, both worlds sense it")
     cli.add_argument("--hazards", nargs="?", choices=("shielded", "uniform"),
                      const="shielded", default="off",
                      help="directional pulses with geometric shadows or a uniform dose")
@@ -106,9 +132,13 @@ def main():
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--no-adhesion", action="store_true", help="collisions only (Phase 2A)")
     mode.add_argument("--point-cells", action="store_true", help="original Phase 1 motion")
-    mode.add_argument("--compare", action="store_true", help="also run the preceding phase as control")
-    mode.add_argument("--compare-limits", action="store_true",
-                      help="compare threshold alone (left) with reserve alone (right)")
+    comparison = cli.add_mutually_exclusive_group()
+    comparison.add_argument("--compare", action="store_true",
+                            help="also run the preceding phase or a silent control for --signalling")
+    comparison.add_argument("--compare-limits", action="store_true",
+                            help="compare threshold alone (left) with reserve alone (right)")
+    comparison.add_argument("--compare-ingestion", action="store_true",
+                            help="compare the original and physical mouths at the same radius")
     sharing = cli.add_mutually_exclusive_group()
     sharing.add_argument("--sharing", type=parse_sharing_rate, nargs="?", const=0.10, default=0.0,
                          metavar="RATE", help="fixed sharing rate (default 0.10)")
@@ -121,6 +151,8 @@ def main():
     if args.replay and args.replay.suffix.lower() != ".html":
         cli.error("use an .html file for the replay")
     evolving = args.evolve_permeability is not None
+    if args.compare and not (args.signalling or args.motion_sensing) and (args.no_adhesion or args.point_cells):
+        cli.error("comparing unbonded worlds requires --signalling or --motion-sensing")
     if args.compare_limits:
         if args.conditional_sharing:
             cli.error("--compare-limits already selects both single-trait worlds")
@@ -137,10 +169,22 @@ def main():
         cli.error("shielding requires a positive cell radius")
     if args.predators and args.point_cells:
         cli.error("predation requires a positive cell radius")
+    if args.injury and not args.predators:
+        cli.error("--injury requires --predators")
+    physical = args.physical_ingestion or args.compare_ingestion
+    if (physical or args.mouth_radius is not None) and not args.predators:
+        cli.error("mouth settings require --predators")
+    mouth = Predators.MOUTH if args.mouth_radius is None else args.mouth_radius
+    if not 0 < mouth < Rules.size / 2 - Rules.radius:
+        cli.error("mouth radius must be positive and fit inside the world")
 
     rules = Rules(adhesion=not (args.no_adhesion or args.point_cells),
+                  hidden=args.hidden, full_learning=args.full_learning, injury=args.injury,
+                  signalling=args.signalling,
+                  motion_sensing=args.motion_sensing,
                   hard_shells=args.hard_shells,
                   predation=args.predators,
+                  physical_ingestion=physical, mouth_radius=mouth,
                   hazards=args.hazards,
                   cycling_food=args.cycling_food,
                   rich_patches=args.rich_patches,
@@ -154,9 +198,15 @@ def main():
     membranes = evolving or rules.conditional_sharing
     stats, recording = simulate(args.seed, rules, args.ticks, args.replay, membranes)
     control = None
-    if args.compare or args.compare_limits:
-        if args.compare_limits:
+    if args.compare or args.compare_limits or args.compare_ingestion:
+        if args.compare_ingestion:
+            baseline = replace(rules, physical_ingestion=False)
+        elif args.compare_limits:
             baseline = replace(rules, evolving_limit="threshold")
+        elif args.signalling:
+            baseline = replace(rules, signalling=False)
+        elif args.motion_sensing:
+            baseline = replace(rules, motion_sensing=False)
         elif args.conditional_sharing:
             baseline = replace(rules, conditional_sharing=False, evolving_limit="both")
         elif evolving:
@@ -164,8 +214,14 @@ def main():
         else:
             baseline = replace(rules, sharing_rate=0) if args.sharing else replace(rules, adhesion=False)
         off, control = simulate(args.seed, baseline, args.ticks, args.replay, membranes)
-        if args.compare_limits:
+        if args.compare_ingestion:
+            stats = dict(legacy=off, physical=stats)
+        elif args.compare_limits:
             stats = dict(threshold=off, reserve=stats)
+        elif args.signalling:
+            stats = dict(silent=off, signalling=stats)
+        elif args.motion_sensing:
+            stats = dict(no_motion_sensing=off, motion_sensing=stats)
         elif args.conditional_sharing:
             stats = dict(passive=off, conditional=stats)
         elif evolving:
@@ -177,9 +233,14 @@ def main():
     print(json.dumps(stats))
     if args.replay:
         data = dict(seed=args.seed, size=rules.size, threshold=rules.divide_at,
+                    hidden=rules.hidden, full_learning=rules.full_learning,
                     learning=not args.no_learning, adhesion=rules.adhesion,
                     radius=rules.radius, sharing_rate=rules.sharing_rate,
                     evolving=evolving, frames=recording, control=control)
+        if args.signalling:
+            data["signalling"] = dict(range=SIGNAL_RANGE)
+        if args.motion_sensing:
+            data["motion"] = dict(range=MOTION_RANGE)
         if args.conditional_sharing:
             data["conditional"] = True
             data["evolving_limit"] = rules.evolving_limit
@@ -194,8 +255,13 @@ def main():
             data["hazards"] = dict(mode=rules.hazards, first=Pulses.FIRST, period=Pulses.PERIOD,
                                    dose=Pulses.DOSE)
         if rules.predation:
-            data["predation"] = dict(first=Predators.FIRST, mouth=Predators.MOUTH,
+            data["predation"] = dict(first=Predators.FIRST, mouth=rules.mouth_radius,
                                      efficiency=Predators.YIELD)
+            if physical:
+                data["predation"]["physical"] = True
+                data["compare_ingestion"] = args.compare_ingestion
+            if rules.injury:
+                data["predation"]["injury"] = Predators.INJURY
         if rules.rich_patches or args.colony_bonds:
             data["colonies"] = dict(patches=rules.patch_count, tolerance=rules.bond_tolerance,
                                     minimum=MIN_COLONY)

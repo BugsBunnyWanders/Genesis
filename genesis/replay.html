@@ -38,10 +38,30 @@ b{color:#97edae}.link{color:#68defc}
 #decision{margin-top:10px;background:#30282a;border-left:3px solid #ffa978;border-radius:6px;padding:10px 14px}
 #limits{font-size:13px;color:#e1c3b0;margin-top:4px}
 #season{color:#ffb394}
+#changed{color:#cfc2ff;border:1px solid #8172ab}
+#movement{color:#aeefd4;border:1px solid #4b967d}
+#signal-card{margin:12px 0;padding:12px 16px;border:1px solid #3d4859;background:#15262f;border-radius:10px}
+#signal-card:not([hidden]){display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+#signal-card small{color:#c4b4ff}
+#signal-card p{font-size:13px;color:#bed1d8;margin-top:4px}
+#signal-card>div{flex:1;min-width:min(260px,100%)}
+#signal-card h2{margin-top:3px}
+#signal-choice{max-width:100%;width:230px;height:auto}
+#signal-count{color:#9de2bb;font-variant-numeric:tabular-nums}
+#signal-sources{overflow-wrap:anywhere}
 #meal{color:#b8f5d5}
 #breach{color:#ffd28d}
 #pulse{color:#ffbc86}
 #catch,#hindered{color:#ffb3a0}
+#rim,#tether{color:#9bf0dc;border:1px solid #4c918e}
+#sever,#engulf{color:#ffd39e}
+.mouth-compare section{display:flex;flex-direction:column}
+.mouth-compare section>canvas{order:1}
+.mouth-compare .huntview{min-height:clamp(100px,23vw,280px)}
+.mouth-compare .huntview:has(canvas[hidden]){min-height:auto}
+.mouth-compare #signal-card{order:2}
+.mouth-compare main{display:flex;flex-direction:column}
+.mouth-compare footer{order:3}
 #helped,#offspring{color:#99eed0}
 #huntnote,.huntview{font-size:14px;color:#b7cdd6;margin-top:12px}
 .huntview strong{color:#ffd2ae}
@@ -73,7 +93,14 @@ b{color:#97edae}.link{color:#68defc}
 </header>
 <div class="controls">
   <button id="play">Play</button>
+  <button id="rim" hidden>Next blocked rim</button>
+  <button id="tether" hidden>Next resisting bond</button>
+  <button id="sever" hidden>Next jaw cut</button>
+  <button id="engulf" hidden>Next group meal</button>
+  <button id="changed" hidden>Next changed turn</button>
+  <button id="movement" hidden>Next motion response</button>
   <button id="catch" hidden>Next capture</button>
+  <button id="injury" hidden>Next injury</button>
   <button id="helped" hidden>Bonds helped prey</button>
   <button id="hindered" hidden>Bonds helped hunter</button>
   <button id="offspring" hidden>Next hunter birth</button>
@@ -95,6 +122,21 @@ b{color:#97edae}.link{color:#68defc}
 <div id="weather" hidden>
   <strong id="phase"></strong><span id="refill"></span>
 </div>
+<section id="signal-card" hidden>
+  <div>
+    <small id="signal-label">LOCAL SIGNALS</small>
+    <h2 id="signal-heading"></h2>
+    <p id="signal-sources"></p>
+    <p id="signal-count"></p>
+  </div>
+  <svg id="signal-choice" viewBox="0 0 230 84" role="img" aria-label="Muted and actual turn relative to the original heading">
+    <defs><path id="pointer" d="M0 18V-17 M-7 -10L0 -18L7 -10" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></defs>
+    <g fill="none" stroke="#526673" stroke-dasharray="3 3"><path d="M56 8V56M174 8V56"/></g>
+    <use href="#pointer" stroke="#ffc781" id="muted-turn"/>
+    <use href="#pointer" stroke="#9de2bb" id="actual-turn"/>
+    <g font-size="13" text-anchor="middle"><text x="56" y="74" fill="#ffc781">Muted</text><text x="174" y="74" fill="#9de2bb">Actual</text></g>
+  </svg>
+</section>
 <div id="flow" hidden aria-live="off">
   <strong id="transfer"></strong>
   <span id="events"></span>
@@ -155,6 +197,9 @@ if (run.hazards) Object.assign(metrics, {pulses:"Pulses",sheltered:"Sheltered hi
                                         spared:"Above zero¹",pulse_deaths:"Deaths on pulses"});
 if (run.predation) Object.assign(metrics, {predators:"Live hunters",predator_births:"Hunter births",
                                           captures:"Captures",escapes:"Escapes"});
+if (run.predation?.injury) Object.assign(metrics, {injuries:"Injuries",injury_energy:"Energy lost to injury"});
+if (run.predation?.physical) Object.assign(metrics, {captures:"Meals",escapes:"Missed fits",
+  disk_blocks:"Rim blocks",bond_blocks:"Bond blocks",jaw_ruptures:"Jaw cuts",extra_cells:"Extra prey"});
 if (sharing) {
   delete metrics.max_depth;
   delete metrics.largest_group;
@@ -197,17 +242,25 @@ function addPanel(frames, title) {
 const rateTitle = run.evolving ? "Mutable rate" : percent(run.sharing_rate);
 const ruleTitle = run.evolving_limit === "reserve" ? "Reserve only" :
                   run.evolving_limit === "threshold" ? "Threshold only" : "Conditional";
-if (run.control) addPanel(run.control, run.compare_limits ? "Threshold only · " + rateTitle :
+if (run.control) addPanel(run.control, run.compare_ingestion ? "Original mouth" :
+                          run.compare_limits ? "Threshold only · " + rateTitle :
+                          run.motion && run.signalling ? "Motion sensing · Signals off" :
+                          run.motion ? "Motion sensing off" :
+                          run.signalling ? "Signals off" :
                           run.conditional ? "Passive · " + rateTitle :
                           run.evolving ? "Fixed · 10% sharing" :
                           sharing ? "2B · Adhesion alone" : "2A · Collisions only");
 else get("panels").className = "single";
-addPanel(run.frames, run.conditional ? ruleTitle + " · " + rateTitle :
+addPanel(run.frames, run.compare_ingestion || (run.predation?.physical && !run.control) ? "Physical mouth" :
+         run.motion && !run.compare_limits ? (run.signalling ? "Motion sensing · Signals on" : "Motion sensing on") :
+         run.signalling && !run.compare_limits ? "Local signals on" :
+         run.conditional ? ruleTitle + " · " + rateTitle :
          run.evolving ? "Inherited · Mutable rate" :
          sharing ? "2C · Adhesion and sharing" : run.adhesion ? "2B · Collisions and adhesion" :
          run.radius ? "2A · Collisions only" : "1 · Point cells");
 get("title").textContent = sharing ? "Does sharing energy help?" : run.control ? "Does staying together help?" : "Cell motion";
-get("info").textContent = "Seed " + run.seed + " · Lifetime learning " + (run.learning ? "on" : "off");
+get("info").textContent = "Seed " + run.seed + " · " + run.hidden + " recurrent units · " +
+  (!run.learning ? "Learning off" : run.full_learning ? "Sensory, recurrent and output learning" : "Output learning");
 get("legend").hidden = get("jump").hidden = !run.adhesion;
 get("note").textContent = sharing ? "Energy moved, rescues and division delays are cumulative. A rescue covers one tick." :
                           run.adhesion ? "Bonds form at division. No energy transfer." : "";
@@ -319,6 +372,11 @@ const hunts = {}, actions = {
 };
 let huntFocus=null;
 if (run.predation) {
+  if (run.predation.physical) Object.assign(actions, {
+    rim:e=>e.closure==="disk", tether:e=>e.closure==="bond", sever:e=>e.cuts?.length,
+    engulf:e=>e.swallowed?.length>1
+  });
+  if (run.predation.injury) actions.injury = e => e.injury > 0;
   document.title = "Project Genesis · Predation";
   get("title").textContent="Can Bob escape?";
   get("huntnote").hidden=false;
@@ -326,14 +384,87 @@ if (run.predation) {
     ". Coral rings hunt, grey rings digest. The entire cell must fit inside a mouth. "+
     "The two close-ups replay one movement with the same pull, with and without spring forces. "+
     "Only the actual outcome changes the world.";
+  if (run.predation.injury) get("huntnote").textContent +=
+    " Escaping a grip costs up to " + run.predation.injury + " energy, capped at half the remaining balance.";
   for (const [key,filter] of Object.entries(actions)) {
     hunts[key]=timeline.filter(({tick})=>panels.some(p=>p.frames[tick]?.attempts.some(filter)));
   }
   hunts.offspring=timeline.filter(({tick})=>tick>0 && panels.some(p=>
     p.frames[tick]?.predator_births>p.frames[tick-1]?.predator_births));
   for (const key of Object.keys(hunts)) {
+    if (run.predation.physical && !hunts[key].length) continue;
     get(key).hidden=false;
     get(key).onclick=()=>{huntFocus=key; jumpTo(hunts[key]);huntFocus=null;};
+  }
+}
+const signalEvents = run.signalling ? run.frames.filter(f => f.signal_event) : [];
+const motionEvents = run.motion ? run.frames.filter(f => f.motion_event) : [];
+let preferMotion = false;
+if (run.signalling) {
+  document.title = "Project Genesis · Intercellular signalling";
+  get("title").textContent = "When does a neighbour change a turn?";
+  get("changed").hidden = get("signal-card").hidden = false;
+  get("changed").onclick = () => {preferMotion=false; jumpTo(signalEvents)};
+  get("info").textContent += " · Signal range " + run.signalling.range;
+}
+if (run.motion) {
+  document.title = "Project Genesis · Sensing movement";
+  get("title").textContent = run.signalling ? "Motion sensing and signalling" : "Sensing nearby movement";
+  get("changed").textContent = "Next signal response";
+  get("movement").hidden = get("signal-card").hidden = false;
+  get("movement").onclick = () => {preferMotion=true; jumpTo(motionEvents)};
+  get("info").textContent += " · Motion range " + run.motion.range;
+}
+if (run.predation?.physical) {
+  document.title = "Project Genesis · Physical ingestion";
+  if (run.compare_ingestion) {
+    document.body.classList.add("mouth-compare");
+    get("title").textContent = "Can the mouth close?";
+  }
+  get("info").textContent += " · Mouth radius " + run.predation.mouth;
+  get("huntnote").textContent = "From tick "+run.predation.first+", coral rings hunt and grey rings digest. "+
+    "A physical mouth can swallow all enclosed cells. Blue disks obstruct the rim. Cyan lines show crossing tethers. "+
+    "The close-ups compare target fit with and without springs.";
+  if (run.compare_ingestion) get("huntnote").textContent +=
+    " Worlds can diverge after the first change in feeding. Sensor details follow the right panel.";
+  if (run.predation.injury) get("huntnote").textContent +=
+    " A missed fit costs up to " + run.predation.injury + " energy, capped at half the remaining balance.";
+}
+function decision(f) {
+  return preferMotion ? f.motion_event || f.signal_event : f.signal_event || f.motion_event;
+}
+function showSignal(i) {
+  const f = run.frames[Math.min(i, run.frames.length - 1)];
+  const e = f.tick === i && decision(f);
+  const motion = e && e.inputs;
+  get("changed").disabled = !signalEvents.length || i >= signalEvents[signalEvents.length-1].tick;
+  get("movement").disabled = !motionEvents.length || i >= motionEvents[motionEvents.length-1].tick;
+  get("signal-choice").style.visibility = e ? "visible" : "hidden";
+  get("signal-label").textContent = (run.control ? "RIGHT PANEL · " : "") +
+    (e ? (motion ? "MOTION" : "SIGNAL") + " · CELL #" + e.cell + " · BEFORE MOVEMENT" : "LOCAL INPUTS");
+  const counts = [];
+  if (run.motion) counts.push("Motion " + f.motion_changes.toLocaleString() + " of " + f.motion_received.toLocaleString());
+  if (run.signalling) counts.push("Signals " + f.signal_changes.toLocaleString() + " of " + f.signal_received.toLocaleString());
+  get("signal-count").textContent = "Changed turns with nonzero input · " + counts.join(" · ");
+  if (!e) {
+    get("signal-heading").textContent = !f.population ? "Population extinct" :
+      !i ? "Which inputs change a turn?" : "No turn changed this tick";
+    get("signal-sources").textContent =
+      "Each decision is replayed with the same memory and random draw, muting just the current input.";
+    return;
+  }
+  const action = v => ["left", "straight", "right"][v+1];
+  const signed = v => (v > 0 ? "+" : "") + v.toFixed(3);
+  const muted = motion ? e.blind : e.muted;
+  get("signal-heading").textContent = "Muted " + action(muted) + " → Actual " + action(e.turn);
+  get("signal-sources").textContent = motion ?
+    "Left " + e.inputs[0].toFixed(3) + " · Right " + e.inputs[1].toFixed(3) +
+    ". The green ring shows where the cell sensed movement from the previous tick." :
+    "Input " + signed(e.input) + " from " +
+    e.senders.map((id,j) => "#" + id + " (" + signed(e.contributions[j]) + ")").join(", ") +
+    ". The violet ring shows the receiver's range before movement.";
+  for (const [id,x,v] of [["muted-turn",56,muted],["actual-turn",174,e.turn]]) {
+    get(id).setAttribute("transform", "translate("+x+" 31) rotate(" + (v*.62*180/Math.PI) + ")");
   }
 }
 function drawHunt(panel, f) {
@@ -350,6 +481,7 @@ function drawHunt(panel, f) {
   }
   const events=f.attempts;
   const e=events.find(actions[huntFocus] || (()=>false)) ||
+          events.find(a=>a.closure==="disk" || a.closure==="bond" || a.cuts?.length || a.swallowed?.length>1) ||
           events.find(a=>a.fits!==a.free_fits) || events.find(actions.catch) || events[0];
   const canvas=view.querySelector("canvas"),label=view.querySelector("strong"),note=view.querySelector("p");
   view.hidden=false;
@@ -363,27 +495,48 @@ function drawHunt(panel, f) {
     const [mx,my]=e.mouth;
     const far=Math.max(Math.abs(shortest(e.x-mx)),Math.abs(shortest(e.y-my)),
                        Math.abs(shortest(e.free[0]-mx)),Math.abs(shortest(e.free[1]-my)));
-    const g=canvas.getContext("2d"), zoom=97/Math.max(mouth,far+run.radius);
+    const surroundings=[...(e.obstructions||[]),...(e.tethers||[]).flat()];
+    const g=canvas.getContext("2d"), zoom=97/Math.max(mouth,far+run.radius,
+      ...surroundings.map(([x,y])=>Math.max(Math.abs(shortest(x-mx)),Math.abs(shortest(y-my)))+run.radius));
     ctx.strokeStyle="#fff";ctx.lineWidth=2;
     ctx.beginPath();ctx.arc(mx*scale,my*scale,mouth*scale+8,0,2*Math.PI);ctx.stroke();
     g.fillStyle="#0b1c24";g.fillRect(0,0,880,310);
     g.fillStyle="#324851";g.fillRect(439,20,2,270);
-    const drawGrip=(mid,x,y,fit,title)=>{
+    const drawGrip=(mid,x,y,fit,title,actual=false)=>{
       const u=shortest(x-mx)*zoom,v=shortest(y-my)*zoom;
       g.save();g.beginPath();g.rect(mid-218,40,436,222);g.clip();
       g.fillStyle="#371f25";g.strokeStyle="#ff8e7e";g.lineWidth=4;
       g.beginPath();g.arc(mid,151,zoom*mouth,0,2*Math.PI);g.fill();g.stroke();
+      if(actual) {
+        const point=([x,y])=>[mid+shortest(x-mx)*zoom,151+shortest(y-my)*zoom];
+        const disk=(pos,color)=>{
+          g.fillStyle=color;g.strokeStyle="#071419";g.lineWidth=2;
+          g.beginPath();g.arc(...point(pos),zoom*run.radius,0,2*Math.PI);g.fill();g.stroke();
+        };
+        for (const pos of e.neighbours||[]) disk(pos,"#ffc18b");
+        for (const pos of e.obstructions||[]) disk(pos,"#84bbff");
+        for (const [a,b] of e.tethers||[]) {
+          disk(a,"#91ead1");disk(b,"#91ead1");
+          g.strokeStyle="#5ce2ff";g.lineWidth=5;
+          g.beginPath();g.moveTo(...point(a));g.lineTo(...point(b));g.stroke();
+        }
+      }
       g.fillStyle=fit?"#ffc18b":"#91ead1";g.strokeStyle="#071419";
       g.beginPath();g.arc(mid+u,151+v,zoom*run.radius,0,2*Math.PI);g.fill();g.stroke();
       g.restore();g.textAlign="center";g.font="600 24px system-ui";g.fillStyle="#e0edf0";
       g.fillText(title,mid,30);g.fillStyle=fit?"#ffc18b":"#91ead1";
       g.fillText(fit?"Inside":"Outside",mid,292);
     };
-    drawGrip(220,e.x,e.y,e.fits,"Actual position");
+    drawGrip(220,e.x,e.y,e.fits,"Actual position",true);
     drawGrip(660,e.free[0],e.free[1],e.free_fits,"Without springs");
+    const reason={disk:"Cell blocked the rim",bond:"Tether held",contested:"Claimed by another mouth"};
     label.textContent="Hunter #"+e.hunter+" · Cell #"+e.cell+" · "+
-      (e.eaten>0 ? "Caught" : e.fits ? "Depleted before capture" : "Escaped");
+      (reason[e.closure] || (e.swallowed?.length>1 ? e.swallowed.length+" cells swallowed" :
+       e.eaten>0 ? "Caught" : e.fits ? "Depleted before capture" : "Escaped"));
     note.textContent=(e.linked?"Attached at contact. ":"Unattached at contact. ")+
+      (e.cuts?.length?e.cuts.length+(e.cuts.length===1?" bond cut. ":" bonds cut. "):"")+
+      (e.load?"Closing force "+e.load.toFixed(2)+". ":"")+
+      (e.injury?"Cell lost "+e.injury.toFixed(3)+" energy escaping. ":"")+
       (e.ruptures?e.ruptures+" incident bonds broke. ":"")+
       (e.eaten>0?"Hunter gained "+(e.eaten*run.predation.efficiency).toFixed(2)+" energy. ":"")+
       (e.fits===e.free_fits?"The fit was unchanged.":e.fits?"Spring forces brought the cell inside.":"Spring forces kept the cell outside.");
@@ -451,10 +604,11 @@ function draw(panel, i) {
   const f = frames[Math.min(i,frames.length - 1)];
   for (const [key,el] of Object.entries(stats)) {
     el.textContent = ["mean_permeability","mean_bond_rate","effective_rate"].includes(key) ? percent(f[key]) :
-                     ["transferred","harvest","intake"].includes(key) ? f[key].toFixed(1) :
-                     key === "oldest_bond" ? (f.active_bonds ? f[key] + " ticks" : "—") : f[key];
+                     ["transferred","harvest","intake","injury_energy"].includes(key) ? f[key].toFixed(1) :
+                     key === "oldest_bond" ? (f.active_bonds ? f[key] + " ticks" : "—") : f[key] ?? "—";
   }
-  info.textContent = f.population ? f.bonded_cells + " attached · " + f.groups + " groups" : "Extinct at " + (f.prey_extinction || f.tick);
+  info.textContent = f.population ? f.bonded_cells + " attached · " + f.groups + (f.groups===1?" group":" groups") :
+                     "Extinct at " + (f.prey_extinction || f.tick);
   ctx.clearRect(0,0,1152,1152);
   for (const [x,y,n] of f.food) {
     ctx.fillStyle = "rgba(129,224,136," + (.1+.78*Math.min(1,n/5)) + ")";
@@ -538,6 +692,19 @@ function draw(panel, i) {
     ctx.restore();
   }
   if (run.predation) drawHunt(panel,f);
+  if (frames === run.frames && f.tick === i && decision(f)) {
+    const e = decision(f), [x,y] = e.position;
+    const range = e.inputs ? run.motion.range : run.signalling.range;
+    ctx.save();
+    ctx.strokeStyle = e.inputs ? "#92edc6" : "#c5acff";
+    ctx.lineWidth = 3;
+    for (const dx of [-size,0,size]) for (const dy of [-size,0,size]) {
+      ctx.beginPath();
+      ctx.arc((x+dx)*scale,(y+dy)*scale,range*scale,0,Math.PI*2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
   if (sharing && frames === run.frames) {
     // Prefer an actual rescue. Otherwise highlight the largest transfer.
     const flows = f.tick === i ? f.flows : [];
@@ -603,6 +770,7 @@ function render(i) {
     get("season").disabled = !next;
   }
   for (const panel of panels) draw(panel,i);
+  if (run.signalling || run.motion) showSignal(i);
   for (const [key,list] of Object.entries(hunts)) get(key).disabled=!list.some(f=>f.tick>i);
   if (run.hazards) {
     get("pulse").disabled=!flashes.some(f=>f.tick>i);
@@ -677,6 +845,7 @@ get("limit").onclick = () => jumpTo(limited);
 get("cutoff").onclick = () => jumpTo(cutoffs);
 get("rescue").onclick = () => jumpTo(rescues);
 play.disabled = end===0;
-render(0);
+render(run.compare_ingestion ? run.frames.find(f=>f.attempts.some(e=>
+  e.closure==="disk" || e.closure==="bond" || e.swallowed?.length>1 || e.cuts?.length))?.tick ?? 0 : 0);
 </script>
 </html>

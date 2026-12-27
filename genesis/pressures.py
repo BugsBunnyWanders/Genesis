@@ -109,7 +109,8 @@ def analyse(path, baseline, conditions, describe, extra_pairs=()):
     return results, data
 
 
-def run(description, filename, conditions, simulate, report):
+def run(description, filename, conditions, simulate, report, *,
+        baseline_conditions=REPRODUCTION_CONDITIONS):
     cli = argparse.ArgumentParser(description=description)
     cli.add_argument("--seeds", type=int, default=128)
     cli.add_argument("--workers", type=int, default=1)
@@ -117,7 +118,11 @@ def run(description, filename, conditions, simulate, report):
     mode = cli.add_mutually_exclusive_group()
     mode.add_argument("--csv", type=Path, default=Path("runs") / filename)
     mode.add_argument("--summarize", type=Path)
-    cli.add_argument("--baseline", type=Path, help="matched Phase 2E reproduction CSV without added pressures")
+    if baseline_conditions is not None:
+        cli.add_argument("--baseline", type=Path,
+                         help="matched control CSV for the earlier experiment")
+    else:
+        cli.set_defaults(baseline=None)
     args = cli.parse_args()
     if min(*args.ticks, args.workers, args.seeds) <= 0:
         cli.error("ticks, workers and seeds must be positive")
@@ -126,7 +131,7 @@ def run(description, filename, conditions, simulate, report):
         if args.baseline:
             if args.csv.resolve() == args.baseline.resolve():
                 cli.error("output would overwrite the baseline")
-            previous = load_trials(args.baseline, REPRODUCTION_CONDITIONS)
+            previous = load_trials(args.baseline, baseline_conditions)
             if any(t not in previous or not set(range(args.seeds)) <= previous[t].keys()
                    for t in ticks):
                 cli.error("baseline is missing a requested seed or checkpoint")
