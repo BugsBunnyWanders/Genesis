@@ -51,10 +51,12 @@ class Pulses:
     PERIOD = 149
     DOSE = 2.0
 
-    def __init__(self, seed, shielded):
+    def __init__(self, seed, shielded, *, fixed=False):
         self.shielded = shielded
         self.rng = np.random.default_rng(np.random.SeedSequence(seed, spawn_key=(6,)))
-        self.last = None
+        # Fixed and rotating worlds see exactly the same first pulse for a seed.
+        self.fixed_angle = float(self.rng.uniform(0., tau)) if fixed else None
+        self.last = self.last_shares = None
         self.pulses = self.exposures = self.sheltered = 0
         self.damage = self.group_protection = 0.
         self.spared = self.pulse_rescues = self.pulse_deaths = 0
@@ -65,10 +67,12 @@ class Pulses:
 
     def apply(self, world):
         """Apply the entire pulse synchronously after feeding and before sharing."""
-        self.last = None
+        self.last = self.last_shares = None
         if not self.due(world.tick):
             return
-        angle = float(self.rng.uniform(0., tau))
+        angle = self.fixed_angle
+        if angle is None:
+            angle = float(self.rng.uniform(0., tau))
         r = world.rules
         blockers = shadows(world.pos, r.size, r.radius, angle) if self.shielded else {}
         dose = np.full(len(world.ids), self.DOSE)
@@ -95,6 +99,8 @@ class Pulses:
                     self.group_protection += self.DOSE * transmission(other) - dose[i]
         # IDs and positions here are pre-division, including cells that may die.
         self.last = (angle, world.ids.copy(), world.pos.copy(), dose, tuple(world.bonds))
+        if world.specialisation:
+            self.last_shares = world.specialisation.shares.copy()
 
     def finish(self, world):
         if self.last is not None:

@@ -5,6 +5,8 @@ When a cell divides, does its family do better if the two cells stay together? G
 [Project plan](PLAN.md) · [Adhesion](experiments/README.md) · [Fixed sharing](experiments/SHARING.md) · [Evolving permeability](experiments/PERMEABILITY.md)
 · [Cycling food](experiments/CYCLING-FOOD.md) · [Connected colonies](experiments/COLONIES.md) · [Sharing with stronger bonds](experiments/STRONG-BONDS.md) · [Conditional sharing](experiments/CONDITIONAL.md) · [Reserve vs threshold](experiments/LIMITS.md) · [Colony reproduction](experiments/REPRODUCTION.md) · [Hard-shell food](experiments/HARD-FOOD.md) · [Physical shielding](experiments/SHIELDING.md) · [Physical predation](experiments/PREDATION.md) · [Genesis Prime](PLAN.md#genesis-prime)
 
+The [Phase 4 study](experiments/SPECIALISATION-128.md) found that cells differentiated without a clear fitness gain for bonded populations. In [Phase 4A](experiments/DIRECTIONAL-STRESS-128.md), adhesion helped under both radiation schedules. Holding the direction fixed gave no clear additional advantage.
+
 ## Run the first experiment
 
 Use Python 3.10 or newer. From the repository root on macOS or Linux, run the following commands.
@@ -171,6 +173,16 @@ python -m genesis --seed 6 --ticks 2000 --predators --physical-ingestion --mouth
 
 Use **Cell capacity** to inspect the most different bonded pair on the right or switch to the population mean. The two rings on the map match the two sets of bars. Each white mark shows the initial 20% share. A different pair may be selected on the next tick.
 
+## Compare radiation directions
+
+The [Phase 4A pilot](experiments/DIRECTIONAL-STRESS.md) asks whether a persistent direction makes specialisation more useful to bonded cells. Both panels below use regulated allocation. They receive the same pulse at tick 251. The replay opens at tick 400, when the left world draws its next direction and the right world keeps its first one.
+
+```sh
+python -m genesis --seed 3 --ticks 2000 --predators --physical-ingestion --mouth-radius .75 --signalling --motion-sensing --full-learning --cycling-food --colony-bonds --specialisation regulated --compare-direction --replay runs/direction.html
+```
+
+Use **Next pulse** to step between exposures. Each close-up rotates the incoming pulse to point right. The arrow and angle above the close-up give its direction on the original map. Numbers on cells show the energy lost. To compare balanced and regulated cells under the same fixed direction, replace `--compare-direction` with `--hazards fixed --compare`.
+
 ## Options
 
 | Option | Behaviour |
@@ -185,7 +197,8 @@ Use **Cell capacity** to inspect the most different bonded pair on the right or 
 | `--physical-ingestion` | Test the full rim for obstructions after the target fits. The original single-target rule remains the default. Requires `--predators`. |
 | `--mouth-radius R` | Set the aperture radius for either feeding rule. Defaults to 0.56. Requires `--predators`. |
 | `--compare-ingestion` | Run original and physical mouths at the same radius, preserving both worlds' controller settings. Requires `--predators`. |
-| `--hazards [shielded\|uniform]` | Pulse at tick 251 and every 149 ticks thereafter. Defaults to geometric shielding when this option is present. Omit it to disable hazards. |
+| `--hazards [shielded\|fixed\|uniform]` | Pulse at tick 251 and every 149 ticks thereafter. `shielded` draws a direction per pulse (default with the flag). `fixed` keeps the first direction. Both allow geometric shielding. `uniform` gives everyone the full dose. Omit the flag to disable hazards. |
+| `--compare-direction` | Compare changing directions on the left with a fixed direction on the right. Enables geometric shielding in both and preserves the selected allocation mode. |
 | `--hard-shells` | Protect each patch centre while leaving surrounding food available. A shell opens with six units of contact and stays open for 12 ticks including the breach. |
 | Default | Phase 2B with physical contacts and heritable adhesion |
 | `--no-adhesion` | Phase 2A with identical contact physics and the bond mechanism disabled |
@@ -328,11 +341,20 @@ python -m genesis.ingestion_predation --summarize experiments/ingestion-predatio
 python -m genesis.ingestion_predation --seeds 128 --workers 4 --csv runs/ingestion-predation.csv
 ```
 
-The [Phase 4 pilot](experiments/SPECIALISATION.md) runs six worlds per seed. To reproduce its 48 worlds or read the saved checkpoints, run either command below.
+The [Phase 4 pilot](experiments/SPECIALISATION.md) runs six worlds per seed. The [full study](experiments/SPECIALISATION-128.md) uses 128 seeds and 20,000 ticks. The final command reads its archived results.
 
 ```sh
 python -m genesis.specialisation --seeds 8 --workers 4 --ticks 200 500 1000 2000 4000 6000 --csv runs/specialisation-pilot.csv
 python -m genesis.specialisation --summarize experiments/specialisation-pilot.csv
+python -m genesis.specialisation --summarize experiments/specialisation.csv
+```
+
+The [Phase 4A pilot](experiments/DIRECTIONAL-STRESS.md) runs 18 worlds per seed. The [full study](experiments/DIRECTIONAL-STRESS-128.md) uses the same runner with its defaults of 128 seeds and 13 checkpoints through tick 20,000.
+
+```sh
+python -m genesis.directional_stress --summarize experiments/directional-stress-pilot.csv
+python -m genesis.directional_stress --seeds 8 --workers 8 --ticks 200 500 1000 2000 4000 6000 --csv runs/directional-stress-pilot.csv
+python -m genesis.directional_stress --summarize experiments/directional-stress.csv
 ```
 
 The experiments print paired differences and bootstrap intervals. Reduce `--workers` to use fewer CPU cores. A common seed matches founders. As populations diverge, subsequent random draws can differ. Use the same Python and NumPy versions and platform when checking repeatability.
@@ -361,4 +383,5 @@ python -m genesis --point-cells --seed 42 --ticks 500 --no-learning
 - [Predators](genesis/predators.py) models pursuit, contact, feeding, reproduction and starvation. [Predation experiments](genesis/predation.py) compare prey survival and reproductive success. All three Phase 2F experiments use [the same founder labels and paired analysis](genesis/pressures.py).
 - [Ingestion experiments](genesis/ingestion_predation.py) measure physical closure, founder success and repeated colony reproduction under matched mouth rules.
 - [Traits](genesis/traits.py) expresses inherited allocation rules. The [specialisation experiment](genesis/specialisation.py) measures the effects of regulation with and without bonds.
+- [Directional stress](genesis/directional_stress.py) compares the value of specialisation across radiation schedules and follows exposed cells across consecutive pulses.
 - [Tests](tests/) cover simulation invariants, contacts, inheritance, paired controls and recording.

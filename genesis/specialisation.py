@@ -12,14 +12,15 @@ ARMS = ("independent", "adhesion")
 CONDITIONS = {f"{name}_{arm}": (mode, arm) for name, mode in MODES.items() for arm in ARMS}
 
 
-def simulate(task):
+def simulate(task, *, hazards="off", tracker=None):
     seed, name, ticks = task
     mode, arm = CONDITIONS[name]
     trial = Trial(seed, arm, signalling=True, motion_sensing=True, full_learning=True,
                   predation=True, physical_ingestion=True, mouth_radius=RADII["wide"],
-                  specialisation=mode)
+                  specialisation=mode, hazards=hazards)
     w = trial.world
-    tracker = Tracker()
+    if tracker is None:
+        tracker = Tracker()
     rows = []
     for tick in ticks:
         row = census(trial.advance(tick, after_step=tracker.observe), tracker)
@@ -34,7 +35,7 @@ def simulate(task):
     return rows
 
 
-def compare(worlds, treatment, reference):
+def differences(worlds, treatment, reference):
     """Pair by seed first, then estimate how much the effect depends on adhesion."""
     def measures(row):
         return dict(descendants=row["descendants"], survival=int(row["population"] > 0),
@@ -49,7 +50,20 @@ def compare(worlds, treatment, reference):
     changes["change_in_gap"] = {
         key: [a - b for a, b in zip(values, changes["independent"][key])]
         for key, values in changes["adhesion"].items()}
+    return changes
+
+
+def compare(worlds, treatment, reference):
+    changes = differences(worlds, treatment, reference)
     return {arm: {k: pressures.paired(v) for k, v in group.items()} for arm, group in changes.items()}
+
+
+def validate(rows, mode, arm, name, tick):
+    expected = dict(adhesion=int(arm == "adhesion"), mutable=int(mode != "off"),
+                    regulated=int(mode == "regulated"), mouth_radius=RADII["wide"],
+                    physical_ingestion=1, transferred=0)
+    if any(not expected.items() <= r.items() for r in rows):
+        raise ValueError(f"Inconsistent settings at {name}, tick {tick}")
 
 
 def report(path, baseline=None):
@@ -58,11 +72,7 @@ def report(path, baseline=None):
         summaries = {}
         for name, (mode, arm) in CONDITIONS.items():
             rows = [worlds[s][name] for s in sorted(worlds)]
-            expected = dict(adhesion=int(arm == "adhesion"), mutable=int(mode != "off"),
-                            regulated=int(mode == "regulated"), mouth_radius=RADII["wide"],
-                            physical_ingestion=1, transferred=0)
-            if any(not expected.items() <= r.items() for r in rows):
-                raise ValueError(f"Inconsistent settings at {name}, tick {tick}")
+            validate(rows, mode, arm, name, tick)
             stats = describe(rows)
             for key in ("stored_energy", "allocation_change", "within_colony", "bonded",
                         *(f"share_{trait}" for trait in traits.TRAITS)):

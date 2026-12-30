@@ -126,9 +126,9 @@ def main():
                      help="enable heritable local signals. --specialisation takes priority for --compare")
     cli.add_argument("--motion-sensing", action="store_true",
                      help="sense nearby movement. With --signalling --compare, both worlds sense it")
-    cli.add_argument("--hazards", nargs="?", choices=("shielded", "uniform"),
+    cli.add_argument("--hazards", nargs="?", choices=("shielded", "fixed", "uniform"),
                      const="shielded", default="off",
-                     help="directional pulses with geometric shadows or a uniform dose")
+                     help="pulses from changing (shielded) or fixed directions, or a uniform dose")
     cli.add_argument("--rich-patches", action="store_true",
                      help="concentrate the same food budget in eight separated patches")
     cli.add_argument("--colony-bonds", action="store_true",
@@ -146,6 +146,8 @@ def main():
                             help="compare threshold alone (left) with reserve alone (right)")
     comparison.add_argument("--compare-ingestion", action="store_true",
                             help="compare the original and physical mouths at the same radius")
+    comparison.add_argument("--compare-direction", action="store_true",
+                            help="compare changing and fixed pulse directions with the same cells")
     sharing = cli.add_mutually_exclusive_group()
     sharing.add_argument("--sharing", type=parse_sharing_rate, nargs="?", const=0.10, default=0.0,
                          metavar="RATE", help="fixed sharing rate (default 0.10)")
@@ -173,7 +175,11 @@ def main():
         cli.error("sharing requires adhesion")
     if args.colony_bonds and (args.point_cells or args.no_adhesion):
         cli.error("colony bonds require adhesion")
-    if args.hazards == "shielded" and args.point_cells:
+    if args.compare_direction:
+        if args.hazards not in ("off", "fixed"):
+            cli.error("--compare-direction uses fixed and changing geometric shielding")
+        args.hazards = "fixed"
+    if args.hazards in ("shielded", "fixed") and args.point_cells:
         cli.error("shielding requires a positive cell radius")
     if args.predators and args.point_cells:
         cli.error("predation requires a positive cell radius")
@@ -207,8 +213,10 @@ def main():
     membranes = evolving or rules.conditional_sharing
     stats, recording = simulate(args.seed, rules, args.ticks, args.replay, membranes)
     control = None
-    if args.compare or args.compare_limits or args.compare_ingestion:
-        if args.compare_ingestion:
+    if args.compare or args.compare_limits or args.compare_ingestion or args.compare_direction:
+        if args.compare_direction:
+            baseline = replace(rules, hazards="shielded")
+        elif args.compare_ingestion:
             baseline = replace(rules, physical_ingestion=False)
         elif args.compare_limits:
             baseline = replace(rules, evolving_limit="threshold")
@@ -225,7 +233,9 @@ def main():
         else:
             baseline = replace(rules, sharing_rate=0) if args.sharing else replace(rules, adhesion=False)
         off, control = simulate(args.seed, baseline, args.ticks, args.replay, membranes)
-        if args.compare_ingestion:
+        if args.compare_direction:
+            stats = dict(random=off, fixed=stats)
+        elif args.compare_ingestion:
             stats = dict(legacy=off, physical=stats)
         elif args.compare_limits:
             stats = dict(threshold=off, reserve=stats)
@@ -268,6 +278,7 @@ def main():
             data["barriers"] = dict(sites=recording[0]["sites"],
                                     strength=Shells.STRENGTH, duration=Shells.OPEN_TICKS)
         if rules.hazards != "off":
+            data["compare_direction"] = args.compare_direction
             data["hazards"] = dict(mode=rules.hazards, first=Pulses.FIRST, period=Pulses.PERIOD,
                                    dose=Pulses.DOSE)
         if rules.predation:

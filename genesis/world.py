@@ -77,9 +77,9 @@ class Rules:
             raise ValueError("Use 4, 8 or 16 hidden units")
         if self.predation and self.radius <= 0:
             raise ValueError("Predation requires a positive cell radius")
-        if self.hazards not in ("off", "shielded", "uniform"):
-            raise ValueError("Expected off, shielded or uniform hazards")
-        if self.hazards == "shielded" and self.radius <= 0:
+        if self.hazards not in ("off", "shielded", "fixed", "uniform"):
+            raise ValueError("Expected off, shielded, fixed or uniform hazards")
+        if self.hazards in ("shielded", "fixed") and self.radius <= 0:
             raise ValueError("Physical shielding requires cells with positive radius")
         if self.size < 4 or self.founders < 1 or self.divide_at <= 0:
             raise ValueError("Use size >= 4, at least one founder and positive division energy")
@@ -238,7 +238,8 @@ class World:
         self.sources = diffuse(self.sources, 0.18, 0)
         self.food_cycle = FoodCycle(sites, self.sources, weight) if rules.cycling_food else None
         self.shells = Shells(sites, size) if rules.hard_shells else None
-        self.hazards = Pulses(seed, rules.hazards == "shielded") if rules.hazards != "off" else None
+        self.hazards = (Pulses(seed, rules.hazards != "uniform", fixed=rules.hazards == "fixed")
+                        if rules.hazards != "off" else None)
         self.predators = (Predators(seed, rules.mouth_radius, rules.physical_ingestion)
                           if rules.predation else None)
         self.signals = Signals(seed, n, rules.hidden) if rules.signalling else None
@@ -341,6 +342,8 @@ class World:
         self.food = np.minimum(self.food + r.supply * sources, 5.0)
         self.signal = diffuse(self.signal, r.diffusion, r.decay) + self.food * 0.08
         if not len(self.energy):
+            if self.hazards:
+                self.hazards.last = self.hazards.last_shares = None
             if self.predators:
                 self.predators.prepare(self, None)
                 self.predators.finish(self)

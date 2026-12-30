@@ -72,6 +72,13 @@ b{color:#97edae}.link{color:#68defc}
 .mouth-compare #signal-card{order:2}
 .mouth-compare main{display:flex;flex-direction:column}
 .mouth-compare footer{order:3}
+.direction-compare main,.direction-compare #panels section{display:flex;flex-direction:column}
+.direction-compare #panels section>.heading{order:-2}
+.direction-compare .doseview{order:-1;min-height:clamp(190px,26vw,295px)}
+.direction-compare #trait-card,.direction-compare #signal-card,.direction-compare #huntnote{order:1}
+.direction-compare footer{order:2}
+.direction-compare #pulse{background:#ffbc86;color:#16212a;font-weight:650;order:-1}
+.direction-compare #play{order:-2}
 #helped,#offspring{color:#99eed0}
 #huntnote,.huntview{font-size:14px;color:#b7cdd6;margin-top:12px}
 .huntview strong{color:#ffd2ae}
@@ -264,7 +271,8 @@ function addPanel(frames, title) {
 const rateTitle = run.evolving ? "Mutable rate" : percent(run.sharing_rate);
 const ruleTitle = run.evolving_limit === "reserve" ? "Reserve only" :
                   run.evolving_limit === "threshold" ? "Threshold only" : "Conditional";
-if (run.control) addPanel(run.control, run.compare_specialisation ? "Balanced cells" :
+if (run.control) addPanel(run.control, run.compare_direction ? "Changing direction" :
+                          run.compare_specialisation ? "Balanced cells" :
                           run.compare_ingestion ? "Original mouth" :
                           run.compare_limits ? "Threshold only · " + rateTitle :
                           run.motion && run.signalling ? "Motion sensing · Signals off" :
@@ -275,7 +283,8 @@ if (run.control) addPanel(run.control, run.compare_specialisation ? "Balanced ce
                           sharing ? "2B · Adhesion alone" : "2A · Collisions only");
 else get("panels").className = "single";
 const allocationTitle = run.specialisation==="inherited" ? "Inherited allocation" : "Regulated allocation";
-addPanel(run.frames, run.compare_specialisation || (run.specialisation && !run.control) ? allocationTitle :
+addPanel(run.frames, run.compare_direction ? "Fixed direction" :
+         run.compare_specialisation || (run.specialisation && !run.control) ? allocationTitle :
          run.compare_ingestion || (run.predation?.physical && !run.control) ? "Physical mouth" :
          run.motion && !run.compare_limits ? (run.signalling ? "Motion sensing · Signals on" : "Motion sensing on") :
          run.signalling && !run.compare_limits ? "Local signals on" :
@@ -382,12 +391,14 @@ function magnify(panel) {
   }
   ctx.restore();
 }
-const flashes = run.hazards ? timeline.filter(f=>f.pulse) : [];
+const flashes = run.hazards ? timeline.filter(f=>panels.some(p=>p.frames[f.tick]?.pulse)) : [];
 if (run.hazards) {
   document.title = "Project Genesis · Directional pulses";
   get("title").textContent = run.hazards.mode==="uniform" ? "Uniform exposure" : "Who gets shelter?";
   get("pulse").hidden = get("hazardnote").hidden = false;
   get("hazardnote").textContent = "Each pulse costs up to "+run.hazards.dose+" energy per cell. "+
+    (run.compare_direction ? "The first pulse matches. Only the left world changes direction after that. " :
+      run.hazards.mode==="fixed" ? "All pulses travel in the same direction. " : "")+
     (run.hazards.mode==="uniform" ? "Every cell takes the full dose. " : "Nearby cells can block the pulse even without bonds. ")+
     "¹ Counts hits where shelter kept a cell above zero before sharing. Deaths on pulse ticks include all causes.";
 }
@@ -463,6 +474,15 @@ if (run.specialisation) {
   get("trait-card").hidden = false;
   get("info").textContent += " · " + allocationTitle;
   get("trait-focus").onchange = () => render(index);
+}
+if (run.compare_direction) {
+  document.body.classList.add("direction-compare");
+  document.title = "Project Genesis · Directional stress";
+  get("title").textContent = "Does a fixed direction improve shelter?";
+  get("hazardnote").textContent = "The first pulse matches at tick "+run.hazards.first+
+    ". Every "+run.hazards.period+" ticks, only the left world draws a new direction. "+
+    "Any nearby cell can block radiation. Amber cells take the full dose of "+run.hazards.dose+
+    " energy. Green cells receive less. ¹ Shelter kept the cell above zero during a pulse.";
 }
 function showTraits(i) {
   const f=run.frames[Math.min(i,run.frames.length-1)];
@@ -658,7 +678,7 @@ function drawPulse(panel,tick) {
     g.strokeStyle="#ffb77f"; g.lineWidth=3;g.beginPath();g.moveTo(16,y);g.lineTo(78,y);
     g.moveTo(68,y-7);g.lineTo(78,y);g.lineTo(68,y+7);g.stroke();
   }
-  if (run.hazards.mode==="shielded") {
+  if (run.hazards.mode!=="uniform") {
     g.fillStyle="rgba(74,201,170,.22)";
     for(const [x,y] of coords.values()) g.fillRect(x,y-r,6*r,2*r);
   }
@@ -677,9 +697,12 @@ function drawPulse(panel,tick) {
     }
     g.fillStyle="#071115";g.textAlign="center";g.font="bold 27px system-ui";g.fillText(d.toFixed(2),x,y+9);
   }
-  view.querySelector("strong").textContent="Pulse at tick "+hit.tick+" · "+cells.filter(c=>c[3]<full).length+
+  const degrees = Math.round(angle*180/Math.PI)%360;
+  const arrow = "→↘↓↙←↖↑↗"[Math.round(degrees/45)%8];
+  view.querySelector("strong").textContent="Pulse at tick "+hit.tick+
+    (run.hazards.mode==="uniform" ? "" : " · "+arrow+" "+degrees+"° on map")+" · "+cells.filter(c=>c[3]<full).length+
     " of "+cells.length+" cells sheltered";
-  view.querySelector("p").textContent="Pulse travels left to right in this rotated view. Numbers show energy lost before sharing. "+
+  view.querySelector("p").textContent="Pulse travels left to right in this rotated view. Numbers show energy lost to radiation. "+
     "Cell #"+target[0]+" (white ring) avoided "+(100*(1-target[3]/full)).toFixed(1)+"% of the dose.";
 }
 function draw(panel, i) {
@@ -902,7 +925,7 @@ function render(i) {
     const focus = run.control ? "Right panel · " : "";
     get("feeding").textContent = focus + (group?.length ?
       group.filter(id => current.fed_ids.includes(id)).length + " of " + group.length +
-      " connected cells ate directly before sharing and division. Lime rings mark those that ate, violet rings those that went without." :
+      " connected cells ate before division. Lime rings mark those that ate, violet rings those that went without." :
       "Next uneven meal finds a group of " + run.colonies.minimum + " or more connected cells where only some ate directly.");
   }
 }
@@ -934,7 +957,8 @@ get("limit").onclick = () => jumpTo(limited);
 get("cutoff").onclick = () => jumpTo(cutoffs);
 get("rescue").onclick = () => jumpTo(rescues);
 play.disabled = end===0;
-render(run.compare_specialisation ? run.frames.find(f=>f.within_colony>0)?.tick ?? 0 :
+render(run.compare_direction ? flashes[1]?.tick ?? flashes[0]?.tick ?? 0 :
+       run.compare_specialisation ? run.frames.find(f=>f.within_colony>0)?.tick ?? 0 :
        run.compare_ingestion ? run.frames.find(f=>f.attempts.some(e=>
   e.closure==="disk" || e.closure==="bond" || e.swallowed?.length>1 || e.cuts?.length))?.tick ?? 0 : 0);
 </script>
