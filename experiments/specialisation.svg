@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 672" role="img" aria-labelledby="title desc">
+<title id="title">The effect of specialisation on living descendants</title>
+<desc id="desc">Each row plots a paired mean difference at tick 20,000 with its 95% bootstrap interval. The lower panel compares the two environments.</desc>
+<rect width="1100" height="672" rx="16" fill="#091a21"/><g font-family="system-ui,sans-serif">
+<text x="32" y="36" fill="#8be4bd" font-size="14" font-weight="690" text-anchor="start">GENESIS    /    PHASE 4</text>
+<text x="32" y="82" fill="#eff8fa" font-size="32" font-weight="620" text-anchor="start">Does specialisation lead to more descendants?</text>
+<text x="32" y="114" fill="#c1d5dd" font-size="16" font-weight="450" text-anchor="start">Tick 20,000   ·   128 matched seeds   ·   Physical mouth radius 0.75   ·   Extinct populations contribute zero</text>
+<rect x="18" y="134" width="1064" height="133" rx="9" fill="#112932"/>
+<text x="34" y="159" fill="#ecf7fb" font-size="17" font-weight="630" text-anchor="start">Adhesion enabled</text>
+<text x="1060" y="159" fill="#c1d5dd" font-size="14" font-weight="450" text-anchor="end">Paired difference [95% interval]</text>
+<path d="M356.00 166L356.00 257" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<path d="M470.00 166L470.00 257" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<path d="M584.00 166L584.00 257" stroke="#809fa9" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M698.00 166L698.00 257" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<path d="M812.00 166L812.00 257" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<text x="34" y="189" fill="#80dbf4" font-size="16" font-weight="520" text-anchor="start">Inherited − balanced</text>
+<path d="M481.55 184L662.99 184" stroke="#80dbf4" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M481.55 179L481.55 189" stroke="#80dbf4" stroke-width="2" stroke-linecap="round"/>
+<path d="M662.99 179L662.99 189" stroke="#80dbf4" stroke-width="2" stroke-linecap="round"/>
+<circle cx="572.14" cy="184" r="6.6" stroke="#112932" stroke-width="2" fill="#80dbf4"/>
+<text x="1060" y="189" fill="#ebf6fa" font-size="16" font-weight="550" text-anchor="end">−1.82  [−15.73, +12.12]</text>
+<text x="34" y="220" fill="#8be4bd" font-size="16" font-weight="520" text-anchor="start">Regulated − balanced</text>
+<path d="M501.65 215L674.13 215" stroke="#8be4bd" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M501.65 210L501.65 220" stroke="#8be4bd" stroke-width="2" stroke-linecap="round"/>
+<path d="M674.13 210L674.13 220" stroke="#8be4bd" stroke-width="2" stroke-linecap="round"/>
+<circle cx="587.46" cy="215" r="6.6" stroke="#112932" stroke-width="2" fill="#8be4bd"/>
+<text x="1060" y="220" fill="#ebf6fa" font-size="16" font-weight="550" text-anchor="end">+0.53  [−12.64, +13.84]</text>
+<text x="34" y="251" fill="#f7bb91" font-size="16" font-weight="520" text-anchor="start">Regulated − inherited</text>
+<path d="M517.32 246L681.82 246" stroke="#f7bb91" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M517.32 241L517.32 251" stroke="#f7bb91" stroke-width="2" stroke-linecap="round"/>
+<path d="M681.82 241L681.82 251" stroke="#f7bb91" stroke-width="2" stroke-linecap="round"/>
+<circle cx="599.32" cy="246" r="6.6" stroke="#112932" stroke-width="2" fill="#f7bb91"/>
+<text x="1060" y="251" fill="#ebf6fa" font-size="16" font-weight="550" text-anchor="end">+2.35  [−10.24, +15.02]</text>
+<rect x="18" y="276" width="1064" height="133" rx="9" fill="#112932"/>
+<text x="34" y="301" fill="#ecf7fb" font-size="17" font-weight="630" text-anchor="start">Independent cells</text>
+<text x="1060" y="301" fill="#c1d5dd" font-size="14" font-weight="450" text-anchor="end">Paired difference [95% interval]</text>
+<path d="M356.00 308L356.00 399" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<path d="M470.00 308L470.00 399" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<path d="M584.00 308L584.00 399" stroke="#809fa9" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M698.00 308L698.00 399" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<path d="M812.00 308L812.00 399" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<text x="34" y="331" fill="#80dbf4" font-size="16" font-weight="520" text-anchor="start">Inherited − balanced</text>
+<path d="M481.39 326L613.98 326" stroke="#80dbf4" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M481.39 321L481.39 331" stroke="#80dbf4" stroke-width="2" stroke-linecap="round"/>
+<path d="M613.98 321L613.98 331" stroke="#80dbf4" stroke-width="2" stroke-linecap="round"/>
+<circle cx="548.48" cy="326" r="6.6" stroke="#112932" stroke-width="2" fill="#80dbf4"/>
+<text x="1060" y="331" fill="#ebf6fa" font-size="16" font-weight="550" text-anchor="end">−5.45  [−15.75, +4.60]</text>
+<text x="34" y="362" fill="#8be4bd" font-size="16" font-weight="520" text-anchor="start">Regulated − balanced</text>
+<path d="M568.27 357L738.56 357" stroke="#8be4bd" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M568.27 352L568.27 362" stroke="#8be4bd" stroke-width="2" stroke-linecap="round"/>
+<path d="M738.56 352L738.56 362" stroke="#8be4bd" stroke-width="2" stroke-linecap="round"/>
+<circle cx="654.59" cy="357" r="6.6" stroke="#112932" stroke-width="2" fill="#8be4bd"/>
+<text x="1060" y="362" fill="#ebf6fa" font-size="16" font-weight="550" text-anchor="end">+10.84  [−2.41, +23.73]</text>
+<text x="34" y="393" fill="#f7bb91" font-size="16" font-weight="520" text-anchor="start">Regulated − inherited</text>
+<path d="M625.38 388L755.97 388" stroke="#f7bb91" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M625.38 383L625.38 393" stroke="#f7bb91" stroke-width="2" stroke-linecap="round"/>
+<path d="M755.97 383L755.97 393" stroke="#f7bb91" stroke-width="2" stroke-linecap="round"/>
+<circle cx="690.11" cy="388" r="6.6" stroke="#112932" stroke-width="2" fill="#f7bb91"/>
+<text x="1060" y="393" fill="#ebf6fa" font-size="16" font-weight="550" text-anchor="end">+16.29  [+6.35, +26.40]</text>
+<rect x="18" y="418" width="1064" height="133" rx="9" fill="#112932"/>
+<text x="34" y="443" fill="#ecf7fb" font-size="17" font-weight="630" text-anchor="start">How adhesion changes the effect</text>
+<text x="1060" y="443" fill="#c1d5dd" font-size="14" font-weight="450" text-anchor="end">Paired difference [95% interval]</text>
+<path d="M356.00 450L356.00 541" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<text x="356.0" y="582" fill="#c1d5dd" font-size="14" font-weight="450" text-anchor="middle">−35</text>
+<path d="M470.00 450L470.00 541" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<text x="470.0" y="582" fill="#c1d5dd" font-size="14" font-weight="450" text-anchor="middle">−17.5</text>
+<path d="M584.00 450L584.00 541" stroke="#809fa9" stroke-width="1.7" stroke-linecap="round"/>
+<text x="584.0" y="582" fill="#c1d5dd" font-size="14" font-weight="450" text-anchor="middle">0</text>
+<path d="M698.00 450L698.00 541" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<text x="698.0" y="582" fill="#c1d5dd" font-size="14" font-weight="450" text-anchor="middle">+17.5</text>
+<path d="M812.00 450L812.00 541" stroke="#314d57" stroke-width="1" stroke-linecap="round"/>
+<text x="812.0" y="582" fill="#c1d5dd" font-size="14" font-weight="450" text-anchor="middle">+35</text>
+<text x="34" y="473" fill="#80dbf4" font-size="16" font-weight="520" text-anchor="start">Inherited − balanced</text>
+<path d="M489.13 468L727.72 468" stroke="#80dbf4" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M489.13 463L489.13 473" stroke="#80dbf4" stroke-width="2" stroke-linecap="round"/>
+<path d="M727.72 463L727.72 473" stroke="#80dbf4" stroke-width="2" stroke-linecap="round"/>
+<circle cx="607.67" cy="468" r="6.6" stroke="#112932" stroke-width="2" fill="#80dbf4"/>
+<text x="1060" y="473" fill="#ebf6fa" font-size="16" font-weight="550" text-anchor="end">+3.63  [−14.56, +22.06]</text>
+<text x="34" y="504" fill="#8be4bd" font-size="16" font-weight="520" text-anchor="start">Regulated − balanced</text>
+<path d="M390.05 499L643.55 499" stroke="#8be4bd" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M390.05 494L390.05 504" stroke="#8be4bd" stroke-width="2" stroke-linecap="round"/>
+<path d="M643.55 494L643.55 504" stroke="#8be4bd" stroke-width="2" stroke-linecap="round"/>
+<circle cx="516.87" cy="499" r="6.6" stroke="#112932" stroke-width="2" fill="#8be4bd"/>
+<text x="1060" y="504" fill="#ebf6fa" font-size="16" font-weight="550" text-anchor="end">−10.30  [−29.77, +9.14]</text>
+<text x="34" y="535" fill="#f7bb91" font-size="16" font-weight="520" text-anchor="start">Regulated − inherited</text>
+<path d="M386.08 530L597.19 530" stroke="#f7bb91" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M386.08 525L386.08 535" stroke="#f7bb91" stroke-width="2" stroke-linecap="round"/>
+<path d="M597.19 525L597.19 535" stroke="#f7bb91" stroke-width="2" stroke-linecap="round"/>
+<circle cx="493.21" cy="530" r="6.6" stroke="#112932" stroke-width="2" fill="#f7bb91"/>
+<text x="1060" y="535" fill="#ebf6fa" font-size="16" font-weight="550" text-anchor="end">−13.94  [−30.38, +2.02]</text>
+<text x="32" y="619" fill="#c1d5dd" font-size="15" font-weight="450" text-anchor="start">Positive differences favour the first allocation. The bottom panel subtracts the independent effect from the bonded effect.</text>
+<text x="32" y="646" fill="#c1d5dd" font-size="15" font-weight="450" text-anchor="start">Each interval resamples whole seeds. A bar crossing zero leaves the direction uncertain.</text>
+</g></svg>

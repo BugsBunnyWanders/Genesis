@@ -64,13 +64,15 @@ class Trial:
 
     def __init__(self, seed, condition, *, hard_shells=False, hazards="off", predation=False,
                  motion_sensing=False, hidden=Rules.hidden, injury=False, full_learning=False,
-                 physical_ingestion=False, mouth_radius=Rules.mouth_radius, signalling=None):
+                 physical_ingestion=False, mouth_radius=Rules.mouth_radius, signalling=None,
+                 specialisation=Rules.specialisation):
         self.seed = seed
         self.condition = condition
         rules = _RULES[condition]
         self.world = World(seed, replace(rules, hard_shells=hard_shells,
                                          signalling=rules.signalling if signalling is None else signalling,
                                          physical_ingestion=physical_ingestion, mouth_radius=mouth_radius,
+                                         specialisation=specialisation,
                                          hazards=hazards, predation=predation,
                                          motion_sensing=motion_sensing, hidden=hidden,
                                          injury=injury, full_learning=full_learning))

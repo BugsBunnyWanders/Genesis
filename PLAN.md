@@ -26,7 +26,8 @@ We will introduce capabilities in stages. Each stage asks whether evolution and 
 | 2 · Division, adhesion and energy sharing | **Phases 2A–2E implemented.** Cells can form breakable bonds and exchange energy subject to inherited limits. An observer follows colony ancestry through splits. | Do connected families leave more descendants? Can fragments grow and split again across generations? |
 | 2F · Environmental pressures | **2F-A through 2F-C implemented.** Hard-shell food, directional hazards and evolving predators can be enabled separately or together. | When do the benefits of staying attached outweigh the costs? Can a rare adhesive family spread? |
 | 3 · Intercellular signalling | **Implemented.** Neighbours exchange a signed value using inherited sender and receiver weights. | Does one cell's signal change another's behaviour in a way that helps the group? |
-| 4 · Specialisation | Let cells develop different sensitivities, conductivity, contractility, rigidity and energy storage. | Can division of labour emerge and recur in descendants? |
+| 4 · Specialisation | [128-seed study](experiments/SPECIALISATION-128.md) of inherited and locally regulated allocations across five functions. | Can division of labour emerge and recur in descendants? |
+| 4A · Directional stress | [128-seed study](experiments/DIRECTIONAL-STRESS-128.md) with no radiation, changing directions and one fixed direction per seed. | Does persistent exposure make specialisation more valuable in bonded groups? |
 | 5 · Light and occlusion | Add light propagation, shadows, opacity and mutable receptor sensitivity and placement. | Can a lineage progress from detecting brightness to distinguishing direction or spatial patterns? |
 | 6 · Deformable bodies | Let connected cells exert forces, contract and change the shape of a body. | Can coordinated changes in shape produce useful movement? |
 | 7 · Neural evolution | Let inherited developmental rules vary connections among sensory, signalling and motor cells. | Can a distributed controller evolve into a more capable nervous system? |
@@ -130,6 +131,20 @@ Measure the effect of signalling in matched worlds. Replay individual contacts t
 Keep the signalling, motion and recurrent learning settings from 3C fixed. Let neighbouring disks obstruct a closing mouth, make crossing bonds resist closure and allow a sufficiently wide opening to engulf several cells together. A hunter has no access to colony identity, family or group size.
 
 In the [matched comparison](experiments/INGESTION-PREDATION.md), measure the fitness effect of enabling adhesion under each mouth rule. Test whether changing the mouth changes that effect. Follow initially adhesive families from both common and rare starts and track successful splits down the same colony branch. A blocked meal alone cannot establish an evolutionary advantage.
+
+## Phase 4 · Cell specialisation
+
+Every cell starts with access to the same five functions. Founders allocate equal shares. The genes that divide a fixed capacity among the functions can mutate at birth. In the regulated treatment the same genes can produce different allocations as the cell's recurrent state changes. A cell has no explicit profession, colony position or group objective.
+
+The [first comparison](experiments/SPECIALISATION.md) uses wide physical mouths from 3D. Compare balanced, inherited and regulated allocations both with bonds enabled and with independent cells. Measure the change in the value of adhesion, the variation among connected cells, survival, energy and repeated colony reproduction. The first pilot checks that the mechanisms work.
+
+Evidence of division of labour would require complementary contributions that improve collective performance and recur after fragmentation. A difference in trait expression on its own only demonstrates differentiation. Testing those contributions and following their recurrence are open questions.
+
+## Phase 4A · Directional stress
+
+The [pilot](experiments/DIRECTIONAL-STRESS.md) keeps all six Phase 4 populations and varies the direction of the existing radiation pulses. A fixed world direction can still expose different cells as a colony turns or fragments. Track which end of each bond takes the higher dose at successive pulses, how those cells invest their capacity and how often they divide. Compare the benefit of specialisation in bonded and independent worlds before comparing radiation schedules. Cells receive no position labels or rewards for sheltering neighbours.
+
+The [full comparison](experiments/DIRECTIONAL-STRESS-128.md) found an advantage for adhesion across all three environments. Keeping the direction fixed gave no clear additional benefit to adhesion or specialisation. Only two of the 384 fixed-direction worlds with bonds enabled retained a repeatedly reproducing colony branch at tick 20,000.
 
 ## Genesis Prime
 

@@ -10,6 +10,7 @@ from .hazards import Pulses
 from .predators import Predators
 from .signals import Signals
 from .motion import Motion
+from .traits import MODES, Specialisation
 
 
 def parse_sharing_rate(value):
@@ -57,12 +58,15 @@ class Rules:
     full_learning: bool = False
     physical_ingestion: bool = False
     mouth_radius: float = Predators.MOUTH
+    specialisation: str = "off"
 
     @property
     def patch_count(self):
         return (self.food_sites + 1) // 2 if self.rich_patches else self.food_sites
 
     def __post_init__(self):
+        if self.specialisation not in MODES:
+            raise ValueError("Expected off, inherited or regulated specialisation")
         if (self.physical_ingestion or self.mouth_radius != Predators.MOUTH) and not self.predation:
             raise ValueError("Mouth settings require predation")
         if self.predation and not 0 < self.mouth_radius < self.size / 2 - self.radius:
@@ -73,9 +77,9 @@ class Rules:
             raise ValueError("Use 4, 8 or 16 hidden units")
         if self.predation and self.radius <= 0:
             raise ValueError("Predation requires a positive cell radius")
-        if self.hazards not in ("off", "shielded", "uniform"):
-            raise ValueError("Expected off, shielded or uniform hazards")
-        if self.hazards == "shielded" and self.radius <= 0:
+        if self.hazards not in ("off", "shielded", "fixed", "uniform"):
+            raise ValueError("Expected off, shielded, fixed or uniform hazards")
+        if self.hazards in ("shielded", "fixed") and self.radius <= 0:
             raise ValueError("Physical shielding requires cells with positive radius")
         if self.size < 4 or self.founders < 1 or self.divide_at <= 0:
             raise ValueError("Use size >= 4, at least one founder and positive division energy")
@@ -234,11 +238,14 @@ class World:
         self.sources = diffuse(self.sources, 0.18, 0)
         self.food_cycle = FoodCycle(sites, self.sources, weight) if rules.cycling_food else None
         self.shells = Shells(sites, size) if rules.hard_shells else None
-        self.hazards = Pulses(seed, rules.hazards == "shielded") if rules.hazards != "off" else None
+        self.hazards = (Pulses(seed, rules.hazards != "uniform", fixed=rules.hazards == "fixed")
+                        if rules.hazards != "off" else None)
         self.predators = (Predators(seed, rules.mouth_radius, rules.physical_ingestion)
                           if rules.predation else None)
         self.signals = Signals(seed, n, rules.hidden) if rules.signalling else None
         self.motion = Motion(seed, n, rules.hidden) if rules.motion_sensing else None
+        self.specialisation = (Specialisation(seed, n, rules.hidden, rules.specialisation)
+                               if rules.specialisation != "off" else None)
         self.food[:] = self.sources * 8
         self.signal = np.zeros_like(self.food)
         self.pos = self.rng.uniform(0, size, (n, 2))
@@ -301,15 +308,25 @@ class World:
                 stats.update(injuries=self.predators.injuries, injury_energy=self.predators.injury_energy)
         return stats
 
+    @property
+    def division_energy(self):
+        """Storage determines how much a cell accumulates before division."""
+        if self.specialisation is None:
+            return self.rules.divide_at
+        return self.rules.divide_at * self.specialisation.storage
+
     def sense(self):
         """Food and energy inputs. Neighbour signals enter the controller separately."""
         def sample(offset):
             tip = (self.pos + 1.5 * heading(self.angle + offset)) % self.rules.size
             x, y = tip.astype(int).T
-            return self.signal[y, x]
+            reading = self.signal[y, x]
+            if self.specialisation:
+                reading *= self.specialisation.sensitivity
+            return reading
 
         return np.column_stack((sample(-0.65), sample(0.65),
-                                self.energy / self.rules.divide_at))
+                                self.energy / self.division_energy))
 
     def step(self, observe_feeding=None):
         r = self.rules
@@ -325,6 +342,8 @@ class World:
         self.food = np.minimum(self.food + r.supply * sources, 5.0)
         self.signal = diffuse(self.signal, r.diffusion, r.decay) + self.food * 0.08
         if not len(self.energy):
+            if self.hazards:
+                self.hazards.last = self.hazards.last_shares = None
             if self.predators:
                 self.predators.prepare(self, None)
                 self.predators.finish(self)
@@ -347,7 +366,8 @@ class World:
         if self.predators:
             self.predators.prepare(self, drive)
         if r.radius:
-            broken = physics.advance(self.pos, self.velocity, drive, self.ids, self.bonds, r)
+            broken = physics.advance(self.pos, self.velocity, drive, self.ids, self.bonds, r,
+                                     self.specialisation)
             if self.predators and self.predators.attempts:
                 self.predators.resolve(self, broken)
             if broken.any():
@@ -392,13 +412,14 @@ class World:
         # A ceiling of one means unrestricted, even for a neighbour already
         # ready to divide. A ceiling of zero closes all outgoing transfers.
         ceiling = self.sharing_limits[donor, 1]
-        allowed = (ceiling == 1) | (available[recipient] < ceiling * self.rules.divide_at)
+        capacity = np.broadcast_to(self.division_energy, available.shape)
+        allowed = (ceiling == 1) | (available[recipient] < ceiling * capacity[recipient])
         flow = np.where(allowed, proposed, 0.0)
 
         # Divide the donor's surplus proportionally among accepted requests.
         # Incoming transfers cannot fund another donation on this tick.
         total = np.bincount(donor, weights=np.abs(flow), minlength=len(available))
-        reserve = self.sharing_limits[:, 0] * self.rules.divide_at
+        reserve = self.sharing_limits[:, 0] * capacity
         surplus = np.maximum(available - reserve, 0.0)
         scale = np.ones_like(available)
         np.divide(surplus, total, out=scale, where=total > surplus)
@@ -416,14 +437,15 @@ class World:
             a, b = donor[k], recipient[k]
             self.last_limit = dict(donor=int(self.ids[a]), recipient=int(self.ids[b]),
                                    own=float(available[a]), other=float(available[b]),
-                                   reserve=float(reserve[a]), ceiling=float(ceiling[k] * self.rules.divide_at),
+                                   reserve=float(reserve[a]), ceiling=float(ceiling[k] * capacity[b]),
                                    reason="reserve" if allowed[k] else "recipient",
                                    proposed=float(abs(proposed[k])), sent=float(abs(flow[k])))
         return flow
 
     def _share(self):
         depleted = self.energy <= 0
-        ready = self.energy >= self.rules.divide_at
+        capacity = self.division_energy
+        ready = self.energy >= capacity
         edges = physics.bond_rows(self.ids, self.bonds)
         i, j = edges.T
         available = np.maximum(self.energy, 0.0)
@@ -435,7 +457,7 @@ class World:
         self.transferred += float(np.abs(flow).sum())
         self.rescued_ids = self.ids[depleted & (self.energy > 0)].tolist()
         self.rescues += len(self.rescued_ids)
-        delayed = ready & (self.energy < self.rules.divide_at)
+        delayed = ready & (self.energy < capacity)
         self.deferred_divisions += int(np.count_nonzero(delayed))
         # Record actual directions before death or division compacts the rows.
         for bond, value in zip(self.bonds, flow):
@@ -457,9 +479,11 @@ class World:
         """Remove depleted cells. Split a parent's energy exactly once per tick."""
         r = self.rules
         alive = np.flatnonzero(self.energy > 0)
-        parents = np.flatnonzero(self.energy >= r.divide_at)
+        parents = np.flatnonzero(self.energy >= self.division_energy)
         count = len(parents)
         if count == 0 and len(alive) == len(self.energy):
+            if self.specialisation and self.specialisation.regulated:
+                self.specialisation.express(self.memory)
             return
         if self.bonds and len(alive) < len(self.energy):
             dead = set(self.ids[self.energy <= 0])
@@ -485,6 +509,8 @@ class World:
             previous = getattr(self, attr)
             fresh = np.zeros((count, *previous.shape[1:]))
             setattr(self, attr, np.concatenate((previous[alive], fresh)))
+        if self.specialisation:
+            self.specialisation.renew(index, count, r.mutation, self.memory)
         if count:
             self._init_children(len(alive), count, first_id)
 

@@ -51,6 +51,8 @@ class Motion:
 
     def modulation(self, world):
         inputs = self.sense(world)
+        if world.specialisation:
+            inputs *= world.specialisation.sensitivity[:, None]
         if self.record or world.rules.full_learning:
             self.inputs = inputs
         self.decisions += len(inputs)

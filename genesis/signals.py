@@ -43,7 +43,10 @@ class Signals:
 
     def modulation(self, world):
         # Everyone emits from the previous state before anybody updates memory.
-        self.emitted = np.tanh(np.einsum("ij,ij->i", self.sender, world.memory))
+        output = np.einsum("ij,ij->i", self.sender, world.memory)
+        if world.specialisation:
+            output *= world.specialisation.conductivity
+        self.emitted = np.tanh(output)
         self.incoming = receive(world.pos, self.emitted, world.rules.size)
         return self.incoming[:, None] * self.receiver
 
